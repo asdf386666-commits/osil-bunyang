@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=2" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -51,19 +51,21 @@
   <div class="device" id="device">
 
     <header class="topbar">
-      <div class="brand-row">
-        <a class="brand" href="./" aria-label="오실 분양라인 홈">
-          <span class="brand-mark" aria-hidden="true">오</span>
-          <span class="brand-title">오실 분양라인</span>
-          <span class="brand-sub">실거래가 연동</span>
-        </a>
-        <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
+      <div class="topbar-inner">
+        <div class="brand-row">
+          <a class="brand" href="./" aria-label="오실 분양라인 홈">
+            <span class="brand-mark" aria-hidden="true">오</span>
+            <span class="brand-title">오실 분양라인</span>
+            <span class="brand-sub">실거래가 연동</span>
+          </a>
+          <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="화면 전환">
+          <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
+          <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도 · 시세비교</button>
+          <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산 · 광고</button>
+        </nav>
       </div>
-      <nav class="tabs" role="tablist" aria-label="화면 전환">
-        <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
-        <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도 · 시세비교</button>
-        <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산 · 광고</button>
-      </nav>
     </header>
 
     <main class="content" id="content" tabindex="-1"></main>
@@ -159,6 +161,6 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

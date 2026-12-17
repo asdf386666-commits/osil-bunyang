@@ -378,11 +378,15 @@
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
     device.classList.add('is-locked');
+    document.body.classList.add('is-locked');
   }
   function closeOverlay(el) {
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
-    if (!document.querySelector('.overlay.is-open')) device.classList.remove('is-locked');
+    if (!document.querySelector('.overlay.is-open')) {
+      device.classList.remove('is-locked');
+      document.body.classList.remove('is-locked');
+    }
   }
   function closeAllOverlays() {
     [].forEach.call(document.querySelectorAll('.overlay.is-open'), closeOverlay);
@@ -658,6 +662,7 @@
       '    <h2 class="section-title">🗺️ 오실 실거래 연계 지도</h2>' +
       '    <span class="section-sub">핀을 눌러 비교</span>' +
       '  </div>' +
+      '  <div class="split">' +
       '  <div class="map-panel">' +
       '    <div class="map-box" id="mapBox">' +
       '      <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
@@ -686,9 +691,9 @@
       '    </div>' +
       '  </div>' +
       mapDetailHTML(sel) +
+      '  </div>' +
       footerHTML() +
       '</div>';
-
     content.querySelectorAll('[data-pin]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.mapSel = btn.dataset.pin;
@@ -752,6 +757,8 @@
     var c = state.calc;
     content.innerHTML = '' +
       '<div class="view">' +
+      '  <div class="split split-tools">' +
+      '  <div class="tools-col">' +
       '  <div class="section-head" style="margin-top:2px">' +
       '    <h2 class="section-title">🧮 예상 월 수익 계산기</h2>' +
       '    <span class="section-sub">수수료 + 일비</span>' +
@@ -775,7 +782,8 @@
       '    </div>' +
       '    <div class="calc-breakdown" id="vBreak"></div>' +
       '  </div>' +
-
+      '  </div>' +
+      '  <div class="tools-col">' +
       '  <div class="section-head">' +
       '    <h2 class="section-title">📣 분양 서포터즈 · 광고</h2>' +
       '    <span class="section-sub">제휴 구좌</span>' +
@@ -795,6 +803,8 @@
       '  <div class="ad-slot" style="margin-top:10px">' +
       '    <strong>이 자리에 광고를 넣어보세요</strong>' +
       '    <span>분양 대행사 · 유관업체 구좌 문의</span>' +
+      '  </div>' +
+      '  </div>' +
       '  </div>' +
       footerHTML() +
       '</div>';
