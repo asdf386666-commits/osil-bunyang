@@ -661,16 +661,16 @@
       '  <div class="map-panel">' +
       '    <div class="map-box" id="mapBox">' +
       '      <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '        <rect x="4" y="14" width="44" height="30" rx="11" class="rgn" />' +
-      '        <rect x="24" y="44" width="30" height="24" rx="10" class="rgn" />' +
-      '        <rect x="6" y="70" width="24" height="24" rx="10" class="rgn" />' +
-      '        <rect x="56" y="48" width="32" height="32" rx="12" class="rgn" />' +
+      '        <rect x="5" y="16" width="44" height="30" rx="13" class="rgn" />' +
+      '        <rect x="24" y="46" width="30" height="26" rx="12" class="rgn" />' +
+      '        <rect x="8" y="70" width="24" height="26" rx="11" class="rgn" />' +
+      '        <rect x="54" y="44" width="32" height="34" rx="14" class="rgn" />' +
       '        <path d="M-2 38 Q16 34 26 40 T52 46 Q66 48 74 42 T104 48" fill="none" stroke="#60a5fa" stroke-width="2.4" opacity="0.18" />' +
       '      </svg>' +
-      '      <span class="region-label" style="left:11%;top:17%">수도권</span>' +
-      '      <span class="region-label" style="left:29%;top:46%">충청</span>' +
-      '      <span class="region-label" style="left:10%;top:72%">호남</span>' +
-      '      <span class="region-label" style="left:60%;top:50%">영남</span>' +
+      '      <span class="region-label" style="left:10%;top:20%">수도권</span>' +
+      '      <span class="region-label" style="left:28%;top:50%">충청</span>' +
+      '      <span class="region-label" style="left:12%;top:74%">호남</span>' +
+      '      <span class="region-label" style="left:58%;top:48%">영남</span>' +
            list.map(function (s) {
              var cheaper = s.bunyang < s.osil;
              return '<button class="pin' + (cheaper ? ' cheaper' : '') + (s.id === sel.id ? ' is-selected' : '') + '"' +
