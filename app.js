@@ -667,10 +667,10 @@
       '        <rect x="54" y="44" width="32" height="34" rx="14" class="rgn" />' +
       '        <path d="M-2 38 Q16 34 26 40 T52 46 Q66 48 74 42 T104 48" fill="none" stroke="#60a5fa" stroke-width="2.4" opacity="0.18" />' +
       '      </svg>' +
-      '      <span class="region-label" style="left:10%;top:20%">수도권</span>' +
-      '      <span class="region-label" style="left:28%;top:50%">충청</span>' +
-      '      <span class="region-label" style="left:12%;top:74%">호남</span>' +
-      '      <span class="region-label" style="left:58%;top:48%">영남</span>' +
+      '      <span class="region-label" style="left:8%;top:14%">수도권</span>' +
+      '      <span class="region-label" style="left:26%;top:48%">충청</span>' +
+      '      <span class="region-label" style="left:10%;top:92%">호남</span>' +
+      '      <span class="region-label" style="left:57%;top:47%">영남</span>' +
            list.map(function (s) {
              var cheaper = s.bunyang < s.osil;
              return '<button class="pin' + (cheaper ? ' cheaper' : '') + (s.id === sel.id ? ' is-selected' : '') + '"' +
