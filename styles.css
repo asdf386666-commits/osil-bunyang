@@ -86,10 +86,13 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 input, select, textarea { font: inherit; }
 
-/* ---------------- Stage & device ---------------- */
+/* ---------------- Stage & device frame ---------------- */
 
 .stage {
   min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .device {
@@ -101,6 +104,53 @@ input, select, textarea { font: inherit; }
   background: var(--bg);
   overflow: hidden;
   isolation: isolate;
+}
+
+@media (min-width: 600px) {
+  body {
+    background:
+      radial-gradient(940px 480px at 50% -6%, #243853 0%, rgba(16, 23, 33, 0) 62%),
+      radial-gradient(720px 560px at 6% 104%, #1a2735 0%, rgba(12, 17, 24, 0) 64%),
+      linear-gradient(180deg, #131c28 0%, #0a0e14 100%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 78%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: "오실 분양라인 · mobile view";
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(148, 163, 184, 0.42);
+    pointer-events: none;
+  }
+
+  .stage { padding: 26px 20px 34px; }
+
+  .device {
+    width: var(--frame-w);
+    height: min(940px, calc(100dvh - 60px));
+    border-radius: 32px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.09),
+      0 0 0 9px rgba(255, 255, 255, 0.035),
+      0 40px 90px -34px rgba(0, 0, 0, 0.92),
+      0 2px 0 rgba(255, 255, 255, 0.05) inset;
+  }
 }
 
 /* ---------------- Header ---------------- */
@@ -1373,169 +1423,4 @@ input[type="range"]::-moz-range-thumb {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* =========================================================
-   Desktop / tablet layout (>= 768px)
-   PC에서는 모바일 프레임이 아니라 넓은 화면에 맞춘 레이아웃을 씁니다.
-   ========================================================= */
-
-@media (min-width: 768px) {
-  body { background: var(--bg); }
-  body.is-locked { overflow: hidden; }
-
-  .stage { display: block; padding: 0; }
-
-  .device {
-    display: block;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    border-radius: 0;
-    box-shadow: none;
-    background: var(--bg);
-  }
-
-  /* header: full-bleed navy bar, inner content aligned to 1120px */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    padding: 0 24px;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px -22px rgba(0, 0, 0, 0.9);
-  }
-
-  .topbar-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 13px 0;
-  }
-
-  .brand-row { display: contents; }
-  .brand { order: 1; gap: 9px; }
-  .brand-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
-  .brand-title { font-size: 21px; }
-  .brand-sub { font-size: 11px; padding: 2px 8px; }
-
-  .tabs {
-    order: 2;
-    margin: 0;
-    padding: 4px;
-    gap: 4px;
-    grid-template-columns: repeat(3, max-content);
-    border-radius: 12px;
-  }
-  .tab { font-size: 13px; padding: 9px 18px; border-radius: 9px; }
-  .btn-post { order: 3; font-size: 13px; padding: 10px 16px; border-radius: 10px; }
-
-  .content {
-    max-width: 1120px;
-    margin: 0 auto;
-    height: auto;
-    overflow: visible;
-    padding: 24px 24px 64px;
-  }
-  .device.is-locked .content { overflow: visible; }
-
-  /* ---- 현장 구인 ---- */
-  .kpi-grid { gap: 12px; }
-  .kpi { padding: 15px 18px; border-radius: 14px; }
-  .kpi-label { font-size: 12px; }
-  .kpi-val { font-size: 24px; margin-top: 2px; }
-
-  .section-head { margin: 26px 0 12px; align-items: flex-end; }
-  .section-title { font-size: 18px; }
-  .section-sub { font-size: 12px; }
-
-  .best-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-  }
-  .best-card { width: auto; padding: 16px 18px 14px; border-radius: 16px; }
-  .best-rank { font-size: 10px; margin-bottom: 7px; }
-  .best-name { font-size: 16px; }
-  .best-meta { font-size: 12px; margin: 4px 0 12px; }
-  .best-foot { font-size: 13.5px; padding-top: 10px; }
-
-  .osil-banner { padding: 14px 18px; border-radius: 14px; margin-top: 16px; gap: 12px; }
-  .osil-logo { width: 36px; height: 36px; font-size: 14px; border-radius: 10px; }
-  .osil-banner-txt strong { font-size: 14.5px; }
-  .osil-banner-txt span { font-size: 12px; }
-  .osil-banner .arrow { font-size: 12.5px; }
-
-  .controls { margin: 20px 0 10px; gap: 10px; }
-  .search-field input { font-size: 14px; padding: 12px 34px; border-radius: 11px; }
-  .search-field .ico { left: 13px; font-size: 13px; }
-  .sort-select { max-width: 128px; font-size: 13px; border-radius: 11px; }
-
-  .chips { flex-wrap: wrap; overflow: visible; margin: 0 0 10px; padding: 0; gap: 6px; }
-  .chip { font-size: 12.5px; padding: 7px 14px; }
-
-  .result-line { font-size: 12px; margin: 6px 2px 12px; }
-
-  .cards { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .site-card { padding: 18px; border-radius: 16px; gap: 10px; }
-  .site-title { font-size: 16.5px; }
-  .site-loc { font-size: 12px; }
-  .compare { padding: 10px 13px; border-radius: 11px; }
-  .compare-label { font-size: 10.5px; }
-  .compare-price { font-size: 16px; }
-  .perks { font-size: 12px; }
-  .card-meta { font-size: 12px; padding-top: 9px; }
-
-  /* ---- split views (지도 / 수익계산) ---- */
-  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
-  .split-tools { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .tools-col { min-width: 0; }
-
-  .map-panel { padding: 14px; }
-  .map-box { height: 430px; }
-  .map-legend { font-size: 11px; margin-top: 10px; }
-  .map-detail { margin-top: 0; padding: 18px; position: sticky; top: 96px; }
-
-  .panel { padding: 18px; border-radius: 16px; }
-  .calc-field { margin-bottom: 16px; }
-  .calc-result { padding: 18px; }
-  .calc-result .num { font-size: 30px; }
-  .sup-grid { gap: 10px; }
-  .sup-card { padding: 14px 16px; }
-
-  /* ---- modals centered ---- */
-  .overlay { position: fixed; align-items: center; justify-content: center; padding: 28px 20px; }
-  .sheet {
-    max-width: 620px;
-    max-height: 86vh;
-    border-radius: 20px;
-    padding: 22px 24px 24px;
-    animation: modalIn 0.22s cubic-bezier(0.22, 0.9, 0.28, 1) both;
-  }
-  .sheet::before { display: none; }
-  .sheet-title { font-size: 20px; }
-  .sheet-sub { font-size: 12px; }
-  .detail-summary { font-size: 13px; }
-  .spec { font-size: 13px; }
-  .btn-primary, .btn-secondary { font-size: 14px; padding: 13px; }
-  .toast { position: fixed; }
-
-  .footer { margin-top: 30px; font-size: 11px; }
-  .footer-links a, .footer-links button { font-size: 11.5px; }
-}
-
-@media (min-width: 1080px) {
-  .cards { grid-template-columns: repeat(3, 1fr); }
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: none; }
 }
