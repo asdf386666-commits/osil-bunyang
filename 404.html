@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>페이지를 찾을 수 없습니다 · 오실 분양라인</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0d1828" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .notfound {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 70dvh;
+    text-align: center;
+    padding: 24px 18px;
+  }
+  .notfound .code {
+    font-family: var(--display);
+    font-size: 56px;
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: -0.02em;
+  }
+  .notfound h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; }
+  .notfound p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .notfound .home {
+    margin-top: 6px;
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 11px 18px;
+    border-radius: 11px;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device">
+    <header class="topbar">
+      <div class="brand-row">
+        <a class="brand" href="./" aria-label="오실 분양라인 홈">
+          <span class="brand-mark" aria-hidden="true">오</span>
+          <span class="brand-title">오실 분양라인</span>
+          <span class="brand-sub">실거래가 연동</span>
+        </a>
+      </div>
+    </header>
+    <main class="content">
+      <div class="notfound">
+        <div class="code">404</div>
+        <h1>현장을 찾지 못했어요</h1>
+        <p>주소가 바뀌었거나 사라진 페이지입니다.<br />분양 현장 목록에서 다시 찾아보세요.</p>
+        <a class="home" href="./">현장 목록으로</a>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

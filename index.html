@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>오실 분양라인 | 오실 실거래가 연동 분양상담사 구인 · 선착순 분양</title>
+<meta name="description" content="오실(osil.kr) 실거래가와 1:1로 비교되는 분양 현장 구인 플랫폼. 팀장·팀원·사이드 모집 조건, 수수료·일비·광고 지원, 안전마진까지 한 화면에서 확인하고 간편 지원하세요." />
+<meta name="theme-color" content="#0d1828" />
+<meta name="color-scheme" content="light dark" />
+<link rel="canonical" href="https://asdf386666-commits.github.io/osil-bunyang/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="오실 분양라인" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="오실 분양라인 | 실거래가로 검증하는 분양 현장 구인" />
+<meta property="og:description" content="분양가와 오실 주변 실거래를 나란히. 시세보다 얼마나 저렴한지 숫자로 보고, 조건 좋은 현장에 바로 지원하세요." />
+<meta property="og:url" content="https://asdf386666-commits.github.io/osil-bunyang/" />
+<meta property="og:image" content="https://asdf386666-commits.github.io/osil-bunyang/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="오실 분양라인 — 오실 실거래가 연동 분양 현장 구인 앱 화면" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="오실 분양라인 | 실거래가로 검증하는 분양 현장 구인" />
+<meta name="twitter:description" content="분양가와 오실 주변 실거래를 나란히. 시세보다 얼마나 저렴한지 숫자로 보고, 조건 좋은 현장에 바로 지원하세요." />
+<meta name="twitter:image" content="https://asdf386666-commits.github.io/osil-bunyang/og-image.png" />
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
+<link rel="stylesheet" href="styles.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "오실 분양라인",
+  "url": "https://asdf386666-commits.github.io/osil-bunyang/",
+  "inLanguage": "ko-KR",
+  "description": "오실 실거래가와 1:1로 비교되는 분양 현장 구인 플랫폼",
+  "isBasedOn": "https://osil.kr",
+  "publisher": { "@type": "Organization", "name": "오실 분양라인" }
+}
+</script>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="device">
+
+    <header class="topbar">
+      <div class="brand-row">
+        <a class="brand" href="./" aria-label="오실 분양라인 홈">
+          <span class="brand-mark" aria-hidden="true">오</span>
+          <span class="brand-title">오실 분양라인</span>
+          <span class="brand-sub">실거래가 연동</span>
+        </a>
+        <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="화면 전환">
+        <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
+        <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도 · 시세비교</button>
+        <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산 · 광고</button>
+      </nav>
+    </header>
+
+    <main class="content" id="content" tabindex="-1"></main>
+
+    <!-- 상세 시트 -->
+    <div class="overlay" id="detailOverlay" aria-hidden="true">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" id="detailSheet"></section>
+    </div>
+
+    <!-- 현장 등록 모달 -->
+    <div class="overlay" id="postOverlay" aria-hidden="true">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title" id="postTitle">새 분양 현장 등록</h2>
+            <p class="sheet-sub">오실 실거래가와 자동으로 비교되는 구인 공고</p>
+          </div>
+          <button class="close-btn" id="btnClosePost" type="button" aria-label="닫기">✕</button>
+        </div>
+        <form id="postForm" class="post-form">
+          <label class="field">
+            <span>단지명</span>
+            <input name="name" required maxlength="40" placeholder="예: 영종도 자이 에테르" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>권역</span>
+              <select name="area">
+                <option value="수도권">수도권</option>
+                <option value="충청">충청</option>
+                <option value="영남/호남">영남/호남</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>규모 · 평형</span>
+              <input name="region" required maxlength="48" placeholder="인천 중구 · 84㎡ · 1,240세대" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>분양가 (억원)</span>
+              <input name="bunyangPrice" type="number" step="0.1" min="0" required placeholder="5.4" />
+            </label>
+            <label class="field">
+              <span>주변 오실 평균 (억원)</span>
+              <input name="osilPrice" type="number" step="0.1" min="0" required placeholder="6.0" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>모집 포지션</span>
+              <select name="role">
+                <option>팀장 / 팀원 / 사이드</option>
+                <option>본부 / 팀장 / 팀원</option>
+                <option>사이드 전용 (MGM)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>팀 수수료 (만원)</span>
+              <input name="feeNum" type="number" min="0" step="10" required placeholder="950" />
+            </label>
+          </div>
+          <label class="field">
+            <span>지원 조건 (일비 · 광고 · 선착순)</span>
+            <input name="perk" required maxlength="60" placeholder="일비 2만 · 광고 50% 선지원 · 선착순 동호지정" />
+          </label>
+          <button class="btn-primary" type="submit">공고 등록하기</button>
+          <p class="form-note">이 사이트는 포트폴리오 데모입니다. 등록한 공고는 내 브라우저에만 저장되며 실제로 게시되지 않습니다.</p>
+        </form>
+      </section>
+    </div>
+
+    <!-- 이용안내 / 데모 고지 -->
+    <div class="overlay" id="infoOverlay" aria-hidden="true">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title" id="infoTitle">사이트 안내</h2>
+            <p class="sheet-sub">데모 사이트 · 데이터 출처</p>
+          </div>
+          <button class="close-btn" id="btnCloseInfo" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="info-body">
+          <p><strong>오실 분양라인</strong>은 분양상담사(팀장·팀원·사이드)를 위한 현장 구인 보드입니다. 분양가 옆에 <strong>오실(osil.kr) 주변 실거래</strong>를 함께 놓고, 시세 대비 얼마나 저렴한지를 숫자로 확인한 뒤 지원할 수 있게 만든 화면입니다.</p>
+          <p>실거래 데이터는 <a href="https://osil.kr" target="_blank" rel="noopener">오실</a>이 매일 새벽 공개하는 국토교통부 실거래 신고 자료를 기준으로 안내됩니다.</p>
+          <p class="info-strong">이 페이지는 포트폴리오용 데모입니다. 등록된 현장·수수료·연락처는 예시 데이터이며 실제 분양 공고가 아닙니다. 관심 현장·지원 내역은 내 브라우저(localStorage)에만 저장됩니다.</p>
+        </div>
+        <button class="btn-secondary" data-close="infoOverlay" type="button">확인</button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
