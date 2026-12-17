@@ -29,7 +29,7 @@
         { apt: 'e편한세상송도', size: '84㎡', date: '12.09', price: 7.9 }
       ],
       fcfs: true, nextday: true, side: false, hot: true,
-      mx: 26, my: 34
+      mx: 26, my: 34,
       summary: '정당계약 이후 첫 조직 투입 현장. 1차 계약금 500만 조건 변경 뒤 방문객과 계약률이 함께 올랐습니다.'
     },
     {
@@ -53,7 +53,7 @@
         { apt: '메타폴리스 인근', size: '59㎡', date: '12.08', price: 6.3 }
       ],
       fcfs: true, nextday: true, side: true, hot: true,
-      mx: 42, my: 28
+      mx: 42, my: 28,
       summary: '1동탄 반송역 초역세권. 자체 유입 콜이 많아 경력과 무관하게 빠른 계약이 나오는 현장입니다.'
     },
     {
@@ -77,7 +77,7 @@
         { apt: '두정역효성해링턴', size: '84㎡', date: '12.07', price: 5.3 }
       ],
       fcfs: true, nextday: false, side: true, hot: true,
-      mx: 41, my: 55
+      mx: 41, my: 55,
       summary: '1군 브랜드 대단지 선착순 동호지정. 성성지구 학군과 호수공원 수요가 몰리는 구간입니다.'
     },
     {
@@ -101,7 +101,7 @@
         { apt: '문화마을', size: '84㎡', date: '12.06', price: 4.6 }
       ],
       fcfs: false, nextday: true, side: true, hot: false,
-      mx: 30, my: 66
+      mx: 30, my: 66,
       summary: '사업승인 완료된 민간임대. 세금·주택수 부담이 없어 사이드(MGM) 문의가 꾸준합니다.'
     },
     {
@@ -125,7 +125,7 @@
         { apt: '고덕호반써밋', size: '84㎡', date: '12.09', price: 5.4 }
       ],
       fcfs: true, nextday: false, side: false, hot: false,
-      mx: 36, my: 42
+      mx: 36, my: 42,
       summary: '고덕신도시 핵심 입지. 직주근접 실수요 중심으로 잔여 세대가 빠르게 소진되고 있습니다.'
     },
     {
@@ -149,7 +149,7 @@
         { apt: '연제롯데캐슬', size: '84㎡', date: '12.08', price: 6.8 }
       ],
       fcfs: true, nextday: true, side: true, hot: true,
-      mx: 73, my: 72
+      mx: 73, my: 72,
       summary: '부산 더블역세권 브랜드 단지. 인근 레이카운티 실거래 대비 안전마진이 커 계약률이 좋습니다.'
     },
     {
@@ -173,7 +173,7 @@
         { apt: 'golden풍무', size: '74㎡', date: '12.09', price: 5.5 }
       ],
       fcfs: true, nextday: true, side: true, hot: false,
-      mx: 16, my: 26
+      mx: 16, my: 26,
       summary: '9호선 급행 연장 수혜권. 김포 실수요와 서울 출퇴근 수요가 겹치는 74㎡ 단일 평형입니다.'
     },
     {
@@ -197,7 +197,7 @@
         { apt: '복대동 아이파크', size: '84㎡', date: '12.08', price: 4.1 }
       ],
       fcfs: true, nextday: false, side: true, hot: false,
-      mx: 51, my: 48
+      mx: 51, my: 48,
       summary: '테크노폴리스 배후 산업단지 직주근접. 3억원대 진입 장벽으로 첫 내집 수요가 두껍습니다.'
     },
     {
@@ -221,7 +221,7 @@
         { apt: '만촌자이르네', size: '84㎡', date: '12.06', price: 6.6 }
       ],
       fcfs: false, nextday: false, side: false, hot: false,
-      mx: 62, my: 60
+      mx: 62, my: 60,
       summary: '수성구 학군 프리미엄 단지. 고가 평형 비중이 높아 경력 상담사 중심으로 조직이 꾸려집니다.'
     },
     {
@@ -245,7 +245,7 @@
         { apt: '치평동 호반베르디움', size: '84㎡', date: '12.09', price: 6.0 }
       ],
       fcfs: true, nextday: true, side: true, hot: false,
-      mx: 20, my: 76
+      mx: 20, my: 76,
       summary: '상무지구 업무지구 배후 주거지. 전매 가능 조건으로 투자 수요 문의가 함께 들어옵니다.'
     }
   ];
