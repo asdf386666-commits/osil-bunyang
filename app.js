@@ -200,6 +200,7 @@
     if (document.documentElement.getAttribute('data-layout') === want) return;
     document.documentElement.setAttribute('data-layout', want);
     hideMobDetail();
+    closeDetailModal();
     if (history.state && history.state.mobDetail) {
       try { history.replaceState({}, '', location.pathname); } catch (e) {}
     }
@@ -213,6 +214,7 @@
     savePrefs();
     document.documentElement.setAttribute('data-layout', target);
     hideMobDetail();
+    closeDetailModal();
     if (history.state && history.state.mobDetail) {
       try { history.replaceState({}, '', location.pathname); } catch (e) {}
     }
@@ -236,6 +238,10 @@
   var infoOverlay = document.getElementById('infoOverlay');
   var postOverlay = document.getElementById('postOverlay');
   var applyOverlay = document.getElementById('applyOverlay');
+  var detailOverlay = document.getElementById('detailOverlay');
+  var detailModalBody = document.getElementById('detailModalBody');
+  var detailModalCta = document.getElementById('detailModalCta');
+  var detailLastFocus = null;
 
   function openOverlay(el) {
     if (!el) return;
@@ -247,6 +253,16 @@
     if (!el) return;
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
+    if (el === detailOverlay) {
+      // 상세 모달을 닫으면 카드 선택 표시와 딥링크 주소(?site=)를 정리한다
+      state.selectedId = null;
+      $$('.site-card').forEach(function (c) { c.classList.remove('is-selected'); });
+      try {
+        if (new URLSearchParams(location.search).get('site')) history.replaceState({}, '', location.pathname);
+      } catch (e) {}
+      if (detailLastFocus && detailLastFocus.focus) { try { detailLastFocus.focus(); } catch (err) {} }
+      detailLastFocus = null;
+    }
     if (!document.querySelector('.overlay.is-open')) document.documentElement.classList.remove('is-locked');
   }
   function closeAllOverlays() {
@@ -773,33 +789,47 @@
       '</div>';
   }
 
-  function renderPanel() {
-    var panel = document.getElementById('panel');
-    if (!panel) return;
-    var s = findSite(state.selectedId) || allSites()[0];
-    if (!s) { panel.innerHTML = ''; return; }
-    state.selectedId = s.id;
+  function detailCtaHTML(s) {
     var appliedNow = isApplied(s.id);
-    panel.innerHTML =
-      '<div class="detail-body">' + detailHtml(s) + '</div>' +
-      '<div class="panel-cta">' + callBtnHTML(s) +
-      '<button class="btn-apply' + (appliedNow ? ' is-done' : '') + '" type="button" data-apply="' + esc(s.id) + '">' + (appliedNow ? '✓ 지원 완료 · 수정' : '지원하기') + '</button></div>';
+    return callBtnHTML(s) +
+      '<button class="btn-apply' + (appliedNow ? ' is-done' : '') + '" type="button" data-apply="' + esc(s.id) + '">' + (appliedNow ? '✓ 지원 완료 · 수정' : '지원하기') + '</button>';
+  }
+
+  function fillDetailModal(id) {
+    var s = findSite(id);
+    if (!s) return false;
+    if (detailModalBody) detailModalBody.innerHTML = detailHtml(s);
+    if (detailModalCta) detailModalCta.innerHTML = detailCtaHTML(s);
+    return true;
+  }
+
+  function openDetailModal(id) {
+    var s = findSite(id);
+    if (!s) return;
+    state.selectedId = id;
+    if (!fillDetailModal(id)) return;
+    $$('.site-card').forEach(function (c) { c.classList.toggle('is-selected', c.dataset.open === id); });
+    if (detailOverlay && detailOverlay.classList.contains('is-open')) {
+      if (detailModalBody) detailModalBody.scrollTop = 0;
+      return;
+    }
+    detailLastFocus = document.activeElement;
+    openOverlay(detailOverlay);
+    if (detailModalBody) detailModalBody.scrollTop = 0;
+    var closeBtn = detailOverlay ? detailOverlay.querySelector('.close-btn') : null;
+    if (closeBtn) setTimeout(function () { try { closeBtn.focus(); } catch (e) {} }, 30);
+  }
+
+  function closeDetailModal() {
+    if (detailOverlay && detailOverlay.classList.contains('is-open')) closeOverlay(detailOverlay);
   }
 
   function selectSite(id, userAction) {
     var s = findSite(id);
     if (!s) return;
     state.selectedId = id;
-    if (isPC()) {
-      $$('.site-card').forEach(function (c) { c.classList.toggle('is-selected', c.dataset.open === id); });
-      renderPanel();
-      if (userAction) {
-        var panel = document.getElementById('panel');
-        if (panel) panel.scrollTop = 0;
-      }
-    } else {
-      openMobDetail(id);
-    }
+    if (isPC()) openDetailModal(id);
+    else openMobDetail(id);
   }
 
   /* ---------------- mobile detail screen ---------------- */
@@ -1001,8 +1031,6 @@
   }
 
   function renderRecruit() {
-    var list0 = allSites();
-    if (!state.selectedId || !findSite(state.selectedId)) state.selectedId = list0.length ? list0[0].id : null;
     content.innerHTML = '' +
       '<div class="view">' +
       '  <div class="recruit-layout">' +
@@ -1015,11 +1043,9 @@
       '      <section class="cards" id="list" aria-label="현장 목록"></section>' +
              footerHTML() +
       '    </div>' +
-      '    <aside class="panel" id="panel" aria-label="현장 상세"></aside>' +
       '  </div>' +
       '</div>';
     renderList();
-    if (isPC()) renderPanel();
     initBestStrip();
     syncSearchUI();
   }
@@ -1202,8 +1228,9 @@
       var statHost = content.querySelector('.stat-grid');
       if (statHost) statHost.outerHTML = statHTML();
       renderList();
-      if (isPC()) renderPanel();
-      else if (state.mobDetailId) renderMobDetail(state.mobDetailId);
+      if (isPC()) {
+        if (detailOverlay && detailOverlay.classList.contains('is-open') && state.selectedId) fillDetailModal(state.selectedId);
+      } else if (state.mobDetailId) renderMobDetail(state.mobDetailId);
     } else if (state.view === 'map') {
       var m = content.querySelector('.map-detail');
       var s = findSite(state.mapSel);
@@ -1506,7 +1533,7 @@
   });
 
   // 오버레이 닫기 (배경 클릭 · [data-close] · ESC)
-  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay')].forEach(function (ov) {
+  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay'), detailOverlay].forEach(function (ov) {
     if (!ov) return;
     ov.addEventListener('click', function (e) {
       var closer = e.target.closest ? e.target.closest('[data-close]') : null;
@@ -1580,7 +1607,8 @@
   // 문서 위임 키보드 (카드 · 베스트 카드 · 하트)
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (document.querySelector('.overlay.is-open')) { closeAllOverlays(); return; }
+      var openOvs = $$('.overlay.is-open');
+      if (openOvs.length) { closeOverlay(openOvs[openOvs.length - 1]); return; }
       if (state.mobDetailId) { closeMobDetail(); return; }
       return;
     }
@@ -1892,7 +1920,7 @@
   if (deep && findSite(deep)) {
     if (isPC()) {
       renderList();
-      renderPanel();
+      openDetailModal(deep);
     } else {
       openMobDetail(deep, { replace: true });
     }
