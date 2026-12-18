@@ -2281,44 +2281,6 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 .auth-sns.naver { background: #03c75a; color: #ffffff; }
 .auth-sns.google { background: #ffffff; color: #1f2937; border-color: #d7dbe2; }
 
-.auth-role-field { margin-bottom: 11px; }
-.auth-role-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
-.auth-role { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.auth-role-opt { position: relative; display: block; }
-.auth-role-opt input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.auth-role-opt span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  background: var(--fill);
-  color: var(--quiet);
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
-}
-.auth-role-opt input:checked + span {
-  border-color: var(--blue);
-  background: var(--chip-bg);
-  color: var(--blue);
-  font-weight: 900;
-}
-.auth-role-opt input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
-@media (prefers-color-scheme: dark) {
-  .auth-role-opt input:checked + span { color: #a9c8ff; border-color: #4d7fc4; }
-}
-
 .auth-switch {
   margin: 12px 0 0;
   text-align: center;

@@ -338,7 +338,7 @@
     openOverlay(authOverlay);
     setTimeout(function () {
       var pane = document.getElementById(tab === 'signup' ? 'authPaneSignup' : 'authPaneLogin');
-      var first = pane ? pane.querySelector('input:not([type="radio"])') : null;
+      var first = pane ? pane.querySelector('input') : null;
       if (first) first.focus();
     }, 40);
   }
@@ -347,7 +347,7 @@
     $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
     $$('[data-auth-user]').forEach(function (el) {
       el.hidden = !logged;
-      el.title = logged ? (session.role || '회원') + (session.method && session.method !== 'email' ? ' · ' + (SNS_LABEL[session.method] || session.method) + ' 간편 로그인' : '') : '';
+      el.title = logged && session.method && session.method !== 'email' ? (SNS_LABEL[session.method] || session.method) + ' 간편 로그인' : '';
     });
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
@@ -371,7 +371,7 @@
     }
     if (!user) { showAuthErr('loginErr', '가입된 계정을 찾을 수 없어요. 회원가입을 먼저 해 주세요.'); return; }
     if (user.pw !== authHash(pw)) { showAuthErr('loginErr', '비밀번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
-    session = { name: user.name, contact: user.contact, role: user.role, method: user.method || 'email', joinedAt: user.joinedAt };
+    session = { name: user.name, contact: user.contact, method: user.method || 'email', joinedAt: user.joinedAt };
     f.reset();
     finishLogin(user.name + '님, 어서 오세요!');
   }
@@ -381,8 +381,6 @@
     var name = (f.elements.name.value || '').trim();
     var contact = (f.elements.contact.value || '').trim();
     var pw = f.elements.pw.value || '';
-    var roleEl = f.querySelector('input[name="role"]:checked');
-    var role = roleEl ? roleEl.value : '분양상담사';
     if (!name) { showAuthErr('signupErr', '이름 또는 닉네임을 입력해 주세요.'); return; }
     if (!contact) { showAuthErr('signupErr', '휴대폰 번호 또는 이메일을 입력해 주세요.'); return; }
     var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
@@ -394,15 +392,15 @@
       showAuthErr('signupErr', '이미 가입된 연락처예요. 로그인 탭에서 로그인해 주세요.'); return;
     }
     var now = new Date().toISOString();
-    var user = { name: name, contact: contact, contactNorm: key, pw: authHash(pw), role: role, method: 'email', joinedAt: now };
+    var user = { name: name, contact: contact, contactNorm: key, pw: authHash(pw), method: 'email', joinedAt: now };
     authStore.users.push(user);
-    session = { name: name, contact: contact, role: role, method: 'email', joinedAt: now };
+    session = { name: name, contact: contact, method: 'email', joinedAt: now };
     f.reset();
-    finishLogin(name + '님, 회원가입이 완료됐어요 (' + role + ')');
+    finishLogin(name + '님, 회원가입이 완료됐어요');
   }
   function doSnsLogin(provider) {
     var label = SNS_LABEL[provider] || provider;
-    session = { name: label + ' 회원', contact: '', role: '분양상담사', method: provider, joinedAt: new Date().toISOString() };
+    session = { name: label + ' 회원', contact: '', method: provider, joinedAt: new Date().toISOString() };
     finishLogin(label + ' 간편 로그인(데모)으로 로그인됐어요');
   }
   function doLogout() {
