@@ -52,7 +52,7 @@
       floors +
       '<path d="M0 126 Q90 116 200 122 T400 118 L400 150 L0 150 Z" fill="#000000" opacity="0.16"/>' +
       '<rect width="400" height="150" fill="url(#shade)"/>' +
-      '<text x="14" y="139" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" opacity="0.92">' + t + '</text>' +
+      '<text x="60" y="139" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" opacity="0.92">' + t + '</text>' +
       '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
