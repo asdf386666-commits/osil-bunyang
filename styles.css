@@ -910,6 +910,12 @@ html[data-layout="pc"] .best-foot .tag { font-size: 12px; }
 html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .best-strip.is-dragging { cursor: grabbing; user-select: none; }
 .best-strip.is-dragging .best-card:active { transform: none; }
+/* 필터 결과가 1~2곳뿐이라 한 화면에 다 들어갈 때: 복제·자동 흐름 없이 고정 */
+.best-strip.is-static { cursor: default; touch-action: pan-y; }
+html[data-layout="pc"] .best-strip.is-static[data-best-count="1"] .best-card { width: calc((100% - 28px) / 3); }
+html[data-layout="pc"] .best-strip.is-static[data-best-count="2"] .best-card { width: calc((100% - 14px) / 2); }
+html[data-layout="mobile"] .best-strip.is-static[data-best-count="1"] .best-card { width: 100%; }
+html[data-layout="mobile"] .best-strip.is-static[data-best-count="2"] .best-card { width: calc((100% - 9px) / 2); }
 
 .best-card {
   position: relative;

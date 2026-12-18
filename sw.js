@@ -1,18 +1,18 @@
 /* =========================================================
-   오실 분양라인 — 서비스 워커 (v24 · osil.kr 스타일 지역 알약('지역을 먼저 선택해 보세요') + 지역 선택 패널 + 현장 예시 사진)
+   오실 분양라인 — 서비스 워커 (v25 · osil.kr 스타일 지역 알약('지역을 먼저 선택해 보세요') + 지역 선택 패널 + 현장 예시 사진)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
-   · CACHE_NAME / 자산 쿼리(?v=24)를 함께 올려 새 버전이 바로 반영되게 한다.
+   · CACHE_NAME / 자산 쿼리(?v=25)를 함께 올려 새 버전이 바로 반영되게 한다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v24';
+var CACHE = 'osil-bunyang-v25';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=24',
-  'app.js?v=24',
-  'html2canvas.min.js?v=24',
-  'install.js?v=24',
+  'styles.css?v=25',
+  'app.js?v=25',
+  'html2canvas.min.js?v=25',
+  'install.js?v=25',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',

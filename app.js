@@ -546,12 +546,12 @@
       '</button>';
   }
 
-  function bestHTML() {
-    var best = allSites().slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 3);
+  function bestHTML(list) {
+    // 현재 필터(지역·모집분야·조건·검색어)로 걸러진 현장 중에서만 상위 3곳을 뽑는다.
+    var best = (list || []).slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 3);
     if (!best.length) return '';
-    // PC·모바일 모두 3개 + 무한 루프용 복제 3개로 자동 흐름(마퀴)
-    var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
-              best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
+    // 복제 카드(무한 루프용)는 initBestStrip()에서 실제 폭을 재고 필요할 때만 붙인다.
+    var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('');
     return '' +
       '<div class="section-head">' +
       '  <h2 class="section-title">🔥 오늘의 베스트 현장</h2>' +
@@ -631,7 +631,7 @@
     return card.offsetWidth + gap;
   }
   function bestGo(dir) {
-    if (!bestStrip) return;
+    if (!bestStrip || bestStrip.classList.contains('is-static')) return;
     var step = bestStep();
     if (!step) return;
     var wrap = bestWrapWidth();
@@ -644,6 +644,46 @@
       behavior: bestReducedMotion() ? 'auto' : 'smooth'
     });
   }
+  // 지금 화면 폭에서 카드가 넘치는지 재고, 필요할 때만 복제 카드를 붙인다.
+  // 3곳 이상은 PC에서도 기존처럼 자동 흐름을 이어 가고, 1~2곳이 한 화면에 다 들어가면
+  // 복제·자동 흐름을 멈추고 좌우 버튼을 숨긴다.
+  function bestApplyOverflow() {
+    if (!bestStrip || !bestStrip.isConnected) return false;
+    var n = bestSetCount();
+    $$('.best-card[data-dup]', bestStrip).forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    var originals = $$('.best-card:not([data-dup])', bestStrip);
+    if (!originals.length) return false;
+    var fits = bestStrip.scrollWidth <= bestStrip.clientWidth + 1;
+    var loop = n >= 3 || !fits;
+    if (loop) {
+      originals.forEach(function (card) {
+        var clone = card.cloneNode(true);
+        clone.setAttribute('data-dup', '1');
+        clone.setAttribute('tabindex', '-1');
+        clone.setAttribute('aria-hidden', 'true');
+        bestStrip.appendChild(clone);
+      });
+    }
+    bestStrip.classList.toggle('is-static', !loop);
+    $$('[data-best-nav]').forEach(function (btn) { btn.hidden = !loop; });
+    return loop;
+  }
+
+  function bestSyncOverflow() {
+    if (!bestStrip || !bestStrip.isConnected) return;
+    var loop = bestApplyOverflow();
+    if (!loop) {
+      if (bestRaf) { cancelAnimationFrame(bestRaf); bestRaf = 0; }
+      bestStrip.scrollLeft = 0;
+    } else if (!bestRaf) {
+      bestLastTs = 0;
+      bestAcc = 0;
+      bestRaf = requestAnimationFrame(bestFrame);
+    }
+  }
+
   function initBestStrip() {
     if (bestRaf) { cancelAnimationFrame(bestRaf); bestRaf = 0; }
     if (bestTouchTimer) { clearTimeout(bestTouchTimer); bestTouchTimer = 0; }
@@ -679,6 +719,7 @@
     bestStrip.addEventListener('wheel', function () { bestWheelUntil = Date.now() + 900; }, { passive: true });
 
     bestStrip.addEventListener('pointerdown', function (e) {
+      if (bestStrip.classList.contains('is-static')) return;
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       bestDrag = { startX: e.clientX, baseLeft: bestStrip.scrollLeft, moved: 0 };
     });
@@ -720,7 +761,7 @@
       }
     }, true);
 
-    bestRaf = requestAnimationFrame(bestFrame);
+    if (bestApplyOverflow()) bestRaf = requestAnimationFrame(bestFrame);
   }
 
   /* ---------------- HTML pieces ---------------- */
@@ -857,6 +898,11 @@
     var list = filteredSites();
     var holder = document.getElementById('list');
     if (holder) holder.innerHTML = cardsHTML(list);
+    var bestSec = document.getElementById('bestSection');
+    if (bestSec) {
+      bestSec.innerHTML = bestHTML(list);
+      initBestStrip();
+    }
     var counter = document.getElementById('resultCount');
     if (counter) counter.innerHTML = '현장 <b>' + list.length + '</b>곳';
     var sl = document.getElementById('sortLabel');
@@ -1220,7 +1266,7 @@
              heroHTML() +
       '      <div class="pc-only">' + searchBarHTML() + bannerHTML() + '</div>' +
              filterbarHTML() +
-             bestHTML() +
+      '      <div id="bestSection"></div>' +
       '      <div class="result-line"><span id="resultCount"></span><span id="sortLabel"></span></div>' +
       '      <section class="cards" id="list" aria-label="현장 목록"></section>' +
              footerHTML() +
@@ -1228,7 +1274,6 @@
       '  </div>' +
       '</div>';
     renderList();
-    initBestStrip();
     syncSearchUI();
   }
 
@@ -1853,7 +1898,10 @@
   var resizeTimer = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(applyAutoLayout, 140);
+    resizeTimer = setTimeout(function () {
+      applyAutoLayout();
+      if (state.view === 'recruit') bestSyncOverflow();
+    }, 140);
   });
 
   // 뒤로 가기 (모바일 상세)
