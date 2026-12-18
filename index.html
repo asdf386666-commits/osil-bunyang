@@ -85,11 +85,12 @@
         <span class="brand-title"><span class="lg-" style="color:#fff">분양</span><span class="lg-gold">라인</span></span>
         <span class="brand-sub">오실 실거래 연동</span>
       </a>
-      <nav class="tabs tabs-pc" role="tablist" aria-label="화면 전환">
-        <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
-        <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도 · 시세비교</button>
-        <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산 · 광고</button>
-      </nav>
+      <div class="regionnav" id="regionNavPc">
+        <button class="regionnav-btn" type="button" data-regionnav-toggle="1" aria-haspopup="listbox" aria-expanded="false" aria-controls="regionNavPcPanel">
+          <span class="regionnav-pin" aria-hidden="true">📍</span><span class="regionnav-label" data-region-label>전체</span><span class="regionnav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="regionnav-panel" id="regionNavPcPanel" role="listbox" aria-label="지역 선택" hidden></div>
+      </div>
       <div class="pc-actions">
         <button class="hbtn hbtn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
         <button class="hbtn hbtn-post" id="btnPostPc" type="button">＋ 현장 등록</button>
@@ -119,11 +120,14 @@
         <button class="icon-btn mobsearch-clear" id="clearSearchMob" type="button" aria-label="검색어 지우기"><svg class="ic"><use href="#i-close"/></svg></button>
       </div>
     </div>
-    <nav class="tabs tabs-mob" role="tablist" aria-label="화면 전환">
-      <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
-      <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도</button>
-      <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산</button>
-    </nav>
+    <div class="mobregion-row">
+      <div class="regionnav regionnav-mob" id="regionNavMob">
+        <button class="regionnav-btn" type="button" data-regionnav-toggle="1" aria-haspopup="listbox" aria-expanded="false" aria-controls="regionNavMobPanel">
+          <span class="regionnav-pin" aria-hidden="true">📍</span><span class="regionnav-label" data-region-label>전체</span><span class="regionnav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="regionnav-panel" id="regionNavMobPanel" role="listbox" aria-label="지역 선택" hidden></div>
+      </div>
+    </div>
   </header>
 
   <main class="content" id="content" tabindex="-1"></main>

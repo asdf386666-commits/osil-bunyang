@@ -306,14 +306,35 @@
     var on = state.tag === 'saved';
     var mobFav = document.getElementById('favToggleMob');
     if (mobFav) { mobFav.classList.toggle('on', on); mobFav.setAttribute('aria-pressed', String(on)); }
-    $$('.tab').forEach(function (t) {
-      var active = t.dataset.view === state.view;
-      t.classList.toggle('is-active', active);
-      t.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
     var listFav = document.getElementById('favToggleList');
     if (listFav) { listFav.classList.toggle('on', on); listFav.setAttribute('aria-pressed', String(on)); }
     $$('.fav-toggle .fav-count').forEach(function (c) { c.textContent = favCount; });
+    syncRegionNav();
+  }
+
+  function regionNavItemHTML(r) {
+    var active = state.region === r;
+    return '<button class="regionnav-item' + (active ? ' is-active' : '') + '" type="button" role="option" aria-selected="' + active + '" data-region="' + esc(r) + '">' +
+      '<span class="regionnav-item-name">' + esc(r) + '</span>' +
+      '<span class="regionnav-item-cnt">' + regionCount(r) + '</span>' +
+      '</button>';
+  }
+
+  function syncRegionNav() {
+    var items = REGIONS.map(regionNavItemHTML).join('');
+    $$('.regionnav').forEach(function (nav) {
+      var label = nav.querySelector('[data-region-label]');
+      if (label) label.textContent = state.region;
+      var panel = nav.querySelector('.regionnav-panel');
+      if (panel) panel.innerHTML = items;
+      var btn = nav.querySelector('[data-regionnav-toggle]');
+      if (btn && panel) btn.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+  }
+
+  function closeRegionNav() {
+    $$('.regionnav-panel').forEach(function (p) { p.hidden = true; });
+    $$('[data-regionnav-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
   }
 
   function syncSearchUI() {
@@ -578,10 +599,6 @@
   }
 
   function filterbarHTML() {
-    var regionHtml = REGIONS.map(function (r) {
-      return '<button class="rtab' + (state.region === r ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.region === r) + '" data-region="' + esc(r) + '">' +
-        esc(r) + '<span class="cnt">' + regionCount(r) + '</span></button>';
-    }).join('');
     var roleHtml = ROLES.map(function (r) {
       return '<button class="role-chip' + (state.role === r ? ' is-active' : '') + '" type="button" data-role="' + esc(r) + '" aria-pressed="' + (state.role === r) + '">' +
         (r === '전체' ? '모집분야 전체' : esc(r)) + '</button>';
@@ -592,7 +609,6 @@
     var favCount = allSites().filter(function (s) { return isSaved(s.id); }).length;
     return '' +
       '<div class="filterbar">' +
-      '  <div class="region-tabs" role="tablist" aria-label="지역 필터">' + regionHtml + '</div>' +
       '  <div class="roles-row">' +
       '    <div class="roles-row" style="gap:5px" role="group" aria-label="모집분야 필터">' + roleHtml + '</div>' +
       '    <div class="filter-tools">' +
@@ -1455,15 +1471,7 @@
 
   /* ---------------- events ---------------- */
 
-  // 상단 탭
-  $$('.tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      if (state.view === tab.dataset.view) return;
-      closeMobDetail();
-      hideMobDetail();
-      setView(tab.dataset.view);
-    });
-  });
+  // 상단 탭 제거 — 현장 구인 단일 메인 + 헤더 지역 네비게이터
 
   // 검색 (본문 PC 검색창 / 모바일 토글)
   // PC 검색창은 renderRecruit()에서 동적으로 그려지므로 document 위임으로 처리한다.
@@ -1556,6 +1564,18 @@
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
+    if ((el = t.closest('[data-regionnav-toggle]'))) {
+      var nav = el.closest('.regionnav');
+      var navPanel = nav ? nav.querySelector('.regionnav-panel') : null;
+      if (navPanel) {
+        var openNav = navPanel.hidden;
+        closeRegionNav();
+        navPanel.hidden = !openNav;
+        el.setAttribute('aria-expanded', String(openNav));
+      }
+      return;
+    }
+    if (!t.closest('.regionnav')) closeRegionNav();
     if ((el = t.closest('[data-fav]'))) { e.preventDefault(); e.stopPropagation(); toggleSave(el.dataset.fav); return; }
     if ((el = t.closest('[data-fav-id]'))) { e.preventDefault(); toggleSave(el.dataset.favId); return; }
     if ((el = t.closest('[data-share-id]'))) { var sh = findSite(el.dataset.shareId); shareSite(sh); return; }
@@ -1590,6 +1610,7 @@
     if ((el = t.closest('[data-region]'))) {
       state.region = el.dataset.region;
       savePrefs();
+      closeRegionNav();
       if (state.view === 'map') renderMap();
       else applyFiltersUI();
       return;
@@ -1616,6 +1637,8 @@
   // 문서 위임 키보드 (카드 · 베스트 카드 · 하트)
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      var openNavPanel = $$('.regionnav-panel').filter(function (p) { return !p.hidden; });
+      if (openNavPanel.length) { closeRegionNav(); return; }
       var openOvs = $$('.overlay.is-open');
       if (openOvs.length) { closeOverlay(openOvs[openOvs.length - 1]); return; }
       if (state.mobDetailId) { closeMobDetail(); return; }
@@ -1911,9 +1934,9 @@
 
   var params = new URLSearchParams(location.search);
   var deep = params.get('site');
+  state.view = 'recruit';
   if (deep && findSite(deep)) {
     state.selectedId = deep;
-    state.view = 'recruit';
     savePrefs();
   }
 
