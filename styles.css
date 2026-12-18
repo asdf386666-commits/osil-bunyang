@@ -248,53 +248,7 @@ html[data-layout="mobile"] .app {
   box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
 }
 
-.pcsearch {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 150px;
-  max-width: 420px;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-}
-.pcsearch-ico {
-  position: absolute;
-  left: 12px;
-  width: 17px;
-  height: 17px;
-  color: rgba(214, 226, 244, 0.7);
-  pointer-events: none;
-}
-.pcsearch input {
-  width: 100%;
-  height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border-radius: 11px;
-  padding: 0 34px 0 36px;
-  font-size: 13.5px;
-  outline: none;
-  transition: border-color 0.14s ease, background 0.14s ease;
-}
-.pcsearch input::placeholder { color: rgba(203, 216, 235, 0.6); }
-.pcsearch input:focus { border-color: var(--gold2); background: rgba(255, 255, 255, 0.12); }
-.pcsearch input::-webkit-search-cancel-button { display: none; }
-.pcsearch-clear {
-  position: absolute;
-  right: 8px;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #dbe6f7;
-  font-size: 11px;
-  display: none;
-  place-items: center;
-}
-.pcsearch.has-value .pcsearch-clear { display: grid; }
-
-.pc-actions { display: flex; align-items: center; gap: 7px; flex: none; }
+.pc-actions { display: flex; align-items: center; gap: 7px; flex: none; margin-left: auto; }
 
 .hbtn {
   display: inline-flex;
@@ -517,27 +471,64 @@ html[data-layout="mobile"] .recruit-left > .hero { padding-left: 18px; padding-r
 .osil-banner .arrow { flex: none; font-size: 12.5px; font-weight: 800; color: var(--gold2); white-space: nowrap; }
 
 /* =========================================================
-   KPI 요약 (PC 상단 3칸)
+   본문 PC 검색창 (현장명 · 지역 · 모집분야)
    ========================================================= */
 
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.csearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
   margin-bottom: 12px;
-}
-.stat {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
   box-shadow: var(--shadow-1);
-  min-width: 0;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
-.stat-label { font-size: 11px; font-weight: 600; color: var(--quiet); }
-.stat-val { font-size: 18px; font-weight: 900; letter-spacing: -0.03em; margin-top: 1px; }
-.stat-val.gold { color: #c98a00; }
-@media (prefers-color-scheme: dark) { .stat-val.gold { color: var(--gold); } }
+.csearch:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(22, 58, 112, 0.12), var(--shadow-1);
+}
+.csearch-ico {
+  position: absolute;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.csearch input {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 14px;
+  padding: 0 48px 0 46px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+}
+.csearch input::placeholder { color: var(--faint); }
+.csearch input::-webkit-search-cancel-button { display: none; }
+.csearch-clear {
+  position: absolute;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--quiet);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+}
+.csearch-clear:hover { background: var(--border-2); color: var(--text); }
+.csearch.has-value .csearch-clear { display: grid; }
 
 /* =========================================================
    필터 바 (지역 탭 · 모집분야 · 조건 · 정렬)
@@ -709,6 +700,16 @@ html[data-layout="mobile"] .tag-chips { margin: 0 -16px; padding-left: 16px; pad
   scrollbar-width: none;
 }
 .best-strip::-webkit-scrollbar { display: none; }
+html[data-layout="pc"] .best-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  overflow: visible;
+  cursor: default;
+  touch-action: auto;
+}
+html[data-layout="pc"] .best-card { width: auto; min-width: 0; }
+html[data-layout="pc"] .best-nav { display: none; }
 html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .best-strip.is-dragging { cursor: grabbing; user-select: none; }
 .best-strip.is-dragging .best-card:active { transform: none; }

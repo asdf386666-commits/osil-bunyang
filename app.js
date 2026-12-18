@@ -321,7 +321,7 @@
     var mob = document.getElementById('searchInputMob');
     if (pc) {
       pc.value = state.q;
-      var wrap = pc.closest('.pcsearch');
+      var wrap = pc.closest('.csearch');
       if (wrap) wrap.classList.toggle('has-value', !!state.q);
     }
     if (mob) mob.value = state.q;
@@ -368,10 +368,11 @@
   }
 
   function bestHTML() {
-    var best = allSites().slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 6);
+    var best = allSites().slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 3);
     if (!best.length) return '';
+    var pcBest = isPC();
     var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
-              best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
+              (pcBest ? '' : best.map(function (s, i) { return bestCardHTML(s, i, true); }).join(''));
     return '' +
       '<div class="section-head">' +
       '  <h2 class="section-title">🔥 오늘의 베스트 현장</h2>' +
@@ -473,6 +474,7 @@
     bestAcc = 0;
     bestStrip = document.getElementById('bestStrip');
     if (!bestStrip) return;
+    if (isPC()) return; // PC는 3열 그리드로 고정 표시, 자동 흐름·드래그 불필요
 
     $$('[data-best-nav]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -566,16 +568,13 @@
       '</a>';
   }
 
-  function statHTML() {
-    var list = allSites();
-    var savedCount = list.filter(function (s) { return isSaved(s.id); }).length;
-    var appliedCount = list.filter(function (s) { return isApplied(s.id); }).length;
+  function searchBarHTML() {
     return '' +
-      '<section class="stat-grid pc-only" aria-label="현황 요약">' +
-      '  <div class="stat"><div class="stat-label">모집 현장</div><div class="stat-val">' + list.length + '개</div></div>' +
-      '  <div class="stat"><div class="stat-label">관심 현장</div><div class="stat-val gold">' + savedCount + '개</div></div>' +
-      '  <div class="stat"><div class="stat-label">지원 완료</div><div class="stat-val">' + appliedCount + '건</div></div>' +
-      '</section>';
+      '<div class="csearch pc-only" role="search">' +
+      '  <svg class="csearch-ico" aria-hidden="true"><use href="#i-search"/></svg>' +
+      '  <input id="searchInputPc" type="search" inputmode="search" autocomplete="off" placeholder="현장명 · 지역 · 모집분야 검색" aria-label="현장 검색" />' +
+      '  <button class="csearch-clear" id="clearSearchPc" type="button" aria-label="검색어 지우기">✕</button>' +
+      '</div>';
   }
 
   function filterbarHTML() {
@@ -1036,7 +1035,7 @@
       '  <div class="recruit-layout">' +
       '    <div class="recruit-left">' +
              heroHTML() +
-      '      <div class="pc-only">' + statHTML() + bannerHTML() + '</div>' +
+      '      <div class="pc-only">' + searchBarHTML() + bannerHTML() + '</div>' +
              filterbarHTML() +
              bestHTML() +
       '      <div class="result-line"><span id="resultCount"></span><span id="sortLabel"></span></div>' +
@@ -1225,8 +1224,6 @@
   function refreshAfterChange() {
     updateHeaderBits();
     if (state.view === 'recruit') {
-      var statHost = content.querySelector('.stat-grid');
-      if (statHost) statHost.outerHTML = statHTML();
       renderList();
       if (isPC()) {
         if (detailOverlay && detailOverlay.classList.contains('is-open') && state.selectedId) fillDetailModal(state.selectedId);
@@ -1468,16 +1465,28 @@
     });
   });
 
-  // 검색 (PC 헤더 / 모바일 토글)
-  var searchPc = document.getElementById('searchInputPc');
+  // 검색 (본문 PC 검색창 / 모바일 토글)
+  // PC 검색창은 renderRecruit()에서 동적으로 그려지므로 document 위임으로 처리한다.
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'searchInputPc') onSearchInput(e.target.value);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'searchInputPc' && e.key === 'Enter') {
+      e.preventDefault();
+      onSearchInput(e.target.value);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var clearPc = e.target && e.target.closest ? e.target.closest('#clearSearchPc') : null;
+    if (clearPc) {
+      onSearchInput('');
+      var inputPc = document.getElementById('searchInputPc');
+      if (inputPc) inputPc.focus();
+    }
+  });
   var searchMob = document.getElementById('searchInputMob');
   var searchMobRow = document.getElementById('mobSearchRow');
   var searchMobToggle = document.getElementById('mobSearchToggle');
-  if (searchPc) {
-    searchPc.addEventListener('input', function () { onSearchInput(searchPc.value); });
-    var clearPc = document.getElementById('clearSearchPc');
-    if (clearPc) clearPc.addEventListener('click', function () { onSearchInput(''); searchPc.focus(); });
-  }
   if (searchMob) searchMob.addEventListener('input', function () { onSearchInput(searchMob.value); });
   if (searchMobToggle && searchMobRow) {
     searchMobToggle.addEventListener('click', function () {
