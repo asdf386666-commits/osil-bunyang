@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>capture test 3</title>
+<style>body{margin:0;font:13px monospace} iframe{display:block;border:1px solid #999} pre{white-space:pre-wrap;margin:6px}</style></head><body>
+<pre id="log">start</pre>
+<iframe id="f1" style="width:1200px;height:760px"></iframe>
+<script>
+var L = document.getElementById('log');
+function log(m) { L.textContent += '\n' + m; }
+var f1 = document.getElementById('f1');
+f1.addEventListener('load', function h() {
+  f1.removeEventListener('load', h);
+  setTimeout(function () {
+    var w = f1.contentWindow, d = f1.contentDocument;
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { bubbles: true, cancelable: true, altKey: true, code: 'Digit1', key: '1' }));
+    setTimeout(function () {
+      var ov = d.getElementById('capOverlay');
+      function pe(t, x, y) { return new w.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y }); }
+      ov.dispatchEvent(pe('pointerdown', 200, 150));
+      ov.dispatchEvent(pe('pointermove', 700, 550));
+      var b = d.getElementById('capBox'), s = d.getElementById('capSize');
+      log('READY box=' + [b.style.left, b.style.top, b.style.width, b.style.height].join(',') + ' size=' + s.textContent + ' cursor=' + w.getComputedStyle(ov).cursor + ' boxShadow=' + w.getComputedStyle(b).boxShadow);
+    }, 400);
+  }, 1200);
+});
+f1.src = './index.html?captest=4';
+</script></body></html>
