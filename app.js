@@ -703,16 +703,23 @@
     // 마우스 드래그 스크롤
     bestStrip.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      bestDrag = { x: e.clientX, left: bestStrip.scrollLeft, moved: 0 };
+      bestDrag = { x: e.clientX, startX: e.clientX, moved: 0 };
     });
     bestStrip.addEventListener('pointermove', function (e) {
       if (!bestDrag || e.pointerType !== 'mouse') return;
       var dx = e.clientX - bestDrag.x;
-      if (Math.abs(dx) > bestDrag.moved) bestDrag.moved = Math.abs(dx);
+      bestDrag.x = e.clientX;
+      var moved = Math.abs(e.clientX - bestDrag.startX);
+      if (moved > bestDrag.moved) bestDrag.moved = moved;
       if (bestDrag.moved <= 3) return;
       bestFlags.drag = true;
       bestStrip.classList.add('is-dragging');
-      bestStrip.scrollLeft = bestDrag.left - dx;
+      // 왼쪽 끝에서 오른쪽으로 끌면 위치가 0에서 막히므로, 같은 그림인 반대편으로 먼저 옮겨 둔다.
+      if (dx > 0) {
+        var wrap = bestWrapWidth();
+        if (wrap > 0 && bestStrip.scrollLeft <= 0) bestStrip.scrollLeft = wrap;
+      }
+      bestStrip.scrollLeft = bestStrip.scrollLeft - dx;
       if (e.cancelable) e.preventDefault();
     });
 
