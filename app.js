@@ -531,32 +531,207 @@
       '</section>';
   }
 
+  function bestCardHTML(s, i, dup) {
+    var p = pct(s.bunyang, s.osil);
+    return '' +
+      '<button class="best-card" type="button" data-open="' + s.id + '"' +
+        (dup ? ' tabindex="-1" aria-hidden="true" data-dup="1"' : '') + '>' +
+      '  <img class="best-banner" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
+      '  <div class="best-rank"><span class="rank-badge">BEST ' + (i + 1) + '</span>' + s.area + '</div>' +
+      '  <div class="best-name">' + s.name + '</div>' +
+      '  <div class="best-meta">' + s.payCycle + ' · ' + s.daily + '</div>' +
+      '  <div class="best-foot">' +
+      '    <span class="fee">팀 ' + man(s.feeNum) + '</span>' +
+      '    <span class="diff' + (p < 0 ? '' : ' high') + '">' +
+             (p < 0 ? Math.abs(p) + '% 저렴' : '+' + p + '%') + '</span>' +
+      '  </div>' +
+      '</button>';
+  }
+
   function bestHTML() {
     var best = allSites()
       .filter(function (s) { return s.hot; })
       .sort(function (a, b) { return pct(a.bunyang, a.osil) - pct(b.bunyang, b.osil); })
       .slice(0, 3);
 
+    if (!best.length) return '';
+
+    // 카드가 3장뿐이라 한 세트를 그대로 한 번 더 복제해 두고,
+    // 한 세트 폭만큼 지나가면 되감아(위치가 같아 눈에 안 보임) 끊김 없는 순환을 만든다.
+    var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
+              best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
+
     return '' +
       '<div class="section-head">' +
       '  <h2 class="section-title">🔥 오늘의 베스트 현장</h2>' +
-      '  <span class="section-sub">안전마진 · 조건 종합</span>' +
+      '  <div class="best-head-tools">' +
+      '    <span class="section-sub">안전마진 · 조건 종합</span>' +
+      '    <div class="best-nav" role="group" aria-label="베스트 현장 좌우 이동">' +
+      '      <button class="best-nav-btn" type="button" data-best-nav="-1" aria-label="이전 베스트 현장">‹</button>' +
+      '      <button class="best-nav-btn" type="button" data-best-nav="1" aria-label="다음 베스트 현장">›</button>' +
+      '    </div>' +
+      '  </div>' +
       '</div>' +
-      '<div class="best-strip">' + best.map(function (s, i) {
-        var p = pct(s.bunyang, s.osil);
-        return '' +
-          '<button class="best-card" type="button" data-open="' + s.id + '">' +
-          '  <img class="best-banner" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
-          '  <div class="best-rank"><span class="rank-badge">BEST ' + (i + 1) + '</span>' + s.area + '</div>' +
-          '  <div class="best-name">' + s.name + '</div>' +
-          '  <div class="best-meta">' + s.payCycle + ' · ' + s.daily + '</div>' +
-          '  <div class="best-foot">' +
-          '    <span class="fee">팀 ' + man(s.feeNum) + '</span>' +
-          '    <span class="diff' + (p < 0 ? '' : ' high') + '">' +
-                 (p < 0 ? Math.abs(p) + '% 저렴' : '+' + p + '%') + '</span>' +
-          '  </div>' +
-          '</button>';
-      }).join('') + '</div>';
+      '<div class="best-strip" id="bestStrip" data-best-count="' + best.length + '" aria-label="오늘의 베스트 현장 목록">' + run + '</div>';
+  }
+
+  /* ------------- 베스트 현장 가로 슬라이드 -------------
+     · 자동 흐름은 rAF로 scrollLeft를 조금씩 밀어 네이티브 스와이프·드래그와 충돌하지 않는다.
+     · 호버 · 터치 · 포커스 · 드래그 중에는 멈춘다. */
+
+  var BEST_SPEED = 26; // px / 초
+  var bestStrip = null;
+  var bestRaf = 0;
+  var bestLastTs = 0;
+  var bestFlags = { hover: false, touch: false, focus: false, drag: false };
+  var bestDrag = null;
+  var bestSuppressClickUntil = 0;
+  var bestSmoothUntil = 0;
+  var bestTouchTimer = 0;
+  var bestWindowBound = false;
+
+  function bestReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function bestSetCount() {
+    if (!bestStrip) return 0;
+    return parseInt(bestStrip.getAttribute('data-best-count'), 10) || 0;
+  }
+
+  function bestWrapWidth() {
+    if (!bestStrip) return 0;
+    var n = bestSetCount();
+    var kids = bestStrip.children;
+    if (!n || kids.length < n + 1) return 0;
+    return kids[n].offsetLeft - kids[0].offsetLeft;
+  }
+
+  function bestNormalize(force) {
+    if (!bestStrip) return;
+    if (!force && Date.now() < bestSmoothUntil) return;
+    var wrap = bestWrapWidth();
+    if (wrap <= 0) return;
+    var x = bestStrip.scrollLeft;
+    if (x >= wrap) bestStrip.scrollLeft = x - wrap;
+    else if (x < 0) bestStrip.scrollLeft = x + wrap;
+  }
+
+  function bestPaused() {
+    return bestFlags.hover || bestFlags.touch || bestFlags.focus || bestFlags.drag ||
+      document.hidden || bestReducedMotion();
+  }
+
+  function bestFrame(ts) {
+    bestRaf = 0;
+    if (!bestStrip || !bestStrip.isConnected) { bestStrip = null; return; }
+    var dt = bestLastTs ? Math.min(80, ts - bestLastTs) : 16;
+    bestLastTs = ts;
+    if (!bestPaused()) {
+      bestStrip.scrollLeft = bestStrip.scrollLeft + (BEST_SPEED * dt) / 1000;
+    }
+    bestNormalize(false);
+    bestRaf = requestAnimationFrame(bestFrame);
+  }
+
+  function bestStep() {
+    if (!bestStrip) return 0;
+    var card = bestStrip.querySelector('.best-card');
+    if (!card) return 0;
+    var gap = parseFloat(getComputedStyle(bestStrip).columnGap);
+    if (!isFinite(gap) || gap < 0) gap = 8;
+    return card.offsetWidth + gap;
+  }
+
+  function bestGo(dir) {
+    if (!bestStrip) return;
+    var step = bestStep();
+    if (!step) return;
+    var wrap = bestWrapWidth();
+    // 왼쪽 끝에서 ‹ 를 누르면 같은 그림이 반복되는 지점으로 먼저 옮겨 두고 부드럽게 이동한다.
+    if (dir < 0 && wrap > 0 && bestStrip.scrollLeft < step) {
+      bestStrip.scrollLeft = bestStrip.scrollLeft + wrap;
+    }
+    bestSmoothUntil = Date.now() + 700;
+    bestStrip.scrollTo({
+      left: bestStrip.scrollLeft + step * dir,
+      behavior: bestReducedMotion() ? 'auto' : 'smooth'
+    });
+  }
+
+  function initBestStrip() {
+    if (bestRaf) { cancelAnimationFrame(bestRaf); bestRaf = 0; }
+    if (bestTouchTimer) { clearTimeout(bestTouchTimer); bestTouchTimer = 0; }
+    bestFlags = { hover: false, touch: false, focus: false, drag: false };
+    bestDrag = null;
+    bestLastTs = 0;
+    bestStrip = document.getElementById('bestStrip');
+    if (!bestStrip) return;
+
+    [].forEach.call(content.querySelectorAll('[data-best-nav]'), function (btn) {
+      btn.addEventListener('click', function () {
+        bestGo(parseInt(btn.getAttribute('data-best-nav'), 10) < 0 ? -1 : 1);
+      });
+    });
+
+    bestStrip.addEventListener('mouseenter', function () { bestFlags.hover = true; });
+    bestStrip.addEventListener('mouseleave', function () { bestFlags.hover = false; });
+    bestStrip.addEventListener('focusin', function () { bestFlags.focus = true; });
+    bestStrip.addEventListener('focusout', function () { bestFlags.focus = false; });
+
+    bestStrip.addEventListener('touchstart', function () {
+      bestFlags.touch = true;
+      if (bestTouchTimer) { clearTimeout(bestTouchTimer); bestTouchTimer = 0; }
+    }, { passive: true });
+    function bestTouchEnd() {
+      if (bestTouchTimer) clearTimeout(bestTouchTimer);
+      bestTouchTimer = setTimeout(function () {
+        bestFlags.touch = false;
+        bestTouchTimer = 0;
+      }, 650);
+    }
+    bestStrip.addEventListener('touchend', bestTouchEnd, { passive: true });
+    bestStrip.addEventListener('touchcancel', bestTouchEnd, { passive: true });
+
+    // 마우스 드래그 스크롤
+    bestStrip.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      bestDrag = { x: e.clientX, left: bestStrip.scrollLeft, moved: 0 };
+    });
+    bestStrip.addEventListener('pointermove', function (e) {
+      if (!bestDrag || e.pointerType !== 'mouse') return;
+      var dx = e.clientX - bestDrag.x;
+      if (Math.abs(dx) > bestDrag.moved) bestDrag.moved = Math.abs(dx);
+      if (bestDrag.moved <= 3) return;
+      bestFlags.drag = true;
+      bestStrip.classList.add('is-dragging');
+      bestStrip.scrollLeft = bestDrag.left - dx;
+      if (e.cancelable) e.preventDefault();
+    });
+
+    if (!bestWindowBound) {
+      bestWindowBound = true;
+      var endDrag = function () {
+        if (!bestDrag) return;
+        var moved = bestDrag.moved;
+        bestDrag = null;
+        bestFlags.drag = false;
+        if (bestStrip) bestStrip.classList.remove('is-dragging');
+        if (moved > 6) bestSuppressClickUntil = Date.now() + 400;
+      };
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+    }
+
+    // 드래그로 넘긴 직후에는 카드 상세가 열리지 않게 한다.
+    bestStrip.addEventListener('click', function (e) {
+      if (Date.now() < bestSuppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    bestRaf = requestAnimationFrame(bestFrame);
   }
 
   function osilBannerHTML() {
@@ -680,6 +855,7 @@
       '</div>';
 
     renderList();
+    initBestStrip();
 
     var input = document.getElementById('searchInput');
     var wrap = document.getElementById('searchWrap');
