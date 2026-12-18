@@ -1,24 +1,30 @@
 /* =========================================================
-   오실 분양라인 — 서비스 워커 (v22 · 지역 네비게이터 16개 시·도 전체 + 베스트 자동 흐름 + 로그인·회원가입 분리 버튼)
+   오실 분양라인 — 서비스 워커 (v23 · osil.kr 스타일 지역 알약('지역을 먼저 선택해 보세요') + 지역 선택 패널 + 현장 예시 사진)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
-   · CACHE_NAME / 자산 쿼리(?v=22)를 함께 올려 새 버전이 바로 반영되게 한다.
+   · CACHE_NAME / 자산 쿼리(?v=23)를 함께 올려 새 버전이 바로 반영되게 한다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v22';
+var CACHE = 'osil-bunyang-v23';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=22',
-  'app.js?v=22',
-  'html2canvas.min.js?v=22',
-  'install.js?v=22',
+  'styles.css?v=23',
+  'app.js?v=23',
+  'html2canvas.min.js?v=23',
+  'install.js?v=23',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
   'icon-512.png',
   'apple-touch-icon.png',
-  'favicon-32.png'
+  'favicon-32.png',
+  'img/apt-1.jpg',
+  'img/apt-2.jpg',
+  'img/apt-3.jpg',
+  'img/apt-4.jpg',
+  'img/officetel-1.jpg',
+  'img/mixed-1.jpg'
 ];
 
 self.addEventListener('install', function (event) {

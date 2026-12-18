@@ -218,59 +218,154 @@ html[data-layout="mobile"] .app {
   white-space: nowrap;
 }
 
-/* 지역 네비게이터 (오실 스타일 알약형 지역 선택) */
+/* 지역 네비게이터 — osil.kr와 동일한 골드 알약 (📍 지역을 먼저 선택해 보세요 | 전국 ▾) */
 .regionnav { position: relative; flex: none; }
 .regionnav-btn {
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  align-items: stretch;
+  gap: 0;
   height: 38px;
-  padding: 0 14px;
-  border: 0;
+  padding: 0;
+  border: 1.5px solid #d9a62f;
   border-radius: 999px;
-  background: linear-gradient(150deg, var(--gold2), var(--gold));
+  background: linear-gradient(180deg, #f9c64d 0%, #efb536 100%);
   color: var(--gold-ink);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 3px 10px -3px rgba(245, 185, 59, 0.55);
+  box-shadow: 0 3px 10px -3px rgba(245, 185, 59, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: filter 0.12s ease, transform 0.12s ease;
 }
-.regionnav-btn:hover { filter: brightness(1.05); }
-.regionnav-btn:active { transform: scale(0.97); }
-.regionnav-pin { font-size: 13px; line-height: 1; }
-.regionnav-caret { font-size: 11px; opacity: 0.8; margin-left: 1px; }
-/* 드롭다운: 전국(전체 폭 1줄) + 16개 시·도 4열×4줄 그리드 */
+.regionnav-btn:hover { filter: brightness(1.04); }
+.regionnav-btn:active { transform: scale(0.98); }
+.regionnav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px 0 14px;
+}
+.regionnav-cta-short { display: none; }
+html[data-layout="mobile"] .regionnav-cta-full { display: none; }
+html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
+.regionnav-pin { font-size: 12.5px; line-height: 1; }
+.regionnav-cur {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 13px 0 12px;
+  border-left: 1px solid rgba(74, 54, 8, 0.26);
+  border-radius: 0 999px 999px 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+.regionnav-label { font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; }
+.regionnav-caret {
+  display: inline-block;
+  font-size: 10px;
+  opacity: 0.85;
+  transition: transform 0.15s ease;
+}
+.regionnav-btn[aria-expanded="true"] .regionnav-caret { transform: rotate(180deg); }
+
+/* 드롭다운 패널 — osil.kr 지역 피커와 통일감 있게 */
 .regionnav-panel {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   z-index: 95;
-  width: 404px;
+  width: 424px;
   max-width: calc(100vw - 24px);
-  padding: 8px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  padding: 14px 14px 12px;
+  display: block;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: var(--shadow-2);
 }
 .regionnav-panel[hidden] { display: none; }
+.regionnav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 2px 11px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.regionnav-head-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.regionnav-title { font-size: 15px; font-weight: 900; letter-spacing: -0.03em; }
+.regionnav-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.regionnav-now b { color: var(--blue); font-weight: 900; }
+@media (prefers-color-scheme: dark) { .regionnav-now b { color: #a9c8ff; } }
+.regionnav-close {
+  width: 30px;
+  height: 30px;
+  margin: -3px -4px -3px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.regionnav-close:hover { background: var(--fill); color: var(--text); }
+.regionnav-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  margin-bottom: 9px;
+  border: 1px solid rgba(245, 185, 59, 0.55);
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.regionnav-all:hover { border-color: var(--gold); }
+.regionnav-all.is-active { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.regionnav-all-cnt { font-size: 12px; font-weight: 800; color: #8a6400; letter-spacing: -0.01em; }
+@media (prefers-color-scheme: dark) { .regionnav-all-cnt { color: #ffd76a; } }
+.regionnav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
 .regionnav-item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
   width: 100%;
-  min-height: 48px;
-  padding: 7px 10px;
+  min-height: 42px;
+  padding: 6px 9px 6px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -282,29 +377,13 @@ html[data-layout="mobile"] .app {
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 .regionnav-item:hover { background: var(--fill); }
 .regionnav-item.is-active { background: var(--chip-bg); color: var(--blue); font-weight: 900; }
-.regionnav-item.is-all {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 0;
-  padding: 10px 12px;
-  margin-bottom: 2px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--fill);
-  font-size: 14px;
-  font-weight: 900;
-}
-.regionnav-item.is-all:hover { background: var(--fill-2); }
-.regionnav-item.is-all.is-active { background: var(--chip-bg); color: var(--blue); border-color: transparent; }
-.regionnav-item-cnt { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; }
+.regionnav-item.is-zero .regionnav-item-name { color: var(--faint); font-weight: 700; }
+.regionnav-item-cnt { flex: none; font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; }
 .regionnav-item-cnt.is-zero { color: var(--faint); font-weight: 600; }
-.regionnav-item.is-all .regionnav-item-cnt { font-size: 11.5px; font-weight: 800; }
 .regionnav-item.is-active .regionnav-item-cnt { color: var(--blue); }
 @media (prefers-color-scheme: dark) {
   .regionnav-item.is-active,
@@ -484,11 +563,18 @@ html[data-layout="mobile"] .app {
 
 .mobregion-row { padding: 2px 12px 8px; }
 .regionnav-mob { display: inline-block; }
-.regionnav-mob .regionnav-btn { height: 36px; padding: 0 14px; font-size: 13px; }
-.regionnav-mob .regionnav-panel { width: 396px; max-width: calc(100vw - 24px); padding: 7px; gap: 3px; }
-.regionnav-mob .regionnav-item { min-height: 45px; padding: 6px 8px; font-size: 12.5px; }
-.regionnav-mob .regionnav-item.is-all { min-height: 0; padding: 9px 11px; font-size: 13.5px; }
+.regionnav-mob .regionnav-btn { height: 36px; font-size: 12.5px; }
+.regionnav-mob .regionnav-cta { padding: 0 10px 0 12px; }
+.regionnav-mob .regionnav-cur { padding: 0 11px 0 10px; }
+.regionnav-mob .regionnav-label { font-size: 13px; }
+.regionnav-mob .regionnav-panel { width: 424px; max-width: calc(100vw - 24px); padding: 12px 11px 10px; }
+.regionnav-mob .regionnav-grid { gap: 4px; }
+.regionnav-mob .regionnav-item { min-height: 40px; padding: 6px 6px 6px 8px; font-size: 12px; }
 .regionnav-mob .regionnav-item-cnt { font-size: 10.5px; }
+.regionnav-mob .regionnav-all { padding: 10px 12px; font-size: 13.5px; }
+@media (max-width: 359px) {
+  html[data-layout="mobile"] .regionnav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* =========================================================
    Content
@@ -891,6 +977,25 @@ html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; pa
 @media (prefers-color-scheme: dark) { .best-foot .fee { color: #a9c8ff; } }
 .best-foot .tag { color: var(--good); font-size: 11px; font-weight: 800; }
 .best-foot .tag.warm { color: #c98a00; }
+
+/* 현장 예시 사진 (베스트 · 일반 카드 · 상세 상단) */
+.best-thumb,
+.card-thumb,
+.d-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--fill);
+  border: 1px solid var(--border);
+}
+.best-thumb img,
+.card-thumb img,
+.d-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.best-thumb { height: 112px; margin-bottom: 12px; border-radius: 12px; }
+.card-thumb { height: 150px; border-radius: 12px; }
+.d-hero { height: 250px; margin-bottom: 13px; border-radius: 14px; }
+html[data-layout="mobile"] .best-thumb { height: 104px; margin-bottom: 10px; }
+html[data-layout="mobile"] .card-thumb { height: 150px; }
+html[data-layout="mobile"] .d-hero { height: 190px; }
 
 /* =========================================================
    결과 라인 + 현장 카드
