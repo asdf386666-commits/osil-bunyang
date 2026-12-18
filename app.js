@@ -703,23 +703,23 @@
     // 마우스 드래그 스크롤
     bestStrip.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      bestDrag = { x: e.clientX, startX: e.clientX, moved: 0 };
+      bestDrag = { startX: e.clientX, baseLeft: bestStrip.scrollLeft, moved: 0 };
     });
     bestStrip.addEventListener('pointermove', function (e) {
       if (!bestDrag || e.pointerType !== 'mouse') return;
-      var dx = e.clientX - bestDrag.x;
-      bestDrag.x = e.clientX;
       var moved = Math.abs(e.clientX - bestDrag.startX);
       if (moved > bestDrag.moved) bestDrag.moved = moved;
       if (bestDrag.moved <= 3) return;
       bestFlags.drag = true;
       bestStrip.classList.add('is-dragging');
-      // 왼쪽 끝에서 오른쪽으로 끌면 위치가 0에서 막히므로, 같은 그림인 반대편으로 먼저 옮겨 둔다.
-      if (dx > 0) {
-        var wrap = bestWrapWidth();
-        if (wrap > 0 && bestStrip.scrollLeft <= 0) bestStrip.scrollLeft = wrap;
+      // 잡은 지점을 기준으로 절대 위치를 계산해, 경계에서 막히지 않고 끊김 없이 돌게 한다.
+      var target = bestDrag.baseLeft - (e.clientX - bestDrag.startX);
+      var wrap = bestWrapWidth();
+      if (wrap > 0) {
+        while (target < 0) { target += wrap; bestDrag.baseLeft += wrap; }
+        while (target >= wrap) { target -= wrap; bestDrag.baseLeft -= wrap; }
       }
-      bestStrip.scrollLeft = bestStrip.scrollLeft - dx;
+      bestStrip.scrollLeft = target;
       if (e.cancelable) e.preventDefault();
     });
 
