@@ -1626,6 +1626,244 @@
     }
   });
 
+  /* ---------------- 화면 캡처 (Alt+1 · 웨일식 영역 선택) ---------------- */
+
+  var capOverlay = document.getElementById('capOverlay');
+  var capBox = document.getElementById('capBox');
+  var capSize = document.getElementById('capSize');
+  var cap = { active: false, dragging: false, busy: false, sx: 0, sy: 0, rect: null };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function capStamp(d) {
+    return String(d.getFullYear()) + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' +
+      pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
+  function capViewport() {
+    return {
+      w: document.documentElement.clientWidth || window.innerWidth,
+      h: document.documentElement.clientHeight || window.innerHeight
+    };
+  }
+  function capClamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  function capRenderRect(x, y, w, h) {
+    if (capBox) {
+      capBox.style.left = x + 'px';
+      capBox.style.top = y + 'px';
+      capBox.style.width = w + 'px';
+      capBox.style.height = h + 'px';
+    }
+    if (capSize) {
+      capSize.textContent = Math.round(w) + ' × ' + Math.round(h) + ' px';
+      var vp = capViewport();
+      var labelTop = y - 30;
+      if (labelTop < 8) labelTop = Math.min(vp.h - 30, y + 8);
+      var labelLeft = capClamp(x, 8, Math.max(8, vp.w - 110));
+      capSize.style.left = labelLeft + 'px';
+      capSize.style.top = labelTop + 'px';
+    }
+  }
+
+  function capUpdate(cx, cy) {
+    var vp = capViewport();
+    var x1 = capClamp(cap.sx, 0, vp.w);
+    var y1 = capClamp(cap.sy, 0, vp.h);
+    var x2 = capClamp(cx, 0, vp.w);
+    var y2 = capClamp(cy, 0, vp.h);
+    var x = Math.min(x1, x2), y = Math.min(y1, y2);
+    var w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+    cap.rect = { x: x, y: y, w: w, h: h };
+    capRenderRect(x, y, w, h);
+  }
+
+  function capOpenPicker() {
+    if (!capOverlay) return;
+    if (cap.active || cap.busy) return;
+    if (typeof window.html2canvas !== 'function') {
+      toast('캡처 라이브러리를 불러오지 못했어요');
+      return;
+    }
+    cap.active = true;
+    cap.dragging = false;
+    cap.rect = null;
+    capOverlay.hidden = false;
+    capOverlay.classList.remove('is-selecting');
+    if (capBox) capBox.hidden = true;
+    if (capSize) capSize.hidden = true;
+    document.documentElement.classList.add('is-capture');
+    var ae = document.activeElement;
+    if (ae && ae.blur) { try { ae.blur(); } catch (err) {} }
+  }
+
+  function capHideOverlay() {
+    cap.active = false;
+    cap.dragging = false;
+    cap.rect = null;
+    if (capOverlay) {
+      capOverlay.hidden = true;
+      capOverlay.classList.remove('is-selecting');
+    }
+    if (capBox) capBox.hidden = true;
+    if (capSize) capSize.hidden = true;
+    document.documentElement.classList.remove('is-capture');
+  }
+
+  function capCancel() {
+    capHideOverlay();
+  }
+
+  function capDownload(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch (err) {}
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (err) {}
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 4000);
+  }
+
+  function capCopyClipboard(blob) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === 'function') {
+        var item = new ClipboardItem({ 'image/png': blob });
+        navigator.clipboard.write([item]).catch(function () {});
+      }
+    } catch (err) {}
+  }
+
+  function capRun(rect) {
+    capHideOverlay();
+    cap.busy = true;
+    toast('📸 캡처 중…');
+    // 선택 오버레이가 사라진 뒤 프레임을 잡는다
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        setTimeout(function () { capShoot(rect); }, 60);
+      });
+    });
+  }
+
+  function capShoot(rect) {
+    var sx = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var vp = capViewport();
+    var w = Math.max(1, Math.round(rect.w));
+    var h = Math.max(1, Math.round(rect.h));
+    var opts = {
+      x: Math.round(rect.x) + sx,
+      y: Math.round(rect.y) + sy,
+      width: w,
+      height: h,
+      scrollX: sx,
+      scrollY: sy,
+      windowWidth: vp.w,
+      windowHeight: vp.h,
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: '#ffffff',
+      logging: false,
+      imageTimeout: 8000
+    };
+    var finish = function () { cap.busy = false; };
+    var fail = function () { finish(); toast('캡처에 실패했어요'); };
+    if (typeof window.html2canvas !== 'function') { fail(); return; }
+    window.html2canvas(document.body, opts).then(function (canvas) {
+      var name = 'osil-bunyang-' + capStamp(new Date()) + '.png';
+      var done = function (blob) {
+        if (!blob) { fail(); return; }
+        capDownload(blob, name);
+        capCopyClipboard(blob);
+        finish();
+        toast('📸 캡처 저장 완료!');
+      };
+      if (canvas.toBlob) {
+        try {
+          canvas.toBlob(function (blob) { done(blob); }, 'image/png');
+        } catch (err) { fail(); }
+      } else {
+        try {
+          var dataUrl = canvas.toDataURL('image/png');
+          var bin = atob(dataUrl.split(',')[1]);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          done(new Blob([arr], { type: 'image/png' }));
+        } catch (err) { fail(); }
+      }
+    }, fail);
+  }
+
+  if (capOverlay) {
+    capOverlay.addEventListener('pointerdown', function (e) {
+      if (!cap.active || cap.busy) return;
+      if (e.button != null && e.button !== 0) return;
+      e.preventDefault();
+      cap.dragging = true;
+      var vp = capViewport();
+      cap.sx = capClamp(e.clientX, 0, vp.w);
+      cap.sy = capClamp(e.clientY, 0, vp.h);
+      cap.rect = { x: cap.sx, y: cap.sy, w: 0, h: 0 };
+      capOverlay.classList.add('is-selecting');
+      if (capBox) capBox.hidden = false;
+      if (capSize) capSize.hidden = false;
+      capRenderRect(cap.sx, cap.sy, 0, 0);
+      try { capOverlay.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    capOverlay.addEventListener('pointermove', function (e) {
+      if (!cap.active || !cap.dragging) return;
+      e.preventDefault();
+      capUpdate(e.clientX, e.clientY);
+    });
+    capOverlay.addEventListener('pointerup', function (e) {
+      if (!cap.active || !cap.dragging) return;
+      e.preventDefault();
+      cap.dragging = false;
+      capUpdate(e.clientX, e.clientY);
+      var r = cap.rect;
+      if (!r || r.w < 6 || r.h < 6) { capCancel(); return; }
+      capRun(r);
+    });
+    capOverlay.addEventListener('pointercancel', function () {
+      if (cap.active) { cap.dragging = false; capCancel(); }
+    });
+  }
+
+  // 캡처 단축키는 다른 키 처리보다 먼저 잡는다 (capture 단계)
+  document.addEventListener('keydown', function (e) {
+    var isAlt1 = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Digit1' || e.key === '1');
+    if (isAlt1) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (cap.active || cap.busy) return; // 연속 입력·캡처 중 중복 실행 방지
+      capOpenPicker();
+      return;
+    }
+    if (!cap.active) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      capCancel();
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (cap.busy) return;
+      var vp = capViewport();
+      capRun({ x: 0, y: 0, w: vp.w, h: vp.h });
+      return;
+    }
+  }, true);
+
+  window.addEventListener('wheel', function (e) {
+    if (cap.active) e.preventDefault();
+  }, { passive: false });
+
   /* ---------------- boot ---------------- */
 
   // 첫 페인트 전 인라인 스크립트가 잡은 레이아웃이 임시 폭(iframe 로드 직후 등) 때문에

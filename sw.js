@@ -1,17 +1,18 @@
 /* =========================================================
-   오실 분양라인 — 서비스 워커 (v16)
+   오실 분양라인 — 서비스 워커 (v17)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
-   · CACHE_NAME / 자산 쿼리(?v=16)를 함께 올려 새 버전이 바로 반영되게 한다.
+   · CACHE_NAME / 자산 쿼리(?v=17)를 함께 올려 새 버전이 바로 반영되게 한다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v16';
+var CACHE = 'osil-bunyang-v17';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=16',
-  'app.js?v=16',
-  'install.js?v=16',
+  'styles.css?v=17',
+  'app.js?v=17',
+  'html2canvas.min.js?v=17',
+  'install.js?v=17',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
