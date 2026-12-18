@@ -40,7 +40,10 @@
     }
   ];
 
-  var REGIONS = ['전체', '서울', '대구', '부산', '대전'];
+  /* osil.kr 지역 피커와 동일한 순서: 전국 + 16개 시·도(광주전남 포함) */
+  var REGIONS = ['전국', '서울', '경기', '인천', '부산', '대구', '광주전남', '대전', '울산', '세종', '강원', '충북', '충남', '전북', '경북', '경남', '제주'];
+  /* '광주전남'은 광주·전남(통합 이전 명칭 포함) 현장을 모두 포함한다 */
+  var REGION_MATCH = { '광주전남': ['광주전남', '광주', '전남'] };
   var ROLES = ['전체', '본부장', '팀장', '팀원'];
   var TAGS = [
     { key: 'all', label: '모든 조건' },
@@ -160,7 +163,7 @@
 
   var state = {
     view: prefs.view || 'recruit',
-    region: REGIONS.indexOf(prefs.region) > -1 ? prefs.region : '전체',
+    region: normalizeRegion(prefs.region),
     role: ROLES.indexOf(prefs.role) > -1 ? prefs.role : '전체',
     tag: prefs.tag || 'all',
     sort: prefs.sort === 'fee' ? 'fee' : 'hot',
@@ -181,10 +184,20 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
+  function normalizeRegion(r) {
+    if (r === '전체') r = '전국'; // v21 이전 저장값 호환
+    return REGIONS.indexOf(r) > -1 ? r : '전국';
+  }
+  function regionMatches(siteRegion, r) {
+    if (r === '전국') return true;
+    var keys = REGION_MATCH[r];
+    if (keys) return keys.indexOf(siteRegion) > -1;
+    return siteRegion === r;
+  }
   function regionCount(r) {
     var list = allSites();
-    if (r === '전체') return list.length;
-    return list.filter(function (s) { return s.region === r; }).length;
+    if (r === '전국') return list.length;
+    return list.filter(function (s) { return regionMatches(s.region, r); }).length;
   }
   function sortLabel() {
     return state.sort === 'fee' ? '수수료 높은 순' : '인기순';
@@ -314,9 +327,12 @@
 
   function regionNavItemHTML(r) {
     var active = state.region === r;
-    return '<button class="regionnav-item' + (active ? ' is-active' : '') + '" type="button" role="option" aria-selected="' + active + '" data-region="' + esc(r) + '">' +
+    var cnt = regionCount(r);
+    var isAll = r === '전국';
+    var zero = !isAll && cnt === 0;
+    return '<button class="regionnav-item' + (isAll ? ' is-all' : '') + (active ? ' is-active' : '') + (zero ? ' is-zero' : '') + '" type="button" role="option" aria-selected="' + active + '" data-region="' + esc(r) + '">' +
       '<span class="regionnav-item-name">' + esc(r) + '</span>' +
-      '<span class="regionnav-item-cnt">' + regionCount(r) + '</span>' +
+      '<span class="regionnav-item-cnt' + (zero ? ' is-zero' : '') + '">' + (isAll ? cnt + '개 현장' : cnt) + '</span>' +
       '</button>';
   }
 
@@ -391,9 +407,9 @@
   function bestHTML() {
     var best = allSites().slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 3);
     if (!best.length) return '';
-    var pcBest = isPC();
+    // PC·모바일 모두 3개 + 무한 루프용 복제 3개로 자동 흐름(마퀴)
     var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
-              (pcBest ? '' : best.map(function (s, i) { return bestCardHTML(s, i, true); }).join(''));
+              best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
     return '' +
       '<div class="section-head">' +
       '  <h2 class="section-title">🔥 오늘의 베스트 현장</h2>' +
@@ -495,7 +511,6 @@
     bestAcc = 0;
     bestStrip = document.getElementById('bestStrip');
     if (!bestStrip) return;
-    if (isPC()) return; // PC는 3열 그리드로 고정 표시, 자동 흐름·드래그 불필요
 
     $$('[data-best-nav]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -653,6 +668,15 @@
 
   function cardsHTML(list) {
     if (!list.length) {
+      if (state.region !== '전국' && regionCount(state.region) === 0) {
+        return '' +
+          '<div class="empty empty-region">' +
+          '  <div class="empty-ico" aria-hidden="true">📍</div>' +
+          '  <div class="empty-title">선택한 지역에 등록된 현장이 아직 없어요</div>' +
+          '  <div class="empty-sub"><b>' + esc(state.region) + '</b> 지역에 분양 현장이 등록되면 여기에 바로 보여요.</div>' +
+          '  <button class="empty-all-btn" type="button" data-region="전국">전체 지역 보기</button>' +
+          '</div>';
+      }
       var msg = '조건에 맞는 현장이 없어요. 필터를 하나 풀어보세요.';
       if (state.tag === 'saved') msg = '관심현장이 없어요. 카드의 ♡를 눌러 현장을 담아보세요.';
       else if (state.q) msg = '검색어에 맞는 현장이 없어요.';
@@ -664,7 +688,7 @@
   function filteredSites() {
     var q = state.q.toLowerCase();
     var list = allSites().filter(function (s) {
-      if (state.region !== '전체' && s.region !== state.region) return false;
+      if (state.region !== '전국' && !regionMatches(s.region, state.region)) return false;
       if (state.role !== '전체' && (s.roles || []).indexOf(state.role) === -1) return false;
       if (state.tag === 'saved' && !isSaved(s.id)) return false;
       if (state.tag === 'high' && !(s.feeMax >= 1000)) return false;
@@ -1069,7 +1093,7 @@
 
   function mapPins() {
     var list = allSites();
-    if (state.region !== '전체') list = list.filter(function (s) { return s.region === state.region; });
+    if (state.region !== '전국') list = list.filter(function (s) { return regionMatches(s.region, state.region); });
     return list;
   }
 
@@ -1079,7 +1103,7 @@
     if (!pins.length) pins = all;
     if (!state.mapSel || !findSite(state.mapSel)) state.mapSel = (state.selectedId && findSite(state.selectedId)) ? state.selectedId : pins[0].id;
     var sel = findSite(state.mapSel);
-    if (state.region !== '전체' && sel.region !== state.region) { sel = pins[0]; state.mapSel = sel.id; }
+    if (state.region !== '전국' && !regionMatches(sel.region, state.region)) { sel = pins[0]; state.mapSel = sel.id; }
 
     var regionHtml = REGIONS.map(function (r) {
       return '<button class="rtab' + (state.region === r ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.region === r) + '" data-region="' + esc(r) + '">' +

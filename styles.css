@@ -243,43 +243,68 @@ html[data-layout="mobile"] .app {
 .regionnav-btn:active { transform: scale(0.97); }
 .regionnav-pin { font-size: 13px; line-height: 1; }
 .regionnav-caret { font-size: 11px; opacity: 0.8; margin-left: 1px; }
+/* 드롭다운: 전국(전체 폭 1줄) + 16개 시·도 4열×4줄 그리드 */
 .regionnav-panel {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   z-index: 95;
-  min-width: 210px;
-  padding: 6px;
+  width: 404px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--shadow-2);
 }
 .regionnav-panel[hidden] { display: none; }
 .regionnav-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
   width: 100%;
-  padding: 9px 11px;
+  min-height: 48px;
+  padding: 7px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--text);
   font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   text-align: left;
   cursor: pointer;
+  transition: background 0.12s ease;
 }
 .regionnav-item:hover { background: var(--fill); }
 .regionnav-item.is-active { background: var(--chip-bg); color: var(--blue); font-weight: 900; }
-.regionnav-item-cnt { font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+.regionnav-item.is-all {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 10px 12px;
+  margin-bottom: 2px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 900;
+}
+.regionnav-item.is-all:hover { background: var(--fill-2); }
+.regionnav-item.is-all.is-active { background: var(--chip-bg); color: var(--blue); border-color: transparent; }
+.regionnav-item-cnt { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; }
+.regionnav-item-cnt.is-zero { color: var(--faint); font-weight: 600; }
+.regionnav-item.is-all .regionnav-item-cnt { font-size: 11.5px; font-weight: 800; }
 .regionnav-item.is-active .regionnav-item-cnt { color: var(--blue); }
 @media (prefers-color-scheme: dark) {
   .regionnav-item.is-active,
@@ -408,7 +433,10 @@ html[data-layout="mobile"] .app {
 .mobregion-row { padding: 2px 12px 8px; }
 .regionnav-mob { display: inline-block; }
 .regionnav-mob .regionnav-btn { height: 36px; padding: 0 14px; font-size: 13px; }
-.regionnav-mob .regionnav-panel { min-width: 220px; max-width: calc(100vw - 24px); }
+.regionnav-mob .regionnav-panel { width: 396px; max-width: calc(100vw - 24px); padding: 7px; gap: 3px; }
+.regionnav-mob .regionnav-item { min-height: 45px; padding: 6px 8px; font-size: 12.5px; }
+.regionnav-mob .regionnav-item.is-all { min-height: 0; padding: 9px 11px; font-size: 13.5px; }
+.regionnav-mob .regionnav-item-cnt { font-size: 10.5px; }
 
 /* =========================================================
    Content
@@ -715,16 +743,18 @@ html[data-layout="mobile"] .tag-chips { margin: 0 -16px; padding-left: 16px; pad
 }
 .best-strip::-webkit-scrollbar { display: none; }
 html[data-layout="pc"] .best-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  overflow: visible;
-  cursor: default;
-  touch-action: auto;
   padding: 1px 1px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  cursor: grab;
+  scrollbar-width: none;
 }
+html[data-layout="pc"] .best-strip::-webkit-scrollbar { display: none; }
 html[data-layout="pc"] .best-card {
-  width: auto;
+  flex: 0 0 auto;
+  width: calc((100% - 28px) / 3);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -739,7 +769,6 @@ html[data-layout="pc"] .best-meta { font-size: 13px; margin: 6px 0 14px; }
 html[data-layout="pc"] .best-foot { margin-top: auto; padding-top: 12px; font-size: 13px; }
 html[data-layout="pc"] .best-foot .fee { font-size: 19px; font-weight: 900; letter-spacing: -0.02em; }
 html[data-layout="pc"] .best-foot .tag { font-size: 12px; }
-html[data-layout="pc"] .best-nav { display: none; }
 html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .best-strip.is-dragging { cursor: grabbing; user-select: none; }
 .best-strip.is-dragging .best-card:active { transform: none; }
@@ -949,6 +978,29 @@ html[data-layout="mobile"] .cards { grid-template-columns: 1fr; }
   font-size: 14px;
   line-height: 1.6;
 }
+.empty-region { padding: 42px 18px 38px; }
+.empty-ico { font-size: 30px; line-height: 1; margin-bottom: 10px; }
+.empty-title { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+.empty-sub { margin-top: 6px; font-size: 13px; color: var(--quiet); }
+.empty-sub b { color: var(--text); font-weight: 800; }
+.empty-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+.empty-all-btn:hover { filter: brightness(1.08); }
+.empty-all-btn:active { transform: scale(0.97); }
 
 /* =========================================================
    PC 풀폭 레이아웃 (우측 고정 상세 패널 제거 · 상세는 모달로)
