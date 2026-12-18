@@ -1628,6 +1628,12 @@
 
   /* ---------------- boot ---------------- */
 
+  // 첫 페인트 전 인라인 스크립트가 잡은 레이아웃이 임시 폭(iframe 로드 직후 등) 때문에
+  // 잘못 정해졌을 수 있으니, 저장된 선택이 없으면 지금 폭 기준으로 다시 맞춘다.
+  if (prefs.layout !== 'pc' && prefs.layout !== 'mobile') {
+    document.documentElement.setAttribute('data-layout', window.innerWidth >= 1024 ? 'pc' : 'mobile');
+  }
+
   var params = new URLSearchParams(location.search);
   var deep = params.get('site');
   if (deep && findSite(deep)) {
@@ -1639,6 +1645,11 @@
   setView(state.view, { keepScroll: true });
   updateHeaderBits();
   syncSearchUI();
+
+  // 레이아웃 확정이 늦게 적용되는 환경(iframe·임베드)을 위한 재확인
+  setTimeout(applyAutoLayout, 60);
+  setTimeout(applyAutoLayout, 400);
+  window.addEventListener('load', function () { setTimeout(applyAutoLayout, 50); });
 
   if (deep && findSite(deep)) {
     if (isPC()) {
