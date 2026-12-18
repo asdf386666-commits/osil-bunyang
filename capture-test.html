@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>capture test</title>
+<style>body{margin:0;font:13px monospace} #frame{width:1200px;height:760px;border:1px solid #999;display:block} pre{white-space:pre-wrap;margin:6px}</style>
+</head><body>
+<iframe id="frame" src="./index.html?captest=1"></iframe>
+<pre id="log">loading</pre>
+<script>
+var logEl = document.getElementById('log');
+function log(m) { logEl.textContent += '\n' + m; }
+var frame = document.getElementById('frame');
+frame.addEventListener('load', function () {
+  setTimeout(function () {
+    var w = frame.contentWindow, d = frame.contentDocument;
+    log('ready ' + w.innerWidth + 'x' + w.innerHeight + ' h2c=' + typeof w.html2canvas);
+    var kd = new w.KeyboardEvent('keydown', { bubbles: true, cancelable: true, altKey: true, code: 'Digit1', key: '1' });
+    d.dispatchEvent(kd);
+    setTimeout(function () {
+      var ov = d.getElementById('capOverlay');
+      log('overlay hidden=' + ov.hidden + ' bg=' + w.getComputedStyle(ov).backgroundColor + ' cursor=' + w.getComputedStyle(ov).cursor);
+      log('banner=' + d.getElementById('capBanner').textContent);
+      function ev(t, x, y) {
+        return new w.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y });
+      }
+      ov.dispatchEvent(ev('pointerdown', 200, 150));
+      setTimeout(function () {
+        ov.dispatchEvent(ev('pointermove', 300, 250));
+        ov.dispatchEvent(ev('pointermove', 700, 550));
+        var box = d.getElementById('capBox'), sz = d.getElementById('capSize');
+        log('during box=' + JSON.stringify([box.style.left, box.style.top, box.style.width, box.style.height]) + ' size=' + sz.textContent + ' selecting=' + ov.classList.contains('is-selecting'));
+      }, 100);
+      setTimeout(function () {
+        ov.dispatchEvent(ev('pointerup', 700, 550));
+        setTimeout(function () { log('after hidden=' + ov.hidden + ' toast=' + d.getElementById('toast').textContent); log('DONE'); }, 7000);
+      }, 300);
+    }, 400);
+  }, 1500);
+});
+</script></body></html>
