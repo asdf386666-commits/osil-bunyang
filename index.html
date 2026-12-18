@@ -24,15 +24,22 @@
 <meta name="twitter:description" content="분양가와 오실 주변 실거래를 나란히. 시세보다 얼마나 저렴한지 숫자로 보고, 조건 좋은 현장에 바로 지원하세요." />
 <meta name="twitter:image" content="https://asdf386666-commits.github.io/osil-bunyang/og-image.png" />
 
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="manifest" href="site.webmanifest" />
+<link rel="icon" href="favicon.svg?v=12" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png?v=12" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=12" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=12" />
+<link rel="manifest" href="manifest.webmanifest" />
+
+<!-- 홈 화면에 앱으로 설치 (PWA) -->
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="분양라인" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
-<link rel="stylesheet" href="styles.css?v=11" />
+<link rel="stylesheet" href="styles.css?v=12" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,7 +64,10 @@
           <span class="brand-title">오실 분양라인</span>
           <span class="brand-sub">실거래가 연동</span>
         </a>
-        <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
+        <div class="head-actions">
+          <button class="btn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
+          <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
+        </div>
       </div>
       <nav class="tabs" role="tablist" aria-label="화면 전환">
         <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
@@ -167,10 +177,52 @@
       </section>
     </div>
 
+    <!-- 앱 설치 안내 시트 -->
+    <div class="overlay" id="installOverlay" aria-hidden="true">
+      <section class="sheet sheet-install" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title" id="installTitle">홈 화면에 앱으로 설치</h2>
+            <p class="sheet-sub">주소창 없이 전체 화면으로 바로 실행돼요</p>
+          </div>
+          <button class="close-btn" id="btnCloseInstall" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="install-body">
+          <div class="install-hero">
+            <img class="install-icon" src="icon-192.png?v=12" width="52" height="52" alt="오실 분양라인 앱 아이콘" />
+            <div class="install-hero-text">
+              <strong>오실 분양라인</strong>
+              <span>실거래가 연동 분양 현장 구인</span>
+            </div>
+          </div>
+          <ol class="install-steps" data-os="ios">
+            <li><span class="step-num">1</span>Safari 하단의 공유 버튼 <b>□↑</b>을 누르세요</li>
+            <li><span class="step-num">2</span>목록에서 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
+            <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
+          </ol>
+          <ol class="install-steps" data-os="android">
+            <li><span class="step-num">1</span>브라우저 오른쪽 위 <b>⋮</b> 메뉴를 여세요</li>
+            <li><span class="step-num">2</span><b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
+            <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
+          </ol>
+          <ol class="install-steps" data-os="desktop">
+            <li><span class="step-num">1</span>주소창 오른쪽의 <b>설치 아이콘</b>을 누르거나</li>
+            <li><span class="step-num">2</span><b>⋮ 메뉴 → ‘오실 분양라인 설치’</b>를 선택하세요</li>
+            <li><span class="step-num">3</span>설치하면 독·작업표시줄에서 앱처럼 열려요</li>
+          </ol>
+          <p class="install-note" id="installNote" hidden></p>
+          <p class="install-hint">앱으로 설치하면 홈 화면 아이콘으로 주소창 없이 열리고, 한 번 연 화면은 오프라인에서도 떠요.</p>
+        </div>
+        <button class="btn-primary" id="btnInstallGo" type="button" hidden>앱 설치하기</button>
+        <button class="btn-secondary" data-close="installOverlay" type="button">닫기</button>
+      </section>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script src="install.js?v=12"></script>
 </body>
 </html>

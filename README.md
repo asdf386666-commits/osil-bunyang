@@ -17,7 +17,7 @@
 
 | 탭 | 내용 |
 | --- | --- |
-| 📋 현장 구인 | KPI 요약, 오늘의 베스트 현장 TOP 3 스트립, 오실 실거래 배너, 검색, 권역/조건 필터, 인기·수수료·안전마진순 정렬, 현장 카드 |
+| 📋 현장 구인 | KPI 요약, 오늘의 베스트 현장 TOP 6 스트립, 오실 실거래 배너, 검색, 권역/조건 필터, 인기·수수료·안전마진순 정렬, 현장 카드 |
 | 🗺️ 지도 · 시세비교 | 권역별 핀 지도(시세보다 저렴한 현장은 초록 핀), 선택 현장의 주변 실거래 1:1 비교표 |
 | 🧮 수익계산 · 광고 | 계약 건수 · 건당 수수료 · 출근 일수 기반 예상 월 수익 계산기, 제휴 광고 구좌 |
 
@@ -29,6 +29,9 @@
 - **현장 등록 모달** — 새 공고 입력 시 오실 시세와 자동 비교 (브라우저에만 저장되는 데모)
 - **localStorage** — 관심 현장(★), 지원 완료 + 메모, 직접 등록한 현장, 마지막 탭/필터 유지
 - **딥링크** — `?site=songdo-roze` 로 특정 현장 상세를 바로 열 수 있고, 상세 시트의 `공유`가 이 링크를 만듭니다
+- **PWA 앱 설치** — 상단 헤더 `⬇ 앱`, 하단 푸터 `홈 화면에 앱으로 설치` 버튼. 크롬·엣지는 네이티브 설치 창,
+  iOS Safari 등은 `공유 → 홈 화면에 추가` 안내 시트가 뜹니다. `display: standalone`으로 주소창 없이 실행되고,
+  서비스워커(`sw.js`)가 첫 화면을 캐시해 오프라인에서도 열립니다.
 - **다크 모드**, 키보드 포커스, `prefers-reduced-motion` 대응
 - 파비콘(SVG/PNG), `apple-touch-icon`, 웹 매니페스트, OG/Twitter 카드, JSON-LD, `404.html`
 
@@ -38,9 +41,11 @@
 index.html          마크업 · 메타태그 · 시트/모달 컨테이너
 styles.css          디자인 토큰 · 모바일 프레임 · 컴포넌트
 app.js              현장 데이터 · 상태 · 렌더링 · localStorage
-favicon.svg / favicon-32.png / apple-touch-icon.png / icon-512.png
+install.js          앱 설치 버튼 · beforeinstallprompt · 설치 안내 시트 · 서비스워커 등록
+sw.js               서비스워커 (첫 화면 캐시 · 오프라인)
+favicon.svg / favicon-32.png / apple-touch-icon.png / icon.svg / icon-192.png / icon-512.png
 og-image.png        1200×630 소셜 카드
-site.webmanifest     홈 화면 추가용 매니페스트
+manifest.webmanifest  PWA 매니페스트 (앱 이름 · 아이콘 · standalone)
 404.html            GitHub Pages 404 페이지
 ```
 

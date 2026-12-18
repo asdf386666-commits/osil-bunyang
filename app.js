@@ -507,6 +507,7 @@
   function footerHTML() {
     return '' +
       '<footer class="footer">' +
+      '  <button class="footer-install" type="button" data-install="1"><span class="fi-ico" aria-hidden="true">⬇</span>홈 화면에 앱으로 설치</button>' +
       '  <div class="footer-links">' +
       '    <a href="https://osil.kr" target="_blank" rel="noopener">오실 실거래가</a>' +
       '    <button type="button" data-info="1">이용안내</button>' +
@@ -548,15 +549,23 @@
       '</button>';
   }
 
+  // 베스트 현장 종합 점수 — 안전마진(시세보다 저렴한 폭) + 조건(선착순·익일지급·사이드) + 화제성
+  //   저렴한 폭 1%p = 2점 · 조건 최대 9점(선착순 4 · 익일지급 3 · 사이드 2) · hot 3점
+  function bestScore(s) {
+    var margin = -pct(s.bunyang, s.osil);
+    var cond = (s.fcfs ? 4 : 0) + (s.nextday ? 3 : 0) + (s.side ? 2 : 0);
+    return margin * 2 + cond + (s.hot ? 3 : 0);
+  }
+
   function bestHTML() {
     var best = allSites()
-      .filter(function (s) { return s.hot; })
-      .sort(function (a, b) { return pct(a.bunyang, a.osil) - pct(b.bunyang, b.osil); })
-      .slice(0, 3);
+      .slice()
+      .sort(function (a, b) { return bestScore(b) - bestScore(a); })
+      .slice(0, 6);
 
     if (!best.length) return '';
 
-    // 카드가 3장뿐이라 한 세트를 그대로 한 번 더 복제해 두고,
+    // 카드 6장을 한 세트로 보고 그대로 한 번 더 복제해 두고,
     // 한 세트 폭만큼 지나가면 되감아(위치가 같아 눈에 안 보임) 끊김 없는 순환을 만든다.
     var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
               best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
@@ -579,7 +588,7 @@
      · 자동 흐름은 rAF로 scrollLeft를 조금씩 밀어 네이티브 스와이프·드래그와 충돌하지 않는다.
      · 호버 · 터치 · 포커스 · 드래그 중에는 멈춘다. */
 
-  var BEST_SPEED = 26; // px / 초
+  var BEST_SPEED = 48; // px / 초
   var bestStrip = null;
   var bestRaf = 0;
   var bestLastTs = 0;
