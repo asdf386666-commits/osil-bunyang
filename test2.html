@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>capture test 2</title>
+<style>body{margin:0;font:13px monospace} iframe{display:block;border:1px solid #999} pre{white-space:pre-wrap;margin:6px} .row{display:flex;gap:8px}</style></head><body>
+<pre id="log">start</pre>
+<div class="row">
+<iframe id="f1" style="width:1200px;height:760px"></iframe>
+<iframe id="f2" style="width:390px;height:760px"></iframe>
+</div>
+<script>
+var L = document.getElementById('log');
+function log(m) { L.textContent += '\n' + m; }
+function ready(fr, url, cb) {
+  fr.addEventListener('load', function h() { fr.removeEventListener('load', h); setTimeout(function () { cb(fr.contentWindow, fr.contentDocument); }, 1200); });
+  fr.src = url;
+}
+function key(w, d, o) { d.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, o))); }
+function pe(w, t, x, y) { return new w.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y }); }
+var f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
+ready(f1, './index.html?captest=2', function (w, d) {
+  w.scrollTo(0, 300);
+  setTimeout(function () {
+    log('f1 scrollY=' + w.scrollY + ' inner=' + w.innerWidth + 'x' + w.innerHeight);
+    key(w, d, { altKey: true, code: 'Digit1', key: '1' });
+    setTimeout(function () {
+      var ov = d.getElementById('capOverlay');
+      log('f1 overlay hidden=' + ov.hidden);
+      ov.dispatchEvent(pe(w, 'pointerdown', 200, 150));
+      setTimeout(function () {
+        ov.dispatchEvent(pe(w, 'pointermove', 700, 550));
+        var b = d.getElementById('capBox'), s = d.getElementById('capSize');
+        log('f1 box=' + [b.style.left, b.style.top, b.style.width, b.style.height].join(',') + ' size=' + s.textContent);
+        setTimeout(function () {
+          ov.dispatchEvent(pe(w, 'pointerup', 700, 550));
+          setTimeout(function () { var t = d.getElementById('toast'); log('f1 toast="' + t.textContent + '" show=' + t.classList.contains('is-show') + ' hidden=' + ov.hidden); }, 3000);
+          setTimeout(function () { start2(); }, 7000);
+        }, 200);
+      }, 150);
+    }, 300);
+  }, 300);
+});
+function start2() {
+  ready(f2, './index.html?captest=3', function (w, d) {
+    key(w, d, { altKey: true, code: 'Digit1', key: '1' });
+    setTimeout(function () {
+      var bn = d.getElementById('capBanner'); var cs = w.getComputedStyle(bn);
+      var r = bn.getBoundingClientRect();
+      log('f2 banner client=' + bn.clientWidth + ' scroll=' + bn.scrollWidth + ' rectW=' + Math.round(r.width) + ' rectH=' + Math.round(r.height) + ' font=' + cs.fontSize + ' ws=' + cs.whiteSpace);
+      log('f2 vw=' + w.innerWidth + ' text=' + bn.textContent);
+      key(w, d, { key: 'Enter' });
+      setTimeout(function () { var t = d.getElementById('toast'); log('f2 toast="' + t.textContent + '"'); log('ALLDONE'); }, 6000);
+    }, 400);
+  });
+}
+</script></body></html>

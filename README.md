@@ -32,7 +32,7 @@
 - **localStorage** — 관심 현장, 지원 내역 + 메모, 직접 등록한 현장, 마지막 탭/지역/모집분야/조건/정렬 유지
 - **딥링크** — `?site=553805` (분양라인 공고 ID) 또는 직접 등록 현장 ID로 해당 현장을 바로 열기. 상세의 `공유`가 이 링크를 만듭니다.
 - **화면 캡처 (Alt+1 · 네이버 웨일식)** — `Alt + 1`을 누르면 어두운 오버레이와 십자 커서, 상단 안내 배너가 뜨고, 드래그한 영역(밝은 창 + 네이비/골드 테두리 + 실시간 `가로 × 세로 px`)을 `html2canvas`로 2배 해상도 PNG로 저장합니다. `Enter`는 현재 보이는 화면 전체, `ESC`는 즉시 취소. 저장 시 `osil-bunyang-YYYYMMDD-HHMMSS.png`로 자동 다운로드하고(클립보드 이미지 복사도 지원 시 함께 시도), `📸 캡처 저장 완료!` 토스트를 띄웁니다.
-- **PWA 앱 설치** — 헤더 `⬇ 앱`, 푸터 `홈 화면에 앱으로 설치`. 크롬·엣지는 네이티브 설치 창, iOS Safari 등은 설치 안내 시트. 서비스워커(`sw.js`, `osil-bunyang-v17`)가 첫 화면을 캐시.
+- **PWA 앱 설치** — 헤더 `⬇ 앱`, 푸터 `홈 화면에 앱으로 설치`. 크롬·엣지는 네이티브 설치 창, iOS Safari 등은 설치 안내 시트. 서비스워커(`sw.js`, `osil-bunyang-v18`)가 첫 화면을 캐시.
 - **다크 모드**(`prefers-color-scheme`), 키보드 포커스, `prefers-reduced-motion` 대응
 
 ## 파일
@@ -43,7 +43,7 @@ styles.css          디자인 토큰 · PC/모바일 레이아웃 · 컴포넌�
 app.js              현장 12곳 + 오실 실거래 데이터 · 상태 · 렌더링 · localStorage · Alt+1 화면 캡처
 html2canvas.min.js  화면 캡처용 로컬 라이브러리 (html2canvas 1.4.1, MIT)
 install.js          앱 설치 버튼 · beforeinstallprompt · 설치 안내 시트 · 서비스워커 등록
-sw.js               서비스워커 (캐시 v17 · 오프라인)
+sw.js               서비스워커 (캐시 v18 · 오프라인)
 favicon.svg / favicon-32.png / apple-touch-icon.png / icon.svg / icon-192.png / icon-512.png
 og-image.png        1200×630 소셜 카드
 manifest.webmanifest  PWA 매니페스트

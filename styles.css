@@ -1815,6 +1815,19 @@ html[data-layout="mobile"] .toast { bottom: calc(86px + env(safe-area-inset-bott
   pointer-events: none;
 }
 .cap-size[hidden] { display: none; }
+@media (max-width: 640px) {
+  .cap-banner {
+    top: 10px;
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: normal;
+    text-align: center;
+  }
+}
 
 /* =========================================================
    모션 최소화
