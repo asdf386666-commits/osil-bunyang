@@ -170,7 +170,7 @@ html[data-layout="mobile"] .app {
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 1280px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 10px 24px;
   height: 64px;
@@ -449,7 +449,7 @@ html[data-layout="mobile"] .app {
 .content { outline: none; }
 
 html[data-layout="pc"] .content {
-  max-width: 1280px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 20px 24px 40px;
 }
