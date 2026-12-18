@@ -1358,14 +1358,22 @@
       var regionText = String(fd.get('region') || '').trim();
       var roleStr = String(fd.get('role') || '팀장 / 팀원');
       var perk = String(fd.get('perk') || '').trim();
-      var chipsRaw = String(fd.get('chips') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+      var rawChips = String(fd.get('chips') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      // "수수료 1,000만" 처럼 숫자에 들어간 쉼표는 앞 조각과 다시 합친다.
+      var mergedChips = [];
+      rawChips.forEach(function (part) {
+        if (mergedChips.length && /^\d{3}/.test(part)) mergedChips[mergedChips.length - 1] += ',' + part;
+        else mergedChips.push(part);
+      });
+      var chipsRaw = mergedChips.slice(0, 3);
       if (!name) return;
       var imageUrl = String(fd.get('imageUrl') || '').trim();
       var sitePic = postImage || imageUrl || makeDefaultImage(name, area);
       var roles = roleStr.split('/').map(function (x) { return x.trim(); }).filter(function (x) { return ['본부장', '팀장', '팀원'].indexOf(x) > -1; });
       if (!roles.length) roles = ['팀원'];
       var roleText = roleStr.replace(/\s*\/\s*/g, ' · ');
-      var district = regionText.split(/[·,\s]/)[0] || area;
+      var toks = regionText.split(/[·,\s]+/).filter(Boolean);
+      var district = (toks[0] === area && toks[1]) ? toks[1] : (toks[0] || area);
       var today = new Date();
       var posted = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
       var center = { '서울': { mx: 30, my: 26 }, '대구': { mx: 64, my: 58 }, '부산': { mx: 78, my: 77 }, '대전': { mx: 45, my: 56 } }[area] || { mx: 40, my: 40 };

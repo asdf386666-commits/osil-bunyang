@@ -137,6 +137,7 @@ html[data-layout="mobile"] .pchead { display: none !important; }
 
 .app { position: relative; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
 
+html[data-layout="pc"] body { min-width: 1024px; }
 html[data-layout="pc"] .app { width: 100%; }
 
 html[data-layout="mobile"] body { background: var(--frame); }
