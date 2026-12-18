@@ -599,6 +599,7 @@
   var bestWheelUntil = 0;
   var bestTouchTimer = 0;
   var bestWindowBound = false;
+  var bestAcc = 0; // 소수점 이동량 누적 (px) — 정수 scrollLeft에서도 지정 속도가 나오게
 
   function bestReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -639,7 +640,14 @@
     bestLastTs = ts;
     // 부드러운 이동(좌우 버튼·스냅) 중에 scrollLeft를 직접 쓰면 그 애니메이션이 취소되므로 양보한다.
     if (!bestPaused() && Date.now() >= bestSmoothUntil) {
-      bestStrip.scrollLeft = bestStrip.scrollLeft + (BEST_SPEED * dt) / 1000;
+      // scrollLeft는 정수로 반올림되므로, 프레임마다 더한 소수 이동량을 모아 1px 이상이 될 때만 밀어 준다.
+      // (그냥 scrollLeft + 0.8px씩 하면 반올림 때문에 60fps에서 60px/s로 뛰게 된다)
+      bestAcc += (BEST_SPEED * dt) / 1000;
+      var stepPx = Math.floor(bestAcc);
+      if (stepPx > 0) {
+        bestAcc -= stepPx;
+        bestStrip.scrollLeft = bestStrip.scrollLeft + stepPx;
+      }
     }
     bestNormalize(false);
     bestRaf = requestAnimationFrame(bestFrame);
@@ -676,6 +684,7 @@
     bestFlags = { hover: false, touch: false, focus: false, drag: false };
     bestDrag = null;
     bestLastTs = 0;
+    bestAcc = 0;
     bestStrip = document.getElementById('bestStrip');
     if (!bestStrip) return;
 

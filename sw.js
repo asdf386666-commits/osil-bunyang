@@ -4,13 +4,13 @@
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v12';
+var CACHE = 'osil-bunyang-v13';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=12',
-  'app.js?v=12',
-  'install.js?v=12',
+  'styles.css?v=13',
+  'app.js?v=13',
+  'install.js?v=13',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
