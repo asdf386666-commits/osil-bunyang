@@ -1,16 +1,17 @@
 /* =========================================================
-   오실 분양라인 — 서비스 워커
+   오실 분양라인 — 서비스 워커 (v15)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
+   · CACHE_NAME / 자산 쿼리(?v=15)를 함께 올려 새 버전이 바로 반영되게 한다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v14';
+var CACHE = 'osil-bunyang-v15';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=14',
-  'app.js?v=14',
-  'install.js?v=14',
+  'styles.css?v=15',
+  'app.js?v=15',
+  'install.js?v=15',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
@@ -32,6 +33,10 @@ self.addEventListener('install', function (event) {
   );
 });
 
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
@@ -47,7 +52,7 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
 
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // 폰트·이미지 등 외부 자원은 브라우저에 맡긴다
+  if (url.origin !== self.location.origin) return; // 폰트 등 외부 자원은 브라우저에 맡긴다
 
   // 화면 이동: 네트워크 우선, 실패하면 캐시된 첫 화면
   if (req.mode === 'navigate') {
@@ -65,7 +70,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // 정적 자원: 캐시 우선, 없으면 네트워크(성공 시 캐시에 저장)
+  // 정적 자원: 캐시 우선, 없으면 네트워크(성공 시 캐시에 저장). ?v= 가 바뀌면 새로 받는다.
   event.respondWith(
     caches.match(req).then(function (hit) {
       if (hit) return hit;

@@ -1,327 +1,17 @@
 /* =========================================================
    오실 분양라인 — app
-   실거래 기반 분양 현장 구인 보드 (포트폴리오 데모)
+   오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
+   · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 오실 구별 최근 3일 실거래
+   · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
    ========================================================= */
 (function () {
   'use strict';
 
-  /* ---------------- site image (inline SVG data URI) ---------------- */
-
-  // 외부 URL 없이 100% 로드되는 기본 단지 조감도 일러스트를 SVG 데이터 URI로 생성한다.
-  function siteImage(label, from, to, glow) {
-    var t = String(label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    var towers = [
-      { x: 86, y: 50, w: 58, h: 84 },
-      { x: 152, y: 24, w: 64, h: 110 },
-      { x: 224, y: 44, w: 52, h: 90 },
-      { x: 284, y: 62, w: 46, h: 72 }
-    ];
-    var floors = '';
-    towers.forEach(function (b) {
-      var op = b.y < 30 ? 0.44 : b.y < 50 ? 0.32 : b.y < 60 ? 0.27 : 0.22;
-      floors += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="5" fill="#ffffff" opacity="' + op + '"/>';
-      floors += '<rect x="' + (b.x + 5) + '" y="' + (b.y + 7) + '" width="' + (b.w - 10) + '" height="' + (b.h - 12) + '" rx="3" fill="#ffffff" opacity="' + (op * 0.5).toFixed(2) + '"/>';
-      for (var ly = b.y + 20; ly < 118; ly += 12) {
-        floors += '<rect x="' + (b.x + 8) + '" y="' + ly + '" width="' + (b.w - 16) + '" height="1.3" rx="0.65" fill="#ffffff" opacity="0.3"/>';
-      }
-      floors += '<rect x="' + (b.x + b.w - 6) + '" y="' + (b.y + 4) + '" width="2" height="' + (b.h - 8) + '" rx="1" fill="#ffffff" opacity="0.28"/>';
-    });
-    var svg = '' +
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">' +
-      '<defs>' +
-        '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/>' +
-        '</linearGradient>' +
-        '<radialGradient id="glow" cx="0.82" cy="0.08" r="0.72">' +
-          '<stop offset="0" stop-color="' + glow + '" stop-opacity="0.42"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/>' +
-        '</radialGradient>' +
-        '<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.34"/>' +
-        '</linearGradient>' +
-      '</defs>' +
-      '<rect width="400" height="150" fill="url(#bg)"/>' +
-      '<rect width="400" height="150" fill="url(#glow)"/>' +
-      '<circle cx="322" cy="34" r="22" fill="#ffffff" opacity="0.12"/>' +
-      '<circle cx="322" cy="34" r="40" fill="#ffffff" opacity="0.05"/>' +
-      '<g opacity="0.16" fill="#ffffff">' +
-        '<rect x="16" y="92" width="26" height="42" rx="3"/>' +
-        '<rect x="48" y="78" width="20" height="56" rx="3"/>' +
-        '<rect x="338" y="84" width="24" height="50" rx="3"/>' +
-        '<rect x="366" y="98" width="22" height="36" rx="3"/>' +
-      '</g>' +
-      floors +
-      '<path d="M0 126 Q90 116 200 122 T400 118 L400 150 L0 150 Z" fill="#000000" opacity="0.16"/>' +
-      '<rect width="400" height="150" fill="url(#shade)"/>' +
-      '<text x="60" y="139" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" opacity="0.92">' + t + '</text>' +
-      '</svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  function makeDefaultImage(name, area) {
-    var pal = area === '충청' ? ['#0f5f5a', '#2fc4a8', '#99f6e4']
-      : area === '영남/호남' ? ['#3b1d7a', '#8b5cf6', '#ddd6fe']
-      : ['#1e2f8a', '#5b7cfa', '#c7d2fe'];
-    return siteImage((name ? name + ' ' : '단지 ') + '조감도', pal[0], pal[1], pal[2]);
-  }
-
-  function siteImageOf(site) {
-    return (site && site.image) || makeDefaultImage(site && site.name, site && site.area);
-  }
-
   /* ---------------- data ---------------- */
 
-  var SITES = [
-    {
-      id: 'songdo-roze',
-      area: '수도권',
-      name: '송도 대광로제비앙 모아엘가',
-      region: '인천 연수구 송도동 · 84㎡ · 1,120세대',
-      agency: '한빛C&D',
-      role: '본부 / 팀장 / 팀원',
-      feeNum: 1100,
-      feeDetail: '본부 1,350만 / 팀 1,100만 / 개인 550만',
-      payCycle: '익일지급',
-      daily: '일비 2만 · 숙소 완비',
-      ad: 'LMS · 포털 광고비 50% 선지원',
-      terms: '1차 계약금 500만 · 중도금 무이자 · 2027.08 입주',
-      bunyang: 7.4,
-      osil: 8.1,
-      deals: [
-        { apt: '송도더샵퍼스트파크', size: '84㎡', date: '12.15', price: 8.3 },
-        { apt: '송도자이크리스탈오션', size: '84㎡', date: '12.11', price: 8.0 },
-        { apt: 'e편한세상송도', size: '84㎡', date: '12.09', price: 7.9 }
-      ],
-      fcfs: true, nextday: true, side: false, hot: true,
-      mx: 26, my: 34,
-      image: siteImage('송도 국제업무지구 조감도', '#1e2f8a', '#5b7cfa', '#c7d2fe'),
-      summary: '정당계약 이후 첫 조직 투입 현장. 1차 계약금 500만 조건 변경 뒤 방문객과 계약률이 함께 올랐습니다.'
-    },
-    {
-      id: 'dongtan-akmer',
-      area: '수도권',
-      name: '아크메르 동탄',
-      region: '경기 화성시 반송동 · 59㎡ · 680세대',
-      agency: '오실파트너스',
-      role: '본부장 / 팀장 / 팀원 / 각개',
-      feeNum: 880,
-      feeDetail: '팀 880만 / 개인 440만 / 사이드 300만',
-      payCycle: '익일지급',
-      daily: '일비 2만 · 중식 제공',
-      ad: '프리미엄 파트너십 콜 배정',
-      terms: '계약금 5% · 반송역 도보 3분 · 즉시 전매 가능',
-      bunyang: 5.9,
-      osil: 6.3,
-      deals: [
-        { apt: '동탄시범다은마을월드', size: '59㎡', date: '12.15', price: 6.4 },
-        { apt: '시범한빛한화꿈에그린', size: '59㎡', date: '12.12', price: 6.2 },
-        { apt: '메타폴리스 인근', size: '59㎡', date: '12.08', price: 6.3 }
-      ],
-      fcfs: true, nextday: true, side: true, hot: true,
-      mx: 42, my: 28,
-      image: siteImage('동탄 반송역 조감도', '#0b4f6c', '#22a6c9', '#a5f3fc'),
-      summary: '1동탄 반송역 초역세권. 자체 유입 콜이 많아 경력과 무관하게 빠른 계약이 나오는 현장입니다.'
-    },
-    {
-      id: 'cheonan-ipark3',
-      area: '충청',
-      name: '천안 아이파크 시티 3단지',
-      region: '충남 천안시 서북구 · 84㎡ · 1,450세대',
-      agency: '세움마케팅',
-      role: '팀장 / 팀원 / 각개',
-      feeNum: 920,
-      feeDetail: '팀 920만 / 개인 460만 / 사이드 350만',
-      payCycle: '주간정산',
-      daily: '일비 2만 · 중식 제공',
-      ad: '현수막 · 온라인 콜 60% 지원',
-      terms: '계약금 1,000만 정액 · 중도금 무이자 · 발코니 무상',
-      bunyang: 4.8,
-      osil: 5.3,
-      deals: [
-        { apt: '천안성성푸르지오레이크', size: '84㎡', date: '12.15', price: 5.4 },
-        { apt: '천안시티자이', size: '84㎡', date: '12.10', price: 5.2 },
-        { apt: '두정역효성해링턴', size: '84㎡', date: '12.07', price: 5.3 }
-      ],
-      fcfs: true, nextday: false, side: true, hot: true,
-      mx: 41, my: 55,
-      image: siteImage('천안 아이파크 부지도', '#0f5f5a', '#2fc4a8', '#99f6e4'),
-      summary: '1군 브랜드 대단지 선착순 동호지정. 성성지구 학군과 호수공원 수요가 몰리는 구간입니다.'
-    },
-    {
-      id: 'seodaejeon-sangtte',
-      area: '충청',
-      name: '서대전 성원상떼빌 시그니처',
-      region: '대전 중구 · 84㎡ · 508세대 민간임대',
-      agency: '더라인컴퍼니',
-      role: '본부 / 팀장 / 팀원 / 사이드',
-      feeNum: 900,
-      feeDetail: '팀 900만 (유보 없음) / 사이드 400만',
-      payCycle: '익일지급',
-      daily: '일비 2만 + 숙소비 전액',
-      ad: '광고비 50% 선지급',
-      terms: '10년 민간임대 · 주택수 미포함 · HUG 보증',
-      bunyang: 4.2,
-      osil: 4.6,
-      deals: [
-        { apt: '목동더샵리슈빌', size: '84㎡', date: '12.14', price: 4.7 },
-        { apt: '센트럴파크', size: '84㎡', date: '12.11', price: 4.5 },
-        { apt: '문화마을', size: '84㎡', date: '12.06', price: 4.6 }
-      ],
-      fcfs: false, nextday: true, side: true, hot: false,
-      mx: 30, my: 66,
-      image: siteImage('서대전 조감도', '#3b1d7a', '#8b5cf6', '#ddd6fe'),
-      summary: '사업승인 완료된 민간임대. 세금·주택수 부담이 없어 사이드(MGM) 문의가 꾸준합니다.'
-    },
-    {
-      id: 'godeok-woomi',
-      area: '수도권',
-      name: '고덕 우미린 더프리미어',
-      region: '경기 평택시 고덕동 · 84㎡ · 960세대',
-      agency: '태성P&D',
-      role: '팀장 / 팀원',
-      feeNum: 1050,
-      feeDetail: '팀 1,050만 / 개인 525만',
-      payCycle: '월 2회 정산',
-      daily: '일비 2만원',
-      ad: '본부 자체 온라인 광고 지원',
-      terms: '계약금 5% 조건변경 · 삼성전자 평택캠퍼스 배후',
-      bunyang: 5.7,
-      osil: 5.5,
-      deals: [
-        { apt: '고덕자연앤자이', size: '84㎡', date: '12.16', price: 5.6 },
-        { apt: '고덕파라곤', size: '84㎡', date: '12.13', price: 5.5 },
-        { apt: '고덕호반써밋', size: '84㎡', date: '12.09', price: 5.4 }
-      ],
-      fcfs: true, nextday: false, side: false, hot: false,
-      mx: 36, my: 42,
-      image: siteImage('고덕신도시 조감도', '#122a55', '#3b82c4', '#bae6fd'),
-      summary: '고덕신도시 핵심 입지. 직주근접 실수요 중심으로 잔여 세대가 빠르게 소진되고 있습니다.'
-    },
-    {
-      id: 'busan-yeonje',
-      area: '영남/호남',
-      name: '연제 자이 갤러리',
-      region: '부산 연제구 · 84㎡ · 890세대',
-      agency: '엠비파트너스',
-      role: '팀장 / 팀원 / 각개',
-      feeNum: 980,
-      feeDetail: '팀 980만 / 개인 490만 / 시상금 별도',
-      payCycle: '익일지급',
-      daily: '일비 2만 · 즉시투입',
-      ad: '부산 전지역 현수막 · LMS 지원',
-      terms: '정당계약 후 첫 조직 · 발코니 무상 · 중도금 60% 무이자',
-      bunyang: 6.4,
-      osil: 7.1,
-      deals: [
-        { apt: '연산더샵', size: '84㎡', date: '12.15', price: 7.2 },
-        { apt: '거제레이카운티', size: '84㎡', date: '12.12', price: 7.3 },
-        { apt: '연제롯데캐슬', size: '84㎡', date: '12.08', price: 6.8 }
-      ],
-      fcfs: true, nextday: true, side: true, hot: true,
-      mx: 73, my: 72,
-      image: siteImage('연제 지역 조감도', '#16357a', '#5a8df4', '#bfdbfe'),
-      summary: '부산 더블역세권 브랜드 단지. 인근 레이카운티 실거래 대비 안전마진이 커 계약률이 좋습니다.'
-    },
-    {
-      id: 'gimpo-pungmu',
-      area: '수도권',
-      name: '김포 풍무 센트럴자이',
-      region: '경기 김포시 풍무동 · 74㎡ · 1,020세대',
-      agency: '브릿지파트너스',
-      role: '팀장 / 팀원 / 사이드',
-      feeNum: 940,
-      feeDetail: '팀 940만 / 개인 470만 / 사이드 320만',
-      payCycle: '익일지급',
-      daily: '일비 2만 · 셔틀 운영',
-      ad: '지하철 역사 광고 지원',
-      terms: '계약금 1,000만 · 중도금 무이자 · 2027.05 입주',
-      bunyang: 5.1,
-      osil: 5.5,
-      deals: [
-        { apt: '풍무푸르지오', size: '74㎡', date: '12.16', price: 5.6 },
-        { apt: '풍무센트럴아이파크', size: '74㎡', date: '12.12', price: 5.4 },
-        { apt: 'golden풍무', size: '74㎡', date: '12.09', price: 5.5 }
-      ],
-      fcfs: true, nextday: true, side: true, hot: false,
-      mx: 16, my: 26,
-      image: siteImage('김포 풍무 조감도', '#0e495f', '#38bdf8', '#e0f2fe'),
-      summary: '9호선 급행 연장 수혜권. 김포 실수요와 서울 출퇴근 수요가 겹치는 74㎡ 단일 평형입니다.'
-    },
-    {
-      id: 'cheongju-haneul',
-      area: '충청',
-      name: '청주 테크노폴리스 하늘채',
-      region: '충북 청주시 흥덕구 · 84㎡ · 1,180세대',
-      agency: '온커뮤니케이션',
-      role: '본부 / 팀장 / 팀원',
-      feeNum: 820,
-      feeDetail: '팀 820만 / 개인 410만',
-      payCycle: '주간정산',
-      daily: '일비 2만 · 숙소 제공',
-      ad: '온라인 배너 · 블로그 체험단',
-      terms: '계약금 500만 · 중도금 60% 무이자 · 발코니 확장 무상',
-      bunyang: 3.9,
-      osil: 4.2,
-      deals: [
-        { apt: '청주테크노폴리스푸르지오', size: '84㎡', date: '12.15', price: 4.3 },
-        { apt: '청주지웰시티', size: '84㎡', date: '12.11', price: 4.2 },
-        { apt: '복대동 아이파크', size: '84㎡', date: '12.08', price: 4.1 }
-      ],
-      fcfs: true, nextday: false, side: true, hot: false,
-      mx: 51, my: 48,
-      image: siteImage('청주 테크노폴리스 조감도', '#0f4d3a', '#34b97a', '#bbf7d0'),
-      summary: '테크노폴리스 배후 산업단지 직주근접. 3억원대 진입 장벽으로 첫 내집 수요가 두껍습니다.'
-    },
-    {
-      id: 'daegu-suseong',
-      area: '영남/호남',
-      name: '대구 수성 더팰리스',
-      region: '대구 수성구 · 84㎡ · 640세대',
-      agency: '남도디앤씨',
-      role: '팀장 / 팀원 / 각개',
-      feeNum: 1000,
-      feeDetail: '팀 1,000만 / 개인 500만 / 시상 별도',
-      payCycle: '월 2회 정산',
-      daily: '일비 2만 · 중식 제공',
-      ad: '지역 신문 · 라디오 광고',
-      terms: '계약금 10% · 즉시 전매 · 학군 우수지역',
-      bunyang: 6.8,
-      osil: 6.6,
-      deals: [
-        { apt: '수성범어두산위브더제니스', size: '84㎡', date: '12.14', price: 6.9 },
-        { apt: '수성효성해링턴타워', size: '84㎡', date: '12.10', price: 6.5 },
-        { apt: '만촌자이르네', size: '84㎡', date: '12.06', price: 6.6 }
-      ],
-      fcfs: false, nextday: false, side: false, hot: false,
-      mx: 62, my: 60,
-      image: siteImage('대구 수성 조감도', '#5b1f3a', '#e0708f', '#fecdd3'),
-      summary: '수성구 학군 프리미엄 단지. 고가 평형 비중이 높아 경력 상담사 중심으로 조직이 꾸려집니다.'
-    },
-    {
-      id: 'gwangju-sangmu',
-      area: '영남/호남',
-      name: '광주 상무 SK뷰 센트럴',
-      region: '광주 서구 · 84㎡ · 760세대',
-      agency: '굿데이파트너스',
-      role: '본부 / 팀장 / 팀원 / 사이드',
-      feeNum: 890,
-      feeDetail: '팀 890만 / 개인 445만 / 사이드 300만',
-      payCycle: '익일지급',
-      daily: '일비 2만 · 숙소 완비',
-      ad: '광주 전지역 현수막 · LMS',
-      terms: '계약금 500만 · 중도금 무이자 · 발코니 무상',
-      bunyang: 5.6,
-      osil: 6.0,
-      deals: [
-        { apt: '상무SK뷰', size: '84㎡', date: '12.16', price: 6.1 },
-        { apt: '상무센트럴자이', size: '84㎡', date: '12.12', price: 5.9 },
-        { apt: '치평동 호반베르디움', size: '84㎡', date: '12.09', price: 6.0 }
-      ],
-      fcfs: true, nextday: true, side: true, hot: false,
-      mx: 20, my: 76,
-      image: siteImage('광주 상무 조감도', '#0f3d5c', '#3ab0d8', '#bae6fd'),
-      summary: '상무지구 업무지구 배후 주거지. 전매 가능 조건으로 투자 수요 문의가 함께 들어옵니다.'
-    }
-  ];
+  var NATIONAL = {"date": "12.18", "period": "12.15~12.17", "newCount": "2,246", "newHigh": "259", "saleCount": "478", "rentCount": "1,768", "source": "국토교통부 실거래가 공개시스템 · 오실(osil.kr)", "url": "https://osil.kr/"};
+
+  var SITES = [{"id": "553805", "region": "서울", "district": "마포구", "districtFull": "서울 마포구", "osilCode": "11440", "name": "마포한강리버파크", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["계약 수수료", "중식 제공", "경력무관"], "sub": "계약 수수료 · 팀수수료 1,320만 · 중식 제공 · 경력무관", "location": "서울 마포구 상수동 334-11 일원", "office": "홍보관 · 서울 마포구 합정동 414-4", "fee": "팀수수료 1,320만원 (팀장 400 / 직원 920)", "dayPay": "미제공", "stayPay": "미제공", "meal": "중식 제공", "career": "경력무관", "org": "대행 (주)블루도시개발 · 시행 상수동지역주택조합 · 시공 (주)대우산업개발", "contactName": "총괄이사", "contactPhone": "010-2489-0038", "points": ["전체 1,853세대 · 10개동, 전세대 리버뷰", "27년 상반기 지구단위 접수 예정", "유보 없음(구필증) · 직원 수수료 7일 후 선지급 가능", "광고비 50% 선지원 · 중식 제공"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553805/", "osil": {"code": "11440", "district": "마포구", "districtFull": "서울 마포구", "count84": 5, "kpi": {"price": "12억", "rate": "92.3%", "name": "마포한강아이파크", "kind": "전세", "isNew": false}, "rows": [{"name": "마포한강아이파크", "kind": "전세", "area": "111.4㎡", "floor": "13층", "year": "2019년 입주(8년차)", "dong": "망원동", "price": "12억", "date": "12.17", "rate": "92.3%", "isNew": false}, {"name": "마포자이2차", "kind": "전세", "area": "84.4㎡", "floor": "1층", "year": "2014년 입주(13년차)", "dong": "대흥동", "price": "10억 9,700", "date": "12.16", "rate": "91.4%", "isNew": false}], "url": "https://osil.kr/?r=11440"}, "feeMax": 1320, "feeShort": "팀 1,320만", "mx": 24.5, "my": 21.0, "short": "마포리버", "stay": false, "mealOk": true, "highFee": true}, {"id": "550038", "region": "서울", "district": "영등포구", "districtFull": "서울 영등포구", "osilCode": "11560", "name": "대림역 디올시티", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 100%", "일비 1만", "경력무관"], "sub": "계약 수수료 100% · 일비 1만원 · 경력무관", "location": "서울 영등포구 대림동 700-1 일원", "office": "홍보관 · 서울 영등포구 국회대로 587 파인빌딩", "fee": "팀장 330만원 · 직원 650만원 (수수료 100%)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 우정디앤씨 · 시행 렌하우스산업개발 · 신탁 무궁화신탁", "contactName": "최본부장", "contactPhone": "010-4823-1747", "points": ["B4~39F 861세대 (59㎡·84㎡) · 2·7호선 대림역 더블역세권", "12월 28일 그랜드오픈 · 01월 08일 계약서 발행 예정", "수수료 한 달 2번 결재 · 광고비 50% 지원", "중도금 무이자 · 가전제품 무상(선착순)"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/550038/", "osil": {"code": "11560", "district": "영등포구", "districtFull": "서울 영등포구", "count84": 1, "kpi": {"price": "18억 5,000", "rate": "108.8%", "name": "대우트럼프월드Ⅰ", "kind": "전세", "isNew": true}, "rows": [{"name": "대우트럼프월드Ⅰ", "kind": "전세", "area": "178.5㎡", "floor": "24층", "year": "2002년 입주(25년차)", "dong": "여의도동", "price": "18억 5,000", "date": "12.16", "rate": "108.8%", "isNew": true}, {"name": "경남아너스빌", "kind": "전세", "area": "59.8㎡", "floor": "14층", "year": "1998년 입주(29년차)", "dong": "양평동4가", "price": "6억", "date": "12.17", "rate": "109.1%", "isNew": true}], "url": "https://osil.kr/?r=11560"}, "feeMax": 980, "feeShort": "팀장 330 · 직원 650", "mx": 29.0, "my": 29.5, "short": "디올시티", "stay": false, "mealOk": false, "highFee": false}, {"id": "542597", "region": "서울", "district": "성동구", "districtFull": "서울 성동구", "osilCode": "11200", "name": "왕십리역 어반홈스", "type": "오피스텔", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "서울 성동구 왕십리로22길 13 (도선동)", "office": "A동 2층 · 왕십리역 어반홈스", "fee": "팀 3,000만원 (5:5 지급 · 익일)", "dayPay": "10,000원", "stayPay": "상담 시 안내", "meal": "미제공", "career": "경력무관", "org": "대행 태성개발 · 신탁 교보자산신탁 · 시공 대건산업개발", "contactName": "인사담당", "contactPhone": "010-2355-6562", "points": ["총 84실 · 지하3층~13층 2개동", "왕십리역 4개 노선(추후 동북선·GTX-C) 도보 2분", "투룸 1억 할인 (5억1천~5억9천) · 26년 1월 준공", "10% 잔금유예 · 전세 4억 8,000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/542597/", "osil": {"code": "11200", "district": "성동구", "districtFull": "서울 성동구", "count84": 6, "kpi": {"price": "11억 2,000", "rate": "86.2%", "name": "옥수파크힐스101동~116동", "kind": "전세", "isNew": false}, "rows": [{"name": "옥수파크힐스101동~116동", "kind": "전세", "area": "84.3㎡", "floor": "3층", "year": "2016년 입주(11년차)", "dong": "옥수동", "price": "11억 2,000", "date": "12.17", "rate": "86.2%", "isNew": false}, {"name": "옥수하이츠", "kind": "전세", "area": "84.9㎡", "floor": "7층", "year": "1998년 입주(29년차)", "dong": "옥수동", "price": "8억 2,000", "date": "12.16", "rate": "91.1%", "isNew": false}], "url": "https://osil.kr/?r=11200"}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 34.0, "my": 21.5, "short": "어반홈스", "stay": false, "mealOk": false, "highFee": true}, {"id": "549062", "region": "대구", "district": "동구", "districtFull": "대구 동구", "osilCode": "27140", "name": "e편한세상 동대구역 센텀스퀘어", "type": "아파트", "hot": true, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "대구 동구 신천동 (동부로 140)", "office": "단지 내 상가 홍보관", "fee": "직원 3,000만원 · 상가 4% (사이드 대환영)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 위더스씨앤디 · 시행 청우 · 시공 DL이앤씨 · 신탁 KB부동산신탁", "contactName": "본부장", "contactPhone": "010-5586-2674", "points": ["잔금유예 30% (2년 무이자 · 약 3억 5천만원 상당)", "계약금 10% — 1,000만원 계약서 발행 가능", "중도금 60% 대출 시 즉시 입주 · 동대구역 초역세권", "125타입 제외 마감 · 상가 임대가능"], "posted": "2026-12-17", "link": "https://www.bunyangline.com/recruit/view/549062/", "osil": {"code": "27140", "district": "동구", "districtFull": "대구 동구", "count84": 3, "kpi": {"price": "3억 3,000", "rate": "91.7%", "name": "동대구역더샵센터시티", "kind": "전세", "isNew": false}, "rows": [{"name": "동대구역더샵센터시티", "kind": "전세", "area": "84.9㎡", "floor": "2층", "year": "2022년 입주(5년차)", "dong": "신천동", "price": "3억 3,000", "date": "12.16", "rate": "91.7%", "isNew": false}, {"name": "대구 파라곤 프레스티지", "kind": "전세", "area": "84.9㎡", "floor": "4층", "year": "2023년 입주(4년차)", "dong": "율암동", "price": "3억", "date": "12.17", "rate": "93.8%", "isNew": false}], "url": "https://osil.kr/?r=27140"}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 68.0, "my": 54.0, "short": "센텀스퀘어", "stay": false, "mealOk": false, "highFee": true}, {"id": "553260", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "더샵 중앙로역 센터폴", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 600만", "일비 1만", "경력 6개월+"], "sub": "계약 수수료 600만 · 일비 1만원 · 경력 6개월 이상", "location": "대구 중구 사일동 (국채보상로 585)", "office": "중앙로역 센터폴 (모델하우스)", "fee": "직원 600만원 (아파트·오피스텔 동일)", "dayPay": "10,000원 (월 2회 지급)", "stayPay": "미제공", "meal": "간식", "career": "6개월 이상", "org": "대행 (주)감성 · 시공 포스코이앤씨 · 신탁 KB부동산신탁", "contactName": "김인현 팀장", "contactPhone": "010-4263-6667", "points": ["최대 22% 할인분양 · 일부 세대 주택수 미포함", "1호선 유일 지하철 직결 아파트 · 대구 최중심 입지", "수수료 월 2회 지급 (2차 계약금 입금일 기준)", "오피스텔 2주 만에 완판 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553260/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110"}, "feeMax": 600, "feeShort": "600만", "mx": 62.0, "my": 59.0, "short": "센터폴", "stay": false, "mealOk": false, "highFee": false}, {"id": "547326", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "동인힐스테이트 더 스카이", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["계약 수수료", "일비 1만", "경력무관"], "sub": "계약 수수료 · 일비 1만원 · 경력무관 (전세분양)", "location": "대구 중구 동인동1가 (태평로 240)", "office": "상가 153호 · 동인힐스테이트 더 스카이", "fee": "수수료 현장 문의 (계약 수수료)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 삼원알디에이 · 시행 동인동디엠 · 시공 현대엔지니어링 · 신탁 하나자산신탁", "contactName": "박팀장", "contactPhone": "010-5155-1292", "points": ["회사보유분 전세분양 — 주변 시세보다 1억 이상 저렴", "오피스텔 25평 1억 9,600~2억 3,900만원 · 대출 최대 70% · 이자지원 400", "아파트 35평 2억 5,500~3억 4,900만원 · 대출 최대 80% · 이자지원 600", "즉시 투입 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/547326/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110"}, "feeMax": 0, "feeShort": "수수료 협의", "mx": 64.0, "my": 63.5, "short": "동인힐스", "stay": false, "mealOk": false, "highFee": false}, {"id": "553708", "region": "부산", "district": "사상구", "districtFull": "부산 사상구", "osilCode": "26530", "name": "엄궁역 트라비스 하늘채", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 960만", "일비 1만", "경력무관"], "sub": "계약 수수료 880~960만 · 일비 1만원 · 경력무관", "location": "부산 사상구 엄궁동 412 일원", "office": "견본주택 · 부산 사상구 괘법동 544-15", "fee": "판상형 팀 880만(270/610) · 타워형 팀 960만(320/640)", "dayPay": "10,000원 (한 달 2회)", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 진광 · 시공 코오롱글로벌 · 시행 엄궁1구역 재개발", "contactName": "노영진 본부장", "contactPhone": "010-5001-1382", "points": ["지하5층~지상36층 13개동 · 1,670세대(일반분양 1,061세대)", "2030년 3월 입주 예정 · 부산지하철 5호선 직통연결", "수수료 매월 15일 결제 · 일비 한 달 2회", "광고비 50% 지원 · 수수료 인상"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553708/", "osil": {"code": "26530", "district": "사상구", "districtFull": "부산 사상구", "count84": 2, "kpi": {"price": "1억 9,000", "rate": "92.7%", "name": "반도보라", "kind": "전세", "isNew": true}, "rows": [{"name": "반도보라", "kind": "전세", "area": "85㎡", "floor": "19층", "year": "1996년 입주(31년차)", "dong": "주례동", "price": "1억 9,000", "date": "12.16", "rate": "92.7%", "isNew": true}, {"name": "엄궁2차한신", "kind": "월세", "area": "84.9㎡", "floor": "1층", "year": "1999년 입주(28년차)", "dong": "엄궁동", "price": "65만원/월 · 보증 1,000만", "date": "12.15", "rate": "—", "isNew": false}], "url": "https://osil.kr/?r=26530"}, "feeMax": 960, "feeShort": "880~960만", "mx": 73.0, "my": 77.0, "short": "트라비스", "stay": false, "mealOk": false, "highFee": false}, {"id": "552562", "region": "부산", "district": "연제구", "districtFull": "부산 연제구", "osilCode": "26470", "name": "연제갤러리자이", "type": "아파트", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 550만", "일비 1만", "경력무관"], "sub": "계약 수수료 550만 · 일비 1만원 · 경력무관", "location": "부산 연제구 연산동 1122-2", "office": "모델하우스 · 부산 수영구 망미동 640-14", "fee": "팀원 380만원 · 팀장 170만원", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 엠비 · 시행·시공 GS건설", "contactName": "전준우 본부장", "contactPhone": "010-3067-9004", "points": ["연산역 7번출구 도보 4분 · 청약 가장 많이 나간 현장", "계약금 1,000만원(1차) · 중도금 무이자 · 옵션 대부분 무상", "광고비 50% 지원 · 즉시 투입", "모델하우스 문의 051-791-1000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/552562/", "osil": {"code": "26470", "district": "연제구", "districtFull": "부산 연제구", "count84": 4, "kpi": {"price": "5억 5,000", "rate": "74.3%", "name": "레이카운티(2단지)", "kind": "전세", "isNew": false}, "rows": [{"name": "레이카운티(2단지)", "kind": "전세", "area": "84.8㎡", "floor": "19층", "year": "2023년 입주(4년차)", "dong": "거제동", "price": "5억 5,000", "date": "12.16", "rate": "74.3%", "isNew": false}, {"name": "더샵파크시티", "kind": "전세", "area": "85㎡", "floor": "12층", "year": "2015년 입주(12년차)", "dong": "연산동", "price": "4억 4,000", "date": "12.16", "rate": "98.9%", "isNew": false}], "url": "https://osil.kr/?r=26470"}, "feeMax": 550, "feeShort": "550만", "mx": 81.0, "my": 74.0, "short": "갤러리자이", "stay": false, "mealOk": false, "highFee": false}, {"id": "551837", "region": "부산", "district": "부산진구", "districtFull": "부산 부산진구", "osilCode": "26230", "name": "아뜰리에933", "type": "오피스텔", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 2,000만", "숙소비 30만", "일비 1만"], "sub": "계약 수수료 2,000만 · 숙소비 30만 · 일비 1만원 · 경력무관", "location": "부산 부산진구 양정동 406-5", "office": "상가 홍보관 · 중앙대로 933 (양정동)", "fee": "팀 2,000만원 (팀장 700 / 직원 1,300 · 주 1회)", "dayPay": "10,000원", "stayPay": "300,000원 (타지역 거주자)", "meal": "미제공", "career": "경력무관", "org": "대행 하임그룹 · 시행·시공 대성문", "contactName": "김용성 본부장", "contactPhone": "010-9434-8333", "points": ["2025년 12월 준공 · 총 230세대 (아파트 72·오피스텔 158)", "전용 84㎡ 주거용 오피스텔", "분양가 2억 할인 · 잔금 30% 4년 유예 · 선납할인 약 5,600만원", "풀옵션 · 광고비 50% 선지원"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551837/", "osil": {"code": "26230", "district": "부산진구", "districtFull": "부산 부산진구", "count84": 8, "kpi": {"price": "3억 8,000", "rate": "65.5%", "name": "가야역롯데캐슬스카이엘", "kind": "전세", "isNew": false}, "rows": [{"name": "가야역롯데캐슬스카이엘", "kind": "전세", "area": "84.8㎡", "floor": "3층", "year": "2026년 입주(1년차)", "dong": "가야동", "price": "3억 8,000", "date": "12.17", "rate": "65.5%", "isNew": false}, {"name": "서면지원더뷰파크", "kind": "전세", "area": "84.3㎡", "floor": "7층", "year": "2021년 입주(6년차)", "dong": "부암동", "price": "3억 7,000", "date": "12.16", "rate": "88.1%", "isNew": false}], "url": "https://osil.kr/?r=26230"}, "feeMax": 2000, "feeShort": "팀 2,000만", "mx": 78.0, "my": 80.0, "short": "아뜰리에933", "stay": true, "mealOk": false, "highFee": true}, {"id": "553731", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "와이즈 오르테가1642", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 750만", "숙소비 20만", "일비 1만", "중식"], "sub": "팀 수수료 750만 · 숙소비 20만 · 일비 1만원 · 중식 제공", "location": "대전 중구 문창동 42-4 일원", "office": "홍보관 · 대전 유성구 용계동 669-9", "fee": "팀 750만원 (팀장 250 / 직원 500) · 한 달 두 번 결재", "dayPay": "10,000원", "stayPay": "200,000원", "meal": "중식 제공", "career": "경력무관", "org": "대행 와이앤제이 컴퍼니 · 시행 (주)와이즈클래스케이 · 시공 대우산업개발 · 신탁 코리아신탁", "contactName": "조국희 본부장", "contactPhone": "010-5691-7942", "points": ["1,642세대 · 12월 18일 그랜드 오픈 (계약서 발행 가능)", "10년 민간임대 — 26평 2억대 · 36평 3억대", "유보 없음 · 한 달 두 번 결재 · 초반 시상 추가수수료", "숙소비 20만원 · 일비 1만원 · 중식 제공 · 광고비 80억 책정"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553731/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140"}, "feeMax": 750, "feeShort": "팀 750만", "mx": 40.5, "my": 51.0, "short": "와이즈", "stay": true, "mealOk": true, "highFee": false}, {"id": "551554", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "서대전 성원상떼빌", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 1,220만", "숙소비 30만", "일비 2만"], "sub": "본부 수수료 1,220만 · 숙소비 30만 · 일비 2만원", "location": "대전 중구 유천동 332-28", "office": "현장 및 홍보관 · 대전 중구 유천동 332-28", "fee": "본부 1,220만원 (팀장 170 / 팀장 350 / 직원 700)", "dayPay": "20,000원", "stayPay": "300,000원", "meal": "미제공", "career": "경력무관", "org": "대행 굿플랜파트너스 · 시행 베네치아홀딩스 · 시공 성원건설", "contactName": "관리자", "contactPhone": "010-9091-0720", "points": ["10년 장기 민간임대 · 508세대 · 사업승인 완료 · 토지 100%", "확정 임대가 — 보증금 7,900~1억 1천 / 월 28~49만원", "수수료 익일지급(유보없음) · 계약자 소개비 100% 지원", "대전도시철도 2호선 버드내네거리역 역세권 · 10년 후 시세 80% 매입"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551554/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140"}, "feeMax": 1220, "feeShort": "본부 1,220만", "mx": 45.0, "my": 59.0, "short": "성원상떼빌", "stay": true, "mealOk": false, "highFee": true}, {"id": "553388", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "오룡역 효성해링턴", "type": "아파트", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 530~800만", "일비 1만", "경력무관"], "sub": "계약 수수료 530~800만 · 일비 1만원 · 경력무관", "location": "대전 중구 용두동 722-1 일원", "office": "모델하우스 · 대전 중구 용두동 112-10 (오룡역 오룡약국 옆)", "fee": "530~800만원 (팀장 수수료는 개별 문의)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 Clk · 시행 (주)와이지개발 · 시공 진흥기업 · 신탁 한국투자부동산신탁", "contactName": "이미경", "contactPhone": "010-9735-0521", "points": ["2029년 6월 준공 예정 · 총 427세대(84 타입) · 지하5층~지상26층 5개동", "계약금 500만원 정액제 · 계약자 축하금 2,000만원+@", "수수료 100% 익일지급 · 개인광고 50% 지원", "모델하우스 오룡역 앞 이전 — 현장이 바로 보임"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553388/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140"}, "feeMax": 800, "feeShort": "530~800만", "mx": 49.0, "my": 53.0, "short": "오룡역", "stay": false, "mealOk": false, "highFee": false}];
 
   var PARTNERS = [
     {
@@ -333,7 +23,7 @@
     {
       tag: '현수막 · 인쇄물',
       title: '프린트데이',
-      desc: '수도권·충청권 당일 시공 현수막과 리플렛을 24시간 안에 납품합니다.',
+      desc: '전국 당일 시공 현수막과 리플렛을 24시간 안에 납품합니다.',
       price: '장당 8천원~'
     },
     {
@@ -350,15 +40,83 @@
     }
   ];
 
-  var AREAS = ['전체', '수도권', '충청', '영남/호남'];
+  var REGIONS = ['전체', '서울', '대구', '부산', '대전'];
+  var ROLES = ['전체', '본부장', '팀장', '팀원'];
   var TAGS = [
     { key: 'all', label: '모든 조건' },
     { key: 'saved', label: '⭐ 관심만' },
-    { key: 'under', label: '📉 시세보다 저렴' },
-    { key: 'nextday', label: '⚡ 익일지급' },
-    { key: 'fcfs', label: '🏷️ 선착순 가능' },
-    { key: 'side', label: '🤝 사이드 환영' }
+    { key: 'high', label: '💰 수수료 1,000만+' },
+    { key: 'stay', label: '🛏 숙소비 지원' },
+    { key: 'meal', label: '🍱 중식 제공' },
+    { key: 'hot', label: '🔥 HOT 현장' }
   ];
+
+  /* ---------------- helpers ---------------- */
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function heartSvg() {
+    return '<svg class="ic heart-off" aria-hidden="true"><use href="#i-heart"/></svg><svg class="ic heart-on" aria-hidden="true"><use href="#i-heart-fill"/></svg>';
+  }
+  function man(n) { return Number(n).toLocaleString('ko-KR') + '만'; }
+  function telHref(phone) { return 'tel:' + String(phone || '').replace(/[^0-9+]/g, ''); }
+
+  /* ---------------- site image (inline SVG data URI, 직접 등록 현장용) ---------------- */
+
+  function siteImage(label, from, to, glow) {
+    var t = String(label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var towers = [
+      { x: 86, y: 50, w: 58, h: 84 },
+      { x: 152, y: 24, w: 64, h: 110 },
+      { x: 224, y: 44, w: 52, h: 90 },
+      { x: 284, y: 62, w: 46, h: 72 }
+    ];
+    var floors = '';
+    towers.forEach(function (b) {
+      var op = b.y < 30 ? 0.44 : b.y < 50 ? 0.32 : b.y < 60 ? 0.27 : 0.22;
+      floors += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="5" fill="#ffffff" opacity="' + op + '"/>';
+      for (var ly = b.y + 20; ly < 118; ly += 12) {
+        floors += '<rect x="' + (b.x + 8) + '" y="' + ly + '" width="' + (b.w - 16) + '" height="1.3" rx="0.65" fill="#ffffff" opacity="0.3"/>';
+      }
+    });
+    var svg = '' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">' +
+      '<defs>' +
+        '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="glow" cx="0.82" cy="0.08" r="0.72">' +
+          '<stop offset="0" stop-color="' + glow + '" stop-opacity="0.42"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<rect width="400" height="150" fill="url(#bg)"/>' +
+      '<rect width="400" height="150" fill="url(#glow)"/>' +
+      '<circle cx="322" cy="34" r="22" fill="#ffffff" opacity="0.12"/>' +
+      '<g opacity="0.16" fill="#ffffff">' +
+        '<rect x="16" y="92" width="26" height="42" rx="3"/>' +
+        '<rect x="48" y="78" width="20" height="56" rx="3"/>' +
+        '<rect x="338" y="84" width="24" height="50" rx="3"/>' +
+        '<rect x="366" y="98" width="22" height="36" rx="3"/>' +
+      '</g>' +
+      floors +
+      '<path d="M0 126 Q90 116 200 122 T400 118 L400 150 L0 150 Z" fill="#000000" opacity="0.16"/>' +
+      '<text x="60" y="139" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" opacity="0.92">' + t + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function makeDefaultImage(name, region) {
+    var pal = region === '대구' ? ['#3b1d7a', '#8b5cf6', '#ddd6fe']
+      : region === '부산' ? ['#0b4f6c', '#22a6c9', '#a5f3fc']
+      : region === '대전' ? ['#0f5f5a', '#2fc4a8', '#99f6e4']
+      : ['#1e2f8a', '#5b7cfa', '#c7d2fe'];
+    return siteImage((name ? name + ' ' : '단지 ') + '조감도', pal[0], pal[1], pal[2]);
+  }
 
   /* ---------------- storage ---------------- */
 
@@ -375,90 +133,124 @@
   }
 
   var savedIds = readJSON(KEY.saved, []);
-  var applied = readJSON(KEY.applied, {}); // id -> memo
+  if (!Array.isArray(savedIds)) savedIds = [];
+  var applied = readJSON(KEY.applied, {});
+  if (!applied || typeof applied !== 'object') applied = {};
   var customSites = readJSON(KEY.custom, []);
+  if (!Array.isArray(customSites)) customSites = [];
   var prefs = readJSON(KEY.prefs, {});
+  if (!prefs || typeof prefs !== 'object') prefs = {};
 
   function isSaved(id) { return savedIds.indexOf(id) > -1; }
   function isApplied(id) { return Object.prototype.hasOwnProperty.call(applied, id); }
+  function getApplied(id) { return applied[id]; }
+
+  function savePrefs() {
+    writeJSON(KEY.prefs, {
+      view: state.view,
+      region: state.region,
+      role: state.role,
+      tag: state.tag,
+      sort: state.sort,
+      layout: prefs.layout === 'pc' || prefs.layout === 'mobile' ? prefs.layout : 'auto'
+    });
+  }
 
   /* ---------------- state ---------------- */
 
   var state = {
     view: prefs.view || 'recruit',
-    area: prefs.area || '전체',
+    region: REGIONS.indexOf(prefs.region) > -1 ? prefs.region : '전체',
+    role: ROLES.indexOf(prefs.role) > -1 ? prefs.role : '전체',
     tag: prefs.tag || 'all',
-    sort: prefs.sort || 'hot',
+    sort: prefs.sort === 'fee' ? 'fee' : 'hot',
     q: '',
     mapSel: null,
-    calc: { deals: 3, fee: 500, days: 22 }
+    selectedId: null,
+    calc: { deals: 3, fee: 500, days: 22 },
+    mobDetailId: null,
+    mobListScroll: 0,
+    mobDetailPushed: false
   };
-
-  function savePrefs() {
-    writeJSON(KEY.prefs, { view: state.view, area: state.area, tag: state.tag, sort: state.sort });
-  }
+  if (!TAGS.some(function (t) { return t.key === state.tag; })) state.tag = 'all';
 
   function allSites() { return customSites.concat(SITES); }
   function findSite(id) {
+    if (!id) return null;
     var list = allSites();
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
-
-  /* ---------------- formatting ---------------- */
-
-  function pct(bunyang, osil) {
-    if (!osil) return 0;
-    return Math.round(((bunyang - osil) / osil) * 1000) / 10;
+  function regionCount(r) {
+    var list = allSites();
+    if (r === '전체') return list.length;
+    return list.filter(function (s) { return s.region === r; }).length;
   }
-  function amountText(bunyang, osil) {
-    var man = Math.round(Math.abs(bunyang - osil) * 10000);
-    if (man >= 10000) {
-      var eok = Math.floor(man / 10000);
-      var rest = man % 10000;
-      return rest > 0 ? '약 ' + eok + '억 ' + rest.toLocaleString('ko-KR') + '만원' : '약 ' + eok + '억원';
+  function sortLabel() {
+    return state.sort === 'fee' ? '수수료 높은 순' : '인기순';
+  }
+
+  /* ---------------- layout (PC / 모바일) ---------------- */
+
+  function isPC() { return document.documentElement.getAttribute('data-layout') === 'pc'; }
+
+  function applyAutoLayout() {
+    if (prefs.layout === 'pc' || prefs.layout === 'mobile') return;
+    var want = window.innerWidth >= 1024 ? 'pc' : 'mobile';
+    if (document.documentElement.getAttribute('data-layout') === want) return;
+    document.documentElement.setAttribute('data-layout', want);
+    hideMobDetail();
+    if (history.state && history.state.mobDetail) {
+      try { history.replaceState({}, '', location.pathname); } catch (e) {}
     }
-    return '약 ' + man.toLocaleString('ko-KR') + '만원';
+    updateHeaderBits();
+    setView(state.view, { keepScroll: true });
   }
-  function pctText(bunyang, osil) {
-    var p = pct(bunyang, osil);
-    if (p < 0) return '시세보다 ' + Math.abs(p) + '% 저렴';
-    if (p === 0) return '주변 시세와 동일';
-    return '시세보다 +' + p + '%';
+
+  function toggleLayout() {
+    var target = isPC() ? 'mobile' : 'pc';
+    prefs.layout = target;
+    savePrefs();
+    document.documentElement.setAttribute('data-layout', target);
+    hideMobDetail();
+    if (history.state && history.state.mobDetail) {
+      try { history.replaceState({}, '', location.pathname); } catch (e) {}
+    }
+    updateHeaderBits();
+    setView(state.view, { keepScroll: true });
+    toast(target === 'mobile' ? '모바일 버전으로 전환했어요' : 'PC 버전으로 전환했어요');
   }
-  function amountLabel(bunyang, osil) {
-    var p = pct(bunyang, osil);
-    if (p === 0) return '차액 없음';
-    return amountText(bunyang, osil) + (p < 0 ? ' 저렴' : ' 높음');
-  }
-  function eok(n) { return n.toFixed(1) + '억'; }
-  function man(n) { return n.toLocaleString('ko-KR') + '만'; }
 
   /* ---------------- toast / overlay ---------------- */
 
-  var device = document.getElementById('device');
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
-
   function toast(msg) {
+    if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2300);
   }
 
+  var infoOverlay = document.getElementById('infoOverlay');
+  var postOverlay = document.getElementById('postOverlay');
+  var applyOverlay = document.getElementById('applyOverlay');
+
   function openOverlay(el) {
+    if (!el) return;
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
-    device.classList.add('is-locked');
+    document.documentElement.classList.add('is-locked');
   }
   function closeOverlay(el) {
+    if (!el) return;
     el.classList.remove('is-open');
     el.setAttribute('aria-hidden', 'true');
-    if (!document.querySelector('.overlay.is-open')) device.classList.remove('is-locked');
+    if (!document.querySelector('.overlay.is-open')) document.documentElement.classList.remove('is-locked');
   }
   function closeAllOverlays() {
-    [].forEach.call(document.querySelectorAll('.overlay.is-open'), closeOverlay);
+    $$('.overlay.is-open').forEach(closeOverlay);
   }
 
   /* ---------------- actions ---------------- */
@@ -473,108 +265,102 @@
       toast('관심 현장에 담았어요 ⭐');
     }
     writeJSON(KEY.saved, savedIds);
-  }
-
-  function toggleApply(id, memo) {
-    if (isApplied(id)) {
-      delete applied[id];
-      toast('지원을 취소했어요');
-    } else {
-      applied[id] = memo || '';
-      toast('지원 완료 · 담당자가 곧 연락드려요');
-    }
-    writeJSON(KEY.applied, applied);
+    refreshAfterChange();
   }
 
   function shareSite(site) {
+    if (!site) return;
     var url = location.origin + location.pathname + '?site=' + encodeURIComponent(site.id);
-    var text = site.name + ' · 분양가 ' + eok(site.bunyang) + ' (오실 주변 ' + eok(site.osil) + ')';
+    var text = site.name + ' · ' + site.roleText + ' 모집 | ' + site.districtFull;
     if (navigator.share) {
       navigator.share({ title: '오실 분양라인', text: text, url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요'); }, function () { toast(url); });
+      navigator.clipboard.writeText(url).then(function () { toast('현장 링크를 복사했어요'); }, function () { toast(url); });
     } else {
       toast('이 현장 주소: ?site=' + site.id);
     }
   }
 
-  /* ---------------- views ---------------- */
+  /* ---------------- header bits ---------------- */
 
-  var content = document.getElementById('content');
-
-  function footerHTML() {
-    return '' +
-      '<footer class="footer">' +
-      '  <button class="footer-install" type="button" data-install="1"><span class="fi-ico" aria-hidden="true">⬇</span>홈 화면에 앱으로 설치</button>' +
-      '  <div class="footer-links">' +
-      '    <a href="https://osil.kr" target="_blank" rel="noopener">오실 실거래가</a>' +
-      '    <button type="button" data-info="1">이용안내</button>' +
-      '    <button type="button" data-info="1">데모 고지</button>' +
-      '    <a href="https://github.com/asdf386666-commits/osil-bunyang" target="_blank" rel="noopener">소스</a>' +
-      '  </div>' +
-      '  <div class="footer-brand"><span class="dot"></span>오실 분양라인</div>' +
-      '  <p style="margin:0">실거래 데이터는 오실(osil.kr)이 공개하는 국토교통부 실거래 신고 자료를 기준으로 안내합니다.<br />' +
-      '  이 페이지는 포트폴리오 데모이며, 등록된 현장·수수료·조건은 예시입니다. © 2026 오실 분양라인.</p>' +
-      '</footer>';
+  function updateHeaderBits() {
+    var favCount = allSites().filter(function (s) { return isSaved(s.id); }).length;
+    var on = state.tag === 'saved';
+    var mobFav = document.getElementById('favToggleMob');
+    if (mobFav) { mobFav.classList.toggle('on', on); mobFav.setAttribute('aria-pressed', String(on)); }
+    $$('.tab').forEach(function (t) {
+      var active = t.dataset.view === state.view;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    var listFav = document.getElementById('favToggleList');
+    if (listFav) { listFav.classList.toggle('on', on); listFav.setAttribute('aria-pressed', String(on)); }
+    $$('.fav-toggle .fav-count').forEach(function (c) { c.textContent = favCount; });
   }
 
-  function kpiHTML() {
-    var list = allSites();
-    var savedCount = list.filter(function (s) { return isSaved(s.id); }).length;
-    var appliedCount = list.filter(function (s) { return isApplied(s.id); }).length;
-    return '' +
-      '<section class="kpi-grid" aria-label="현황 요약">' +
-      '  <div class="kpi"><div class="kpi-label">모집 현장</div><div class="kpi-val">' + list.length + '개</div></div>' +
-      '  <div class="kpi"><div class="kpi-label">관심 현장</div><div class="kpi-val gold">' + savedCount + '개</div></div>' +
-      '  <div class="kpi"><div class="kpi-label">지원 완료</div><div class="kpi-val">' + appliedCount + '건</div></div>' +
-      '</section>';
+  function syncSearchUI() {
+    var pc = document.getElementById('searchInputPc');
+    var mob = document.getElementById('searchInputMob');
+    if (pc) {
+      pc.value = state.q;
+      var wrap = pc.closest('.pcsearch');
+      if (wrap) wrap.classList.toggle('has-value', !!state.q);
+    }
+    if (mob) mob.value = state.q;
+    var mc = document.getElementById('clearSearchMob');
+    if (mc) mc.style.display = state.q ? '' : 'none';
+  }
+
+  function onSearchInput(value) {
+    if (state.view !== 'recruit') {
+      state.view = 'recruit';
+      savePrefs();
+      setView('recruit', { keepScroll: true });
+    }
+    state.q = value;
+    syncSearchUI();
+    renderList();
+  }
+
+  function toggleFavOnly() {
+    if (state.view !== 'recruit') setView('recruit', { keepScroll: true });
+    state.tag = state.tag === 'saved' ? 'all' : 'saved';
+    savePrefs();
+    applyFiltersUI();
+  }
+
+  /* ---------------- best strip (자동 흐름) ---------------- */
+
+  function bestScore(s) {
+    return (s.hot ? 40 : 0) + Math.min(s.feeMax || 0, 3000) / 100 + (s.stay ? 4 : 0) + (s.mealOk ? 4 : 0);
   }
 
   function bestCardHTML(s, i, dup) {
-    var p = pct(s.bunyang, s.osil);
     return '' +
-      '<button class="best-card" type="button" data-open="' + s.id + '"' +
+      '<button class="best-card" type="button" data-open="' + esc(s.id) + '"' +
         (dup ? ' tabindex="-1" aria-hidden="true" data-dup="1"' : '') + '>' +
-      '  <img class="best-banner" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
-      '  <div class="best-rank"><span class="rank-badge">BEST ' + (i + 1) + '</span>' + s.area + '</div>' +
-      '  <div class="best-name">' + s.name + '</div>' +
-      '  <div class="best-meta">' + s.payCycle + ' · ' + s.daily + '</div>' +
+      '  <div class="best-rank"><span class="rank-badge">BEST ' + (i + 1) + '</span>' + esc(s.region) + ' · ' + esc(s.district || '') + '</div>' +
+      '  <div class="best-name">' + esc(s.name) + ' ' + esc(s.roleText) + ' 모집</div>' +
+      '  <div class="best-meta">' + esc(s.type) + ' · ' + esc(s.sub) + '</div>' +
       '  <div class="best-foot">' +
-      '    <span class="fee">팀 ' + man(s.feeNum) + '</span>' +
-      '    <span class="diff' + (p < 0 ? '' : ' high') + '">' +
-             (p < 0 ? Math.abs(p) + '% 저렴' : '+' + p + '%') + '</span>' +
+      '    <span class="fee">' + esc(s.feeShort || '수수료 협의') + '</span>' +
+      '    <span class="tag' + (s.hot ? ' warm' : '') + '">' + (s.hot ? 'HOT' : s.stay ? '숙소비' : s.mealOk ? '중식' : esc(s.region)) + '</span>' +
       '  </div>' +
       '</button>';
   }
 
-  // 베스트 현장 종합 점수 — 안전마진(시세보다 저렴한 폭) + 조건(선착순·익일지급·사이드) + 화제성
-  //   저렴한 폭 1%p = 2점 · 조건 최대 9점(선착순 4 · 익일지급 3 · 사이드 2) · hot 3점
-  function bestScore(s) {
-    var margin = -pct(s.bunyang, s.osil);
-    var cond = (s.fcfs ? 4 : 0) + (s.nextday ? 3 : 0) + (s.side ? 2 : 0);
-    return margin * 2 + cond + (s.hot ? 3 : 0);
-  }
-
   function bestHTML() {
-    var best = allSites()
-      .slice()
-      .sort(function (a, b) { return bestScore(b) - bestScore(a); })
-      .slice(0, 6);
-
+    var best = allSites().slice().sort(function (a, b) { return bestScore(b) - bestScore(a); }).slice(0, 6);
     if (!best.length) return '';
-
-    // 카드 6장을 한 세트로 보고 그대로 한 번 더 복제해 두고,
-    // 한 세트 폭만큼 지나가면 되감아(위치가 같아 눈에 안 보임) 끊김 없는 순환을 만든다.
     var run = best.map(function (s, i) { return bestCardHTML(s, i, false); }).join('') +
               best.map(function (s, i) { return bestCardHTML(s, i, true); }).join('');
-
     return '' +
       '<div class="section-head">' +
       '  <h2 class="section-title">🔥 오늘의 베스트 현장</h2>' +
       '  <div class="best-head-tools">' +
-      '    <span class="section-sub">안전마진 · 조건 종합</span>' +
+      '    <span class="section-sub">수수료 · 조건 종합</span>' +
       '    <div class="best-nav" role="group" aria-label="베스트 현장 좌우 이동">' +
       '      <button class="best-nav-btn" type="button" data-best-nav="-1" aria-label="이전 베스트 현장">‹</button>' +
       '      <button class="best-nav-btn" type="button" data-best-nav="1" aria-label="다음 베스트 현장">›</button>' +
@@ -584,11 +370,7 @@
       '<div class="best-strip" id="bestStrip" data-best-count="' + best.length + '" aria-label="오늘의 베스트 현장 목록">' + run + '</div>';
   }
 
-  /* ------------- 베스트 현장 가로 슬라이드 -------------
-     · 자동 흐름은 rAF로 scrollLeft를 조금씩 밀어 네이티브 스와이프·드래그와 충돌하지 않는다.
-     · 호버 · 터치 · 포커스 · 드래그 중에는 멈춘다. */
-
-  var BEST_SPEED = 48; // px / 초
+  var BEST_SPEED = 44;
   var bestStrip = null;
   var bestRaf = 0;
   var bestLastTs = 0;
@@ -599,17 +381,15 @@
   var bestWheelUntil = 0;
   var bestTouchTimer = 0;
   var bestWindowBound = false;
-  var bestAcc = 0; // 소수점 이동량 누적 (px) — 정수 scrollLeft에서도 지정 속도가 나오게
+  var bestAcc = 0;
 
   function bestReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
-
   function bestSetCount() {
     if (!bestStrip) return 0;
     return parseInt(bestStrip.getAttribute('data-best-count'), 10) || 0;
   }
-
   function bestWrapWidth() {
     if (!bestStrip) return 0;
     var n = bestSetCount();
@@ -617,7 +397,6 @@
     if (!n || kids.length < n + 1) return 0;
     return kids[n].offsetLeft - kids[0].offsetLeft;
   }
-
   function bestNormalize(force) {
     if (!bestStrip) return;
     if (!force && Date.now() < bestSmoothUntil) return;
@@ -627,21 +406,16 @@
     if (x >= wrap) bestStrip.scrollLeft = x - wrap;
     else if (x < 0) bestStrip.scrollLeft = x + wrap;
   }
-
   function bestPaused() {
     return bestFlags.hover || bestFlags.touch || bestFlags.focus || bestFlags.drag ||
       document.hidden || Date.now() < bestWheelUntil || bestReducedMotion();
   }
-
   function bestFrame(ts) {
     bestRaf = 0;
     if (!bestStrip || !bestStrip.isConnected) { bestStrip = null; return; }
     var dt = bestLastTs ? Math.min(80, ts - bestLastTs) : 16;
     bestLastTs = ts;
-    // 부드러운 이동(좌우 버튼·스냅) 중에 scrollLeft를 직접 쓰면 그 애니메이션이 취소되므로 양보한다.
     if (!bestPaused() && Date.now() >= bestSmoothUntil) {
-      // scrollLeft는 정수로 반올림되므로, 프레임마다 더한 소수 이동량을 모아 1px 이상이 될 때만 밀어 준다.
-      // (그냥 scrollLeft + 0.8px씩 하면 반올림 때문에 60fps에서 60px/s로 뛰게 된다)
       bestAcc += (BEST_SPEED * dt) / 1000;
       var stepPx = Math.floor(bestAcc);
       if (stepPx > 0) {
@@ -652,22 +426,19 @@
     bestNormalize(false);
     bestRaf = requestAnimationFrame(bestFrame);
   }
-
   function bestStep() {
     if (!bestStrip) return 0;
     var card = bestStrip.querySelector('.best-card');
     if (!card) return 0;
     var gap = parseFloat(getComputedStyle(bestStrip).columnGap);
-    if (!isFinite(gap) || gap < 0) gap = 8;
+    if (!isFinite(gap) || gap < 0) gap = 9;
     return card.offsetWidth + gap;
   }
-
   function bestGo(dir) {
     if (!bestStrip) return;
     var step = bestStep();
     if (!step) return;
     var wrap = bestWrapWidth();
-    // 왼쪽 끝에서 ‹ 를 누르면 같은 그림이 반복되는 지점으로 먼저 옮겨 두고 부드럽게 이동한다.
     if (dir < 0 && wrap > 0 && bestStrip.scrollLeft < step) {
       bestStrip.scrollLeft = bestStrip.scrollLeft + wrap;
     }
@@ -677,7 +448,6 @@
       behavior: bestReducedMotion() ? 'auto' : 'smooth'
     });
   }
-
   function initBestStrip() {
     if (bestRaf) { cancelAnimationFrame(bestRaf); bestRaf = 0; }
     if (bestTouchTimer) { clearTimeout(bestTouchTimer); bestTouchTimer = 0; }
@@ -688,7 +458,7 @@
     bestStrip = document.getElementById('bestStrip');
     if (!bestStrip) return;
 
-    [].forEach.call(content.querySelectorAll('[data-best-nav]'), function (btn) {
+    $$('[data-best-nav]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         bestGo(parseInt(btn.getAttribute('data-best-nav'), 10) < 0 ? -1 : 1);
       });
@@ -705,20 +475,13 @@
     }, { passive: true });
     function bestTouchEnd() {
       if (bestTouchTimer) clearTimeout(bestTouchTimer);
-      bestTouchTimer = setTimeout(function () {
-        bestFlags.touch = false;
-        bestTouchTimer = 0;
-      }, 900);
+      bestTouchTimer = setTimeout(function () { bestFlags.touch = false; bestTouchTimer = 0; }, 900);
     }
     bestStrip.addEventListener('touchend', bestTouchEnd, { passive: true });
     bestStrip.addEventListener('touchcancel', bestTouchEnd, { passive: true });
 
-    // 트랙패드·휠로 직접 넘길 때도 자동 흐름이 끼어들지 않게 잠시 쉽다.
-    bestStrip.addEventListener('wheel', function () {
-      bestWheelUntil = Date.now() + 900;
-    }, { passive: true });
+    bestStrip.addEventListener('wheel', function () { bestWheelUntil = Date.now() + 900; }, { passive: true });
 
-    // 마우스 드래그 스크롤
     bestStrip.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       bestDrag = { startX: e.clientX, baseLeft: bestStrip.scrollLeft, moved: 0 };
@@ -730,7 +493,6 @@
       if (bestDrag.moved <= 3) return;
       bestFlags.drag = true;
       bestStrip.classList.add('is-dragging');
-      // 잡은 지점을 기준으로 절대 위치를 계산해, 경계에서 막히지 않고 끊김 없이 돌게 한다.
       var target = bestDrag.baseLeft - (e.clientX - bestDrag.startX);
       var wrap = bestWrapWidth();
       if (wrap > 0) {
@@ -755,7 +517,6 @@
       window.addEventListener('pointercancel', endDrag);
     }
 
-    // 드래그로 넘긴 직후에는 카드 상세가 열리지 않게 한다.
     bestStrip.addEventListener('click', function (e) {
       if (Date.now() < bestSuppressClickUntil) {
         e.preventDefault();
@@ -766,326 +527,620 @@
     bestRaf = requestAnimationFrame(bestFrame);
   }
 
-  function osilBannerHTML() {
+  /* ---------------- HTML pieces ---------------- */
+
+  function heroHTML() {
     return '' +
-      '<a class="osil-banner" href="https://osil.kr" target="_blank" rel="noopener">' +
+      '<a class="hero mob-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" aria-label="오실 오늘의 실거래 — osil.kr 열기">' +
+      '  <div class="hero-t">오실 오늘의 실거래</div>' +
+      '  <div class="hero-s">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</div>' +
+      '  <div class="hero-s dim">내 현장 지역 실거래, 매일 아침 확인하세요<span class="hero-go">osil.kr →</span></div>' +
+      '</a>';
+  }
+
+  function bannerHTML() {
+    return '' +
+      '<a class="osil-banner pc-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" style="margin-bottom:12px">' +
       '  <span class="osil-logo" aria-hidden="true">오실</span>' +
       '  <span class="osil-banner-txt">' +
       '    <strong>오늘 실거래, 오실에서 확인</strong>' +
-      '    <span>전국 아파트 매매 · 전세 · 분양권 신고가 매일 새벽 업데이트</span>' +
+      '    <span>' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건 · ' + esc(NATIONAL.period) + ' 계약분</span>' +
       '  </span>' +
       '  <span class="arrow">osil.kr →</span>' +
       '</a>';
   }
 
-  function cardsHTML(list) {
-    if (!list.length) {
-      return '<div class="empty"><span class="big">🔎</span>조건에 맞는 현장이 없어요.<br />필터를 하나 풀어보세요.</div>';
-    }
-    return list.map(cardHTML).join('');
+  function statHTML() {
+    var list = allSites();
+    var savedCount = list.filter(function (s) { return isSaved(s.id); }).length;
+    var appliedCount = list.filter(function (s) { return isApplied(s.id); }).length;
+    return '' +
+      '<section class="stat-grid pc-only" aria-label="현황 요약">' +
+      '  <div class="stat"><div class="stat-label">모집 현장</div><div class="stat-val">' + list.length + '개</div></div>' +
+      '  <div class="stat"><div class="stat-label">관심 현장</div><div class="stat-val gold">' + savedCount + '개</div></div>' +
+      '  <div class="stat"><div class="stat-label">지원 완료</div><div class="stat-val">' + appliedCount + '건</div></div>' +
+      '</section>';
+  }
+
+  function filterbarHTML() {
+    var regionHtml = REGIONS.map(function (r) {
+      return '<button class="rtab' + (state.region === r ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.region === r) + '" data-region="' + esc(r) + '">' +
+        esc(r) + '<span class="cnt">' + regionCount(r) + '</span></button>';
+    }).join('');
+    var roleHtml = ROLES.map(function (r) {
+      return '<button class="role-chip' + (state.role === r ? ' is-active' : '') + '" type="button" data-role="' + esc(r) + '" aria-pressed="' + (state.role === r) + '">' +
+        (r === '전체' ? '모집분야 전체' : esc(r)) + '</button>';
+    }).join('');
+    var tagHtml = TAGS.map(function (t) {
+      return '<button class="chip' + (state.tag === t.key ? ' is-active' : '') + '" type="button" data-tag="' + t.key + '" aria-pressed="' + (state.tag === t.key) + '">' + esc(t.label) + '</button>';
+    }).join('');
+    var favCount = allSites().filter(function (s) { return isSaved(s.id); }).length;
+    return '' +
+      '<div class="filterbar">' +
+      '  <div class="region-tabs" role="tablist" aria-label="지역 필터">' + regionHtml + '</div>' +
+      '  <div class="roles-row">' +
+      '    <div class="roles-row" style="gap:5px" role="group" aria-label="모집분야 필터">' + roleHtml + '</div>' +
+      '    <div class="filter-tools">' +
+      '      <select class="sort-select" id="sortSelect" aria-label="정렬 기준">' +
+      '        <option value="hot"' + (state.sort === 'hot' ? ' selected' : '') + '>인기순</option>' +
+      '        <option value="fee"' + (state.sort === 'fee' ? ' selected' : '') + '>수수료순</option>' +
+      '      </select>' +
+      '      <button class="fav-toggle' + (state.tag === 'saved' ? ' on' : '') + '" id="favToggleList" type="button" data-favtoggle="1" aria-pressed="' + (state.tag === 'saved') + '">' +
+      heartSvg() + '관심만 <span class="fav-count">' + favCount + '</span></button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="tag-chips" role="group" aria-label="조건 필터">' + tagHtml + '</div>' +
+      '</div>';
   }
 
   function cardHTML(s) {
-    var p = pct(s.bunyang, s.osil);
-    var cheaper = p < 0;
-    var saved = isSaved(s.id);
+    var fav = isSaved(s.id);
     var appliedNow = isApplied(s.id);
+    var chips = [
+      '<span class="chip2 region">' + esc(s.districtFull) + '</span>',
+      '<span class="chip2 role">' + esc(s.roleText) + '</span>'
+    ].concat((s.condChips || []).slice(0, 2).map(function (c) { return '<span class="chip2">' + esc(c) + '</span>'; })).join('');
     return '' +
-      '<div class="site-card' + (appliedNow ? ' is-applied' : '') + '" role="button" tabindex="0" data-open="' + s.id + '" aria-label="' + s.name + ' 상세 보기">' +
-      '  <div class="card-main">' +
+      '<article class="site-card' + (isPC() && state.selectedId === s.id ? ' is-selected' : '') + (appliedNow ? ' is-applied' : '') + '" role="button" tabindex="0" data-open="' + esc(s.id) + '" aria-label="' + esc(s.name + ' ' + s.roleText + ' 모집 상세 보기') + '">' +
+      '  <div class="card-top">' +
       '    <div class="card-info">' +
-      '      <span class="card-top">' +
-      '        <span class="badges">' +
-               (s.hot ? '<span class="badge hot">HOT</span>' : '') +
-               (s.fcfs ? '<span class="badge blue">선착순</span>' : '') +
-               (s.nextday ? '<span class="badge good">익일지급</span>' : '') +
-               (appliedNow ? '<span class="badge gray">지원완료</span>' : '') +
-      '        </span>' +
-      '        <button class="star-btn' + (saved ? ' is-saved' : '') + '" type="button" aria-label="관심 담기" data-star="' + s.id + '">' +
-               (saved ? '★' : '☆') + '</button>' +
-      '      </span>' +
-      '      <span class="site-title" style="display:block">' + s.name + '</span>' +
-      '      <span class="site-loc" style="display:block">' + s.region + '</span>' +
+      '      <div class="card-badges">' +
+             (s.hot ? '<span class="badge hot">HOT</span>' : '') +
+             '<span class="badge blue">' + esc(s.type || '아파트') + '</span>' +
+             (appliedNow ? '<span class="badge good">지원완료</span>' : '') +
+             (fav ? '<span class="badge gray">관심</span>' : '') +
+      '      </div>' +
+      '      <h3 class="card-title">' + esc(s.name) + ' <span class="card-role">' + esc(s.roleText) + ' 모집</span></h3>' +
+      '      <div class="card-sub">' + esc(s.sub) + '</div>' +
       '    </div>' +
-      '    <img class="site-thumb" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
+      '    <button class="heart-btn' + (fav ? ' on' : '') + '" type="button" data-fav="' + esc(s.id) + '" aria-label="관심현장 ' + (fav ? '빼기' : '담기') + '" aria-pressed="' + fav + '">' + heartSvg() + '</button>' +
       '  </div>' +
-      '  <span class="compare">' +
-      '    <span>' +
-      '      <span class="compare-label">분양가 / 오실 주변 실거래</span>' +
-      '      <span class="compare-price">' + s.bunyang.toFixed(1) + '억<small> / ' + s.osil.toFixed(1) + '억</small></span>' +
-      '    </span>' +
-      '    <span class="compare-right">' +
-      '      <span class="diff-pill' + (cheaper ? '' : ' high') + '">' + pctText(s.bunyang, s.osil) + '</span>' +
-      '      <span class="diff-amount' + (cheaper ? '' : ' high') + '">' + amountLabel(s.bunyang, s.osil) + '</span>' +
-      '    </span>' +
-      '  </span>' +
-      '  <span class="perks">' + s.daily + ' · ' + s.ad + '</span>' +
-      '  <span class="card-meta">' +
-      '    <span class="role">' + s.role + '</span>' +
-      '    <span class="fee">팀 ' + man(s.feeNum) + '</span>' +
-      '  </span>' +
-      '</div>';
+      '  <div class="chips">' + chips + '</div>' +
+      '  <div class="c-point">오실 지역 실거래 · ' + esc(s.district || s.region) + ' 최근 3일 84㎡ 주요거래와 신고가를 확인하세요 <span class="go">→</span></div>' +
+      '</article>';
+  }
+
+  function cardsHTML(list) {
+    if (!list.length) {
+      var msg = '조건에 맞는 현장이 없어요. 필터를 하나 풀어보세요.';
+      if (state.tag === 'saved') msg = '관심현장이 없어요. 카드의 ♡를 눌러 현장을 담아보세요.';
+      else if (state.q) msg = '검색어에 맞는 현장이 없어요.';
+      return '<div class="empty">' + esc(msg) + '</div>';
+    }
+    return list.map(cardHTML).join('');
   }
 
   function filteredSites() {
     var q = state.q.toLowerCase();
     var list = allSites().filter(function (s) {
-      if (state.area !== '전체' && s.area !== state.area) return false;
+      if (state.region !== '전체' && s.region !== state.region) return false;
+      if (state.role !== '전체' && (s.roles || []).indexOf(state.role) === -1) return false;
       if (state.tag === 'saved' && !isSaved(s.id)) return false;
-      if (state.tag === 'under' && !(s.bunyang < s.osil)) return false;
-      if (state.tag === 'nextday' && !s.nextday) return false;
-      if (state.tag === 'fcfs' && !s.fcfs) return false;
-      if (state.tag === 'side' && !s.side) return false;
+      if (state.tag === 'high' && !(s.feeMax >= 1000)) return false;
+      if (state.tag === 'stay' && !s.stay) return false;
+      if (state.tag === 'meal' && !s.mealOk) return false;
+      if (state.tag === 'hot' && !s.hot) return false;
       if (q) {
-        var hay = (s.name + ' ' + s.region + ' ' + s.agency + ' ' + s.summary + ' ' + s.feeDetail + ' ' + s.daily + ' ' + s.payCycle).toLowerCase();
+        var hay = [s.name, s.region, s.district, s.districtFull, s.type, s.roleText, (s.roles || []).join(' '),
+          (s.condChips || []).join(' '), s.location, (s.points || []).join(' '), s.sub].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
-
     if (state.sort === 'fee') {
-      list.sort(function (a, b) { return b.feeNum - a.feeNum; });
-    } else if (state.sort === 'margin') {
-      list.sort(function (a, b) { return pct(a.bunyang, a.osil) - pct(b.bunyang, b.osil); });
+      list.sort(function (a, b) { return (b.feeMax || 0) - (a.feeMax || 0); });
     } else {
-      list.sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || b.feeNum - a.feeNum; });
+      list.sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || (b.feeMax || 0) - (a.feeMax || 0); });
     }
     return list;
-  }
-
-  function renderRecruit() {
-    content.innerHTML = '' +
-      '<div class="view">' +
-      kpiHTML() +
-      bestHTML() +
-      osilBannerHTML() +
-      '<div class="controls">' +
-      '  <div class="search-field' + (state.q ? ' has-value' : '') + '" id="searchWrap">' +
-      '    <span class="ico" aria-hidden="true">🔍</span>' +
-      '    <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="단지명 · 지역 · 조건 검색" value="' + escapeAttr(state.q) + '" aria-label="현장 검색" />' +
-      '    <button class="clear" id="clearSearch" type="button" aria-label="검색어 지우기">✕</button>' +
-      '  </div>' +
-      '  <select class="sort-select" id="sortSelect" aria-label="정렬 기준">' +
-      '    <option value="hot"' + (state.sort === 'hot' ? ' selected' : '') + '>인기순</option>' +
-      '    <option value="fee"' + (state.sort === 'fee' ? ' selected' : '') + '>수수료순</option>' +
-      '    <option value="margin"' + (state.sort === 'margin' ? ' selected' : '') + '>안전마진순</option>' +
-      '  </select>' +
-      '</div>' +
-      '<div class="chips" role="group" aria-label="권역 필터">' +
-        AREAS.map(function (a) {
-          return '<button class="chip' + (state.area === a ? ' is-active' : '') + '" type="button" data-area="' + a + '">' + a + '</button>';
-        }).join('') +
-      '</div>' +
-      '<div class="chips" role="group" aria-label="조건 필터">' +
-        TAGS.map(function (t) {
-          return '<button class="chip' + (state.tag === t.key ? ' is-active' : '') + '" type="button" data-tag="' + t.key + '">' + t.label + '</button>';
-        }).join('') +
-      '</div>' +
-      '<div class="result-line"><span id="resultCount"></span><span>' + sortLabel() + '</span></div>' +
-      '<section class="cards" id="list"></section>' +
-      footerHTML() +
-      '</div>';
-
-    renderList();
-    initBestStrip();
-
-    var input = document.getElementById('searchInput');
-    var wrap = document.getElementById('searchWrap');
-    input.addEventListener('input', function () {
-      state.q = input.value.trim();
-      wrap.classList.toggle('has-value', !!state.q);
-      renderList();
-    });
-    document.getElementById('clearSearch').addEventListener('click', function () {
-      state.q = '';
-      input.value = '';
-      wrap.classList.remove('has-value');
-      renderList();
-      input.focus();
-    });
-    document.getElementById('sortSelect').addEventListener('change', function (e) {
-      state.sort = e.target.value;
-      savePrefs();
-      renderList();
-      var line = content.querySelector('.result-line span:last-child');
-      if (line) line.textContent = sortLabel();
-    });
-  }
-
-  function sortLabel() {
-    return state.sort === 'fee' ? '수수료 높은 순' : state.sort === 'margin' ? '안전마진 좋은 순' : '인기순';
   }
 
   function renderList() {
     var list = filteredSites();
     var holder = document.getElementById('list');
-    var counter = document.getElementById('resultCount');
     if (holder) holder.innerHTML = cardsHTML(list);
+    var counter = document.getElementById('resultCount');
     if (counter) counter.innerHTML = '현장 <b>' + list.length + '</b>곳';
+    var sl = document.getElementById('sortLabel');
+    if (sl) sl.textContent = sortLabel();
+    updateHeaderBits();
   }
 
-  function escapeAttr(v) {
-    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function applyFiltersUI() {
+    $$('.rtab').forEach(function (b) {
+      var on = b.dataset.region === state.region;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    $$('.role-chip').forEach(function (b) {
+      var on = b.dataset.role === state.role;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $$('[data-tag]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.tag === state.tag); });
+    updateHeaderBits();
+    renderList();
   }
 
-  /* ------------- map ------------- */
+  /* ---------------- detail ---------------- */
+
+  function osilRowHtml(r) {
+    var price = r.kind === '월세' ? esc(r.price) : esc(r.price) + '원';
+    var rate = (r.rate && r.rate !== '—') ? '고점대비 ' + esc(r.rate) : '';
+    return '' +
+      '<div class="w-row">' +
+      '  <div class="w-row-main">' +
+      '    <div class="w-name">' + esc(r.name) + (r.isNew ? ' <em class="bd-new">신고가</em>' : '') + '</div>' +
+      '    <div class="w-meta">' + esc(r.kind) + ' · 전용 ' + esc(r.area) + ' · ' + esc(r.floor) + ' · ' + esc(r.date) + ' 계약 · ' + esc(r.dong) + '</div>' +
+      '  </div>' +
+      '  <div class="w-row-right"><div class="w-price">' + price + '</div>' + (rate ? '<div class="w-rate">' + rate + '</div>' : '') + '</div>' +
+      '</div>';
+  }
+
+  function widgetHTML(s) {
+    if (!s.osil) {
+      return '' +
+        '<section class="widget" aria-label="오실 현장 주변 실거래">' +
+        '  <div class="w-head"><div class="w-title">오실 현장 주변 실거래</div><div class="w-date">' + esc(NATIONAL.date) + ' 새벽 공개</div></div>' +
+        '  <div class="w-body">' +
+        '    <p class="w-empty">직접 등록한 현장은 행정구역 코드가 없어 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
+        '    <a class="btn-gold" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener">오실 실거래 전체 보기 →</a>' +
+        '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr).</p>' +
+        '  </div>' +
+        '</section>';
+    }
+    var o = s.osil;
+    var kpi = o.kpi || { price: '—', rate: '—' };
+    var rows = (o.rows || []).map(osilRowHtml).join('');
+    return '' +
+      '<section class="widget" aria-label="오실 현장 주변 실거래">' +
+      '  <div class="w-head"><div class="w-title">오실 현장 주변 실거래</div><div class="w-date">' + esc(NATIONAL.date) + ' 새벽 공개</div></div>' +
+      '  <div class="w-body">' +
+      '    <div class="kpis">' +
+      '      <div class="kpi"><b>84㎡</b><span>' + esc(o.district) + ' 최근 3일 ' + esc(o.count84) + '건</span></div>' +
+      '      <div class="kpi"><b>' + esc(kpi.price) + '</b><span>주변 최고 실거래</span></div>' +
+      '      <div class="kpi"><b>' + esc(kpi.rate) + '</b><span>전고점 대비</span></div>' +
+      '    </div>' +
+      '    <div class="w-label"><span>인근 단지 최근 거래</span><span class="w-label-r">최근 3일 금액순 상위</span></div>' +
+           rows +
+      '    <a class="btn-gold" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.district) + ' 실거래 전체 보기 →</a>' +
+      '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr). 신고 지연·정정으로 실제와 다를 수 있습니다.</p>' +
+      '  </div>' +
+      '</section>';
+  }
+
+  function callBtnHTML(s) {
+    if (s.contactPhone && s.contactPhone.replace(/[^0-9+]/g, '')) {
+      return '<a class="btn-call" href="' + esc(telHref(s.contactPhone)) + '" aria-label="' + esc(s.name + ' 전화 문의 ' + s.contactPhone) + '"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>전화 문의</a>';
+    }
+    return '<button class="btn-call" type="button" data-nophone="1"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>전화 문의</button>';
+  }
+
+  function detailHtml(s) {
+    var appliedNow = isApplied(s.id);
+    var rec = getApplied(s.id);
+    var who = '';
+    if (appliedNow && rec && typeof rec === 'object') {
+      who = (rec.name ? esc(rec.name) : '') + (rec.role ? ' · ' + esc(rec.role) : '');
+    }
+    var points = (s.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
+    var saved = isSaved(s.id);
+    return '' +
+      '<div class="badges">' +
+        (s.hot ? '<span class="bd bd-hot">HOT 현장</span>' : '') +
+        '<span class="bd bd-type">' + esc(s.type || '아파트') + '</span>' +
+        '<span class="bd bd-region">' + esc(s.districtFull) + '</span>' +
+        (appliedNow ? '<span class="bd bd-good">지원 완료</span>' : '') +
+      '</div>' +
+      '<h2 class="d-title" id="detailTitle">' + esc(s.name) + '<br>' + esc(s.roleText) + ' 모집</h2>' +
+      '<p class="d-sub">' + esc(s.sub) + '</p>' +
+      (s.image && /^data:/.test(s.image) ? '<img src="' + esc(s.image) + '" alt="' + esc(s.name) + ' 현장 이미지" style="width:100%;border-radius:14px;display:block;margin-top:12px;border:1px solid var(--border)" />' : '') +
+      '<div class="info-box">' +
+        '<div class="info-row"><span class="info-k">현장 위치</span><span class="info-v">' + esc(s.location) + '<small>' + esc(s.office || '') + '</small></span></div>' +
+        '<div class="info-row"><span class="info-k">모집 분야</span><span class="info-v">' + esc(s.roleText) + '</span></div>' +
+        '<div class="info-row"><span class="info-k">근무 조건</span><span class="info-v">' + esc(s.fee) + '<small>일비 ' + esc(s.dayPay) + ' · 숙소비 ' + esc(s.stayPay) + ' · ' + esc(s.career) + '</small></span></div>' +
+      '</div>' +
+      widgetHTML(s) +
+      '<section class="points">' +
+        '<h2>현장 특징</h2><ul>' + points + '</ul>' +
+        '<p class="org-line">' + esc(s.org) + (s.posted ? ' · 공고 ' + esc(s.posted) : '') + '</p>' +
+        (s.link ? '<a class="src-link" href="' + esc(s.link) + '" target="_blank" rel="noopener">분양라인 원문 공고 보기 ↗</a>' : '') +
+      '</section>' +
+      (appliedNow ? '<div class="applied-note">✓ 지원 완료' + (who ? ' · ' + who : '') + (rec && rec.msg ? ' — ' + esc(rec.msg) : '') + '</div>' : '') +
+      '<div class="panel-tools">' +
+        '<button class="btn-line' + (saved ? ' on' : '') + '" type="button" data-fav-id="' + esc(s.id) + '" aria-pressed="' + saved + '">' + heartSvg() + '<span>' + (saved ? '관심 해제' : '관심 담기') + '</span></button>' +
+        '<button class="btn-line" type="button" data-share-id="' + esc(s.id) + '">공유</button>' +
+      '</div>';
+  }
+
+  function renderPanel() {
+    var panel = document.getElementById('panel');
+    if (!panel) return;
+    var s = findSite(state.selectedId) || allSites()[0];
+    if (!s) { panel.innerHTML = ''; return; }
+    state.selectedId = s.id;
+    var appliedNow = isApplied(s.id);
+    panel.innerHTML =
+      '<div class="detail-body">' + detailHtml(s) + '</div>' +
+      '<div class="panel-cta">' + callBtnHTML(s) +
+      '<button class="btn-apply' + (appliedNow ? ' is-done' : '') + '" type="button" data-apply="' + esc(s.id) + '">' + (appliedNow ? '✓ 지원 완료 · 수정' : '지원하기') + '</button></div>';
+  }
+
+  function selectSite(id, userAction) {
+    var s = findSite(id);
+    if (!s) return;
+    state.selectedId = id;
+    if (isPC()) {
+      $$('.site-card').forEach(function (c) { c.classList.toggle('is-selected', c.dataset.open === id); });
+      renderPanel();
+      if (userAction) {
+        var panel = document.getElementById('panel');
+        if (panel) panel.scrollTop = 0;
+      }
+    } else {
+      openMobDetail(id);
+    }
+  }
+
+  /* ---------------- mobile detail screen ---------------- */
+
+  function renderMobDetail(id) {
+    var s = findSite(id);
+    if (!s) return;
+    var body = document.getElementById('mobDetailBody');
+    if (body) body.innerHTML = detailHtml(s);
+    var fav = isSaved(id);
+    var favBtn = document.getElementById('mobFav');
+    if (favBtn) {
+      favBtn.classList.toggle('on', fav);
+      favBtn.setAttribute('aria-pressed', String(fav));
+      favBtn.setAttribute('aria-label', '관심현장 ' + (fav ? '빼기' : '담기'));
+    }
+    var call = document.getElementById('mobCall');
+    if (call) {
+      if (s.contactPhone && s.contactPhone.replace(/[^0-9+]/g, '')) {
+        call.setAttribute('href', telHref(s.contactPhone));
+        call.removeAttribute('data-nophone');
+        call.setAttribute('aria-label', s.name + ' 전화 문의 ' + s.contactPhone);
+      } else {
+        call.setAttribute('href', '#');
+        call.setAttribute('data-nophone', '1');
+      }
+    }
+    var applyBtn = document.getElementById('mobApply');
+    if (applyBtn) {
+      var appliedNow = isApplied(id);
+      applyBtn.textContent = appliedNow ? '✓ 지원 완료 · 수정' : '지원하기';
+      applyBtn.classList.toggle('is-done', appliedNow);
+      applyBtn.setAttribute('data-apply', id);
+    }
+  }
+
+  function openMobDetail(id, opts) {
+    var s = findSite(id);
+    if (!s) return;
+    opts = opts || {};
+    if (!state.mobDetailId) state.mobListScroll = window.scrollY || 0;
+    state.mobDetailId = id;
+    state.selectedId = id;
+    renderMobDetail(id);
+    var el = document.getElementById('mobDetail');
+    if (el) { el.hidden = false; el.scrollTop = 0; }
+    document.documentElement.classList.add('is-locked');
+    var url = location.pathname + '?site=' + encodeURIComponent(id);
+    try {
+      if (opts.replace) { history.replaceState({ mobDetail: id }, '', url); state.mobDetailPushed = false; }
+      else { history.pushState({ mobDetail: id }, '', url); state.mobDetailPushed = true; }
+    } catch (e) { /* ignore */ }
+  }
+
+  function hideMobDetail() {
+    var el = document.getElementById('mobDetail');
+    if (!el || el.hidden) { state.mobDetailId = null; document.documentElement.classList.remove('is-locked'); return; }
+    el.hidden = true;
+    state.mobDetailId = null;
+    document.documentElement.classList.remove('is-locked');
+    window.scrollTo(0, state.mobListScroll || 0);
+  }
+
+  function closeMobDetail() {
+    if (!state.mobDetailId) return;
+    if (state.mobDetailPushed && history.state && history.state.mobDetail) {
+      state.mobDetailPushed = false;
+      history.back();
+      return;
+    }
+    hideMobDetail();
+    if (history.state && history.state.mobDetail) {
+      try { history.replaceState({}, '', location.pathname); } catch (e) {}
+    }
+  }
+
+  /* ---------------- apply modal ---------------- */
+
+  var applySiteId = null;
+
+  function openApplyModal(id) {
+    var s = findSite(id);
+    if (!s) return;
+    applySiteId = id;
+    var title = document.getElementById('applyTitle');
+    if (title) title.textContent = s.name + ' · ' + s.roleText + ' 모집';
+    var roleSel = document.getElementById('applyRole');
+    var roles = (s.roles && s.roles.length) ? s.roles : ['팀원'];
+    if (roleSel) {
+      roleSel.innerHTML = roles.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') +
+        '<option value="기타">기타 · 협의</option>';
+    }
+    var form = document.getElementById('applyForm');
+    var rec = getApplied(id);
+    if (form) {
+      form.reset();
+      if (rec && typeof rec === 'object') {
+        form.elements.name.value = rec.name || '';
+        form.elements.phone.value = rec.phone || '';
+        form.elements.msg.value = rec.msg || '';
+        if (roleSel) {
+          var has = roles.indexOf(rec.role) > -1;
+          roleSel.value = has ? rec.role : '기타';
+        }
+      } else {
+        if (roleSel) roleSel.value = roles[0];
+        if (typeof rec === 'string') form.elements.msg.value = rec;
+      }
+    }
+    var err = document.getElementById('applyErr');
+    if (err) err.hidden = true;
+    var formEl = document.getElementById('applyForm');
+    var doneEl = document.getElementById('applyDone');
+    if (formEl) formEl.hidden = false;
+    if (doneEl) doneEl.hidden = true;
+    openOverlay(applyOverlay);
+    setTimeout(function () { try { if (form && form.elements.name) form.elements.name.focus(); } catch (e) {} }, 40);
+  }
+
+  function submitApply(ev) {
+    ev.preventDefault();
+    var s = findSite(applySiteId);
+    if (!s) return;
+    var form = document.getElementById('applyForm');
+    var name = form.elements.name.value.trim();
+    var phone = form.elements.phone.value.trim();
+    var role = form.elements.role.value;
+    var msg = form.elements.msg.value.trim();
+    var err = document.getElementById('applyErr');
+    if (!name || !phone) {
+      if (err) {
+        err.textContent = !name && !phone ? '이름과 연락처를 입력해 주세요.' : (!name ? '이름을 입력해 주세요.' : '연락처를 입력해 주세요.');
+        err.hidden = false;
+      }
+      if (!name) form.elements.name.focus(); else form.elements.phone.focus();
+      return;
+    }
+    if (err) err.hidden = true;
+    var rec = { id: s.id, site: s.name, role: role, name: name, phone: phone, msg: msg, savedAt: new Date().toISOString() };
+    applied[s.id] = rec;
+    writeJSON(KEY.applied, applied);
+    showApplyDone(s, rec);
+    refreshAfterChange();
+    toast('지원서를 저장했어요');
+  }
+
+  function showApplyDone(s, rec) {
+    var doneText = document.getElementById('doneText');
+    if (doneText) doneText.textContent = s.name + ' · ' + rec.role + ' 지원서를 이 브라우저에 저장했어요.';
+    var doneBox = document.getElementById('doneBox');
+    if (doneBox) {
+      doneBox.innerHTML =
+        '<div><b>' + esc(rec.name) + '</b> · ' + esc(rec.role) + '</div>' +
+        '<div>' + esc(rec.phone) + '</div>' +
+        (rec.msg ? '<div style="margin-top:4px;color:var(--quiet)">' + esc(rec.msg) + '</div>' : '');
+    }
+    var doneCall = document.getElementById('doneCall');
+    if (doneCall) {
+      if (s.contactPhone && s.contactPhone.replace(/[^0-9+]/g, '')) {
+        doneCall.setAttribute('href', telHref(s.contactPhone));
+        doneCall.textContent = '전화 문의하기 · ' + (s.contactName ? s.contactName + ' ' : '') + s.contactPhone;
+      } else {
+        doneCall.setAttribute('href', '#');
+        doneCall.setAttribute('data-nophone', '1');
+        doneCall.textContent = '등록된 전화번호 없음';
+      }
+    }
+    var doneOrig = document.getElementById('doneOrig');
+    if (doneOrig) {
+      if (s.link) { doneOrig.setAttribute('href', s.link); doneOrig.hidden = false; }
+      else { doneOrig.hidden = true; }
+    }
+    var formEl = document.getElementById('applyForm');
+    var doneEl = document.getElementById('applyDone');
+    if (formEl) formEl.hidden = true;
+    if (doneEl) doneEl.hidden = false;
+  }
+
+  /* ---------------- views ---------------- */
+
+  function footerHTML() {
+    return '' +
+      '<footer class="footer">' +
+      '  <div class="footer-actions">' +
+      '    <button class="footer-install" type="button" data-install="1">⬇ 홈 화면에 앱으로 설치</button>' +
+      '    <button class="footer-post" type="button" data-post="1">＋ 현장 등록</button>' +
+      '    <button class="footer-layout mob-only" type="button" data-layout-toggle="1">🖥 PC 버전으로 보기</button>' +
+      '  </div>' +
+      '  <div class="footer-links">' +
+      '    <a href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener">오실 실거래가</a>' +
+      '    <a href="https://www.bunyangline.com" target="_blank" rel="noopener">분양라인 공고</a>' +
+      '    <button type="button" data-info="1">이용안내</button>' +
+      '    <button type="button" data-info="1">데모 고지</button>' +
+      '    <a href="https://github.com/asdf386666-commits/osil-bunyang" target="_blank" rel="noopener">소스</a>' +
+      '  </div>' +
+      '  <div class="footer-brand"><span class="dot"></span>오실 분양라인</div>' +
+      '  <p>현장 공고는 분양라인(bunyangline.com) 공개 공고(2026.12.18 확인)를 정리했고, 실거래 데이터는 오실(osil.kr)이 공개하는 국토교통부 실거래 신고 자료(' + esc(NATIONAL.period) + ' 계약 · ' + esc(NATIONAL.date) + ' 새벽 공개)를 기준으로 안내합니다. 신고 지연·정정으로 실제와 다를 수 있으며 투자 권유가 아닌 참고 자료입니다.<br />© 2026 오실 분양라인.</p>' +
+      '</footer>';
+  }
+
+  function renderRecruit() {
+    var list0 = allSites();
+    if (!state.selectedId || !findSite(state.selectedId)) state.selectedId = list0.length ? list0[0].id : null;
+    content.innerHTML = '' +
+      '<div class="view">' +
+      '  <div class="recruit-layout">' +
+      '    <div class="recruit-left">' +
+             heroHTML() +
+      '      <div class="pc-only">' + statHTML() + bannerHTML() + '</div>' +
+             filterbarHTML() +
+             bestHTML() +
+      '      <div class="result-line"><span id="resultCount"></span><span id="sortLabel"></span></div>' +
+      '      <section class="cards" id="list" aria-label="현장 목록"></section>' +
+             footerHTML() +
+      '    </div>' +
+      '    <aside class="panel" id="panel" aria-label="현장 상세"></aside>' +
+      '  </div>' +
+      '</div>';
+    renderList();
+    if (isPC()) renderPanel();
+    initBestStrip();
+    syncSearchUI();
+  }
+
+  /* ---------------- map ---------------- */
+
+  function mapPins() {
+    var list = allSites();
+    if (state.region !== '전체') list = list.filter(function (s) { return s.region === state.region; });
+    return list;
+  }
 
   function renderMap() {
-    var list = allSites();
-    if (!state.mapSel || !findSite(state.mapSel)) {
-      state.mapSel = list[0].id;
-    }
+    var pins = mapPins();
+    var all = allSites();
+    if (!pins.length) pins = all;
+    if (!state.mapSel || !findSite(state.mapSel)) state.mapSel = (state.selectedId && findSite(state.selectedId)) ? state.selectedId : pins[0].id;
     var sel = findSite(state.mapSel);
+    if (state.region !== '전체' && sel.region !== state.region) { sel = pins[0]; state.mapSel = sel.id; }
+
+    var regionHtml = REGIONS.map(function (r) {
+      return '<button class="rtab' + (state.region === r ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.region === r) + '" data-region="' + esc(r) + '">' +
+        esc(r) + '<span class="cnt">' + regionCount(r) + '</span></button>';
+    }).join('');
 
     content.innerHTML = '' +
       '<div class="view">' +
-      '  <div class="section-head" style="margin-top:2px">' +
-      '    <h2 class="section-title">🗺️ 오실 실거래 연계 지도</h2>' +
-      '    <span class="section-sub">핀을 눌러 비교</span>' +
-      '  </div>' +
-      '  <div class="map-panel">' +
-      '    <div class="map-box" id="mapBox">' +
-      '      <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '        <rect x="5" y="16" width="44" height="30" rx="13" class="rgn" />' +
-      '        <rect x="24" y="46" width="30" height="26" rx="12" class="rgn" />' +
-      '        <rect x="8" y="70" width="24" height="26" rx="11" class="rgn" />' +
-      '        <rect x="54" y="44" width="32" height="34" rx="14" class="rgn" />' +
-      '        <path d="M-2 38 Q16 34 26 40 T52 46 Q66 48 74 42 T104 48" fill="none" stroke="#60a5fa" stroke-width="2.4" opacity="0.18" />' +
-      '      </svg>' +
-      '      <span class="region-label" style="left:8%;top:14%">수도권</span>' +
-      '      <span class="region-label" style="left:26%;top:48%">충청</span>' +
-      '      <span class="region-label" style="left:10%;top:92%">호남</span>' +
-      '      <span class="region-label" style="left:57%;top:47%">영남</span>' +
-           list.map(function (s) {
-             var cheaper = s.bunyang < s.osil;
-             return '<button class="pin' + (cheaper ? ' cheaper' : '') + (s.id === sel.id ? ' is-selected' : '') + '"' +
-               ' style="left:' + s.mx + '%;top:' + s.my + '%" type="button" data-pin="' + s.id + '"' +
-               ' aria-label="' + s.name + ' ' + s.bunyang.toFixed(1) + '억">' +
-               '<span class="dot"></span>' + s.bunyang.toFixed(1) + '억</button>';
-           }).join('') +
-      '    </div>' +
-      '    <div class="map-legend">' +
-      '      <span><i class="legend-dot green"></i>시세보다 저렴</span>' +
-      '      <span><i class="legend-dot gold"></i>선택한 현장</span>' +
-      '      <span>핀 ' + list.length + '곳</span>' +
-      '    </div>' +
-      '  </div>' +
-      mapDetailHTML(sel) +
-      footerHTML() +
-      '</div>';
-
-    content.querySelectorAll('[data-pin]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.mapSel = btn.dataset.pin;
-        renderMap();
-      });
-    });
-  }
-
-  function mapDetailHTML(s) {
-    var p = pct(s.bunyang, s.osil);
-    return '' +
-      '<div class="map-detail">' +
-      '  <div class="card-top" style="margin-bottom:8px">' +
-      '    <div style="min-width:0">' +
-      '      <div class="badges" style="margin-bottom:4px">' +
-      '        <span class="badge blue">' + s.area + '</span>' +
-             (s.fcfs ? '<span class="badge good">선착순 동호지정</span>' : '') +
+      '  <div class="map-layout">' +
+      '    <section class="map-panel">' +
+      '      <div class="section-head" style="margin-top:0"><h2 class="section-title">🗺️ 오실 실거래 연계 지도</h2><span class="section-sub">핀을 눌러 비교 · ' + pins.length + '곳</span></div>' +
+      '      <div class="region-tabs map-region-tabs" role="tablist" aria-label="지역 필터">' + regionHtml + '</div>' +
+      '      <div class="map-box" id="mapBox">' +
+      '        <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '          <rect class="rgn" x="12" y="7" width="35" height="31" rx="13" />' +
+      '          <rect class="rgn" x="34" y="42" width="25" height="24" rx="11" />' +
+      '          <rect class="rgn" x="55" y="44" width="20" height="29" rx="10" />' +
+      '          <rect class="rgn" x="68" y="64" width="23" height="29" rx="12" />' +
+      '          <path class="river" d="M-2 40 Q18 34 28 42 T50 46 Q64 50 78 42 T102 48" />' +
+      '        </svg>' +
+      '        <span class="region-label" style="left:21%;top:11.5%">서울</span>' +
+      '        <span class="region-label" style="left:38%;top:45%">대전</span>' +
+      '        <span class="region-label" style="left:60%;top:47%">대구</span>' +
+      '        <span class="region-label" style="left:72%;top:67%">부산</span>' +
+               pins.map(function (s) {
+                 var on = s.id === sel.id;
+                 return '<button class="pin' + (on ? ' is-selected' : '') + '" style="left:' + s.mx + '%;top:' + s.my + '%" type="button" data-pin="' + esc(s.id) + '" aria-label="' + esc(s.name + ' ' + s.region + ' ' + (s.district || '')) + '" aria-pressed="' + on + '">' +
+                   '<span class="pin-dot"></span><span class="pin-label">' + esc(s.short || s.name.slice(0, 5)) + '</span></button>';
+               }).join('') +
       '      </div>' +
-      '      <div class="site-title">' + s.name + '</div>' +
-      '      <div class="site-loc">' + s.region + '</div>' +
-      '    </div>' +
-      '    <div class="compare-right">' +
-      '      <span class="diff-pill' + (p < 0 ? '' : ' high') + '">' + pctText(s.bunyang, s.osil) + '</span>' +
-      '      <span class="diff-amount' + (p < 0 ? '' : ' high') + '">' + amountLabel(s.bunyang, s.osil) + '</span>' +
-      '    </div>' +
+      '      <div class="map-legend">' +
+      '        <span><i class="legend-dot"></i>현장</span>' +
+      '        <span><i class="legend-dot gold"></i>선택한 현장</span>' +
+      '        <span>서울 ' + regionCount('서울') + ' · 대구 ' + regionCount('대구') + ' · 부산 ' + regionCount('부산') + ' · 대전 ' + regionCount('대전') + '</span>' +
+      '      </div>' +
+      '    </section>' +
+      '    <aside class="map-detail" aria-label="선택 현장 시세비교">' +
+      '      <div class="detail-body">' + detailHtml(sel) + '</div>' +
+      '      <div style="padding:0 16px 16px"><button class="btn-primary" type="button" data-open-site="' + esc(sel.id) + '">모집 조건 보기 · 지원하기 →</button></div>' +
+      '    </aside>' +
       '  </div>' +
-      compareBoxHTML(s) +
-      '  <button class="btn-primary" style="width:100%;margin-top:10px" type="button" data-open="' + s.id + '">모집 조건 · 수수료 보기</button>' +
+         footerHTML() +
       '</div>';
+    syncSearchUI();
   }
 
-  function compareBoxHTML(s) {
-    var p = pct(s.bunyang, s.osil);
-    return '' +
-      '<div class="comp-box">' +
-      '  <div class="comp-head">' +
-      '    <div class="comp-title">📊 오실 주변 실거래 1:1 비교' +
-      '      <small>동일 평형 · 최근 10일 신고 기준</small>' +
-      '    </div>' +
-      '  </div>' +
-      '  <div class="comp-row mine">' +
-      '    <span class="name"><strong>이 현장 분양가</strong></span>' +
-      '    <span class="val" style="color:var(--blue)">' + s.bunyang.toFixed(1) + '억원</span>' +
-      '  </div>' +
-        s.deals.map(function (d) {
-          return '<div class="comp-row">' +
-            '<span class="name">' + d.apt + ' <em>' + d.size + ' · ' + d.date + '</em></span>' +
-            '<span class="val">' + d.price.toFixed(1) + '억원</span>' +
-            '</div>';
-        }).join('') +
-      '  <div class="comp-summary">' +
-      '    <span class="diff-pill' + (p < 0 ? '' : ' high') + '">' + pctText(s.bunyang, s.osil) + '</span>' +
-      '    <span class="diff-amount' + (p < 0 ? '' : ' high') + '">' + amountLabel(s.bunyang, s.osil) + '</span>' +
-      '  </div>' +
-      '</div>';
-  }
-
-  /* ------------- tools ------------- */
+  /* ---------------- tools ---------------- */
 
   function renderTools() {
     var c = state.calc;
+    var feeSites = allSites().filter(function (s) { return s.feeMax > 0; });
+    var siteOptions = '<option value="">현장을 고르면 건당 수수료를 채워요</option>' + feeSites.map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (state.calc.site === s.id ? ' selected' : '') + '>' + esc(s.name) + ' · ' + esc(s.feeShort) + '</option>';
+    }).join('');
     content.innerHTML = '' +
       '<div class="view">' +
-      '  <div class="section-head" style="margin-top:2px">' +
-      '    <h2 class="section-title">🧮 예상 월 수익 계산기</h2>' +
-      '    <span class="section-sub">수수료 + 일비</span>' +
+      '  <div class="tools-layout">' +
+      '    <section class="panel-card">' +
+      '      <div class="section-head" style="margin-top:0"><h2 class="section-title">🧮 예상 월 수익 계산기</h2><span class="section-sub">수수료 + 일비</span></div>' +
+      '      <div class="calc-site">' +
+      '        <label for="calcSite">현장 수수료 불러오기</label>' +
+      '        <select id="calcSite">' + siteOptions + '</select>' +
+      '      </div>' +
+      '      <div class="calc-field">' +
+      '        <div class="row"><label for="rDeals">월 예상 계약 건수</label><span class="calc-val" id="vDeals">' + c.deals + '건</span></div>' +
+      '        <input id="rDeals" type="range" min="0" max="10" step="1" value="' + c.deals + '" />' +
+      '      </div>' +
+      '      <div class="calc-field">' +
+      '        <div class="row"><label for="rFee">건당 수수료</label><span class="calc-val" id="vFee">' + man(c.fee) + '원</span></div>' +
+      '        <input id="rFee" type="range" min="100" max="3000" step="50" value="' + c.fee + '" />' +
+      '      </div>' +
+      '      <div class="calc-field">' +
+      '        <div class="row"><label for="rDays">월 출근 일수 (일비 2만원 기준)</label><span class="calc-val" id="vDays">' + c.days + '일</span></div>' +
+      '        <input id="rDays" type="range" min="0" max="30" step="1" value="' + c.days + '" />' +
+      '      </div>' +
+      '      <div class="calc-result">' +
+      '        <div><div class="label">예상 월 총 수익</div><div class="num" id="vTotal">0만원</div></div>' +
+      '        <span class="tax">세전 기준</span>' +
+      '      </div>' +
+      '      <div class="calc-breakdown" id="vBreak"></div>' +
+      '    </section>' +
+      '    <section class="tools-right">' +
+      '      <div class="section-head" style="margin-top:0"><h2 class="section-title">📣 분양 서포터즈 · 광고</h2><span class="section-sub">제휴 구좌</span></div>' +
+      '      <div class="sup-grid">' +
+             PARTNERS.map(function (p) {
+               return '<div class="sup-card">' +
+                 '<span class="sup-tag">' + esc(p.tag) + '</span>' +
+                 '<h3 class="sup-title">' + esc(p.title) + '</h3>' +
+                 '<p class="sup-desc">' + esc(p.desc) + '</p>' +
+                 '<div class="sup-foot"><span class="sup-price">' + esc(p.price) + '</span>' +
+                 '<button class="sup-btn" type="button" data-inquiry="' + esc(p.title) + '">문의하기</button></div></div>';
+             }).join('') +
+      '      </div>' +
+      '      <div class="ad-slot"><strong>이 자리에 광고를 넣어보세요</strong><span>분양 대행사 · 유관업체 구좌 문의</span></div>' +
+      '    </section>' +
       '  </div>' +
-      '  <div class="panel">' +
-      '    <div class="calc-field">' +
-      '      <div class="row"><label for="rDeals">월 예상 계약 건수</label><span class="calc-val" id="vDeals">' + c.deals + '건</span></div>' +
-      '      <input id="rDeals" type="range" min="0" max="10" step="1" value="' + c.deals + '" />' +
-      '    </div>' +
-      '    <div class="calc-field">' +
-      '      <div class="row"><label for="rFee">건당 수수료</label><span class="calc-val" id="vFee">' + man(c.fee) + '원</span></div>' +
-      '      <input id="rFee" type="range" min="200" max="1500" step="50" value="' + c.fee + '" />' +
-      '    </div>' +
-      '    <div class="calc-field">' +
-      '      <div class="row"><label for="rDays">월 출근 일수 (일비 2만원)</label><span class="calc-val" id="vDays">' + c.days + '일</span></div>' +
-      '      <input id="rDays" type="range" min="0" max="30" step="1" value="' + c.days + '" />' +
-      '    </div>' +
-      '    <div class="calc-result">' +
-      '      <div><div class="label">예상 월 총 수익</div><div class="num" id="vTotal">0만원</div></div>' +
-      '      <span class="tax">세전 기준</span>' +
-      '    </div>' +
-      '    <div class="calc-breakdown" id="vBreak"></div>' +
-      '  </div>' +
-
-      '  <div class="section-head">' +
-      '    <h2 class="section-title">📣 분양 서포터즈 · 광고</h2>' +
-      '    <span class="section-sub">제휴 구좌</span>' +
-      '  </div>' +
-      '  <div class="sup-grid">' +
-        PARTNERS.map(function (p, i) {
-          return '<div class="sup-card">' +
-            '<span class="sup-tag">' + p.tag + '</span>' +
-            '<h3 class="sup-title">' + p.title + '</h3>' +
-            '<p class="sup-desc">' + p.desc + '</p>' +
-            '<div class="sup-foot">' +
-            '<span class="sup-price">' + p.price + '</span>' +
-            '<button class="sup-btn" type="button" data-inquiry="' + p.title + '">문의하기</button>' +
-            '</div></div>';
-        }).join('') +
-      '  </div>' +
-      '  <div class="ad-slot" style="margin-top:10px">' +
-      '    <strong>이 자리에 광고를 넣어보세요</strong>' +
-      '    <span>분양 대행사 · 유관업체 구좌 문의</span>' +
-      '  </div>' +
-      footerHTML() +
+         footerHTML() +
       '</div>';
 
     ['rDeals', 'rFee', 'rDays'].forEach(function (id) {
       var el = document.getElementById(id);
+      if (!el) return;
       paintRange(el);
       el.addEventListener('input', function () {
         state.calc[id === 'rDeals' ? 'deals' : id === 'rFee' ? 'fee' : 'days'] = +el.value;
@@ -1093,6 +1148,21 @@
         updateCalc();
       });
     });
+    var cs = document.getElementById('calcSite');
+    if (cs) {
+      cs.addEventListener('change', function () {
+        var s = findSite(cs.value);
+        state.calc.site = cs.value;
+        if (s && s.feeMax > 0) {
+          var v = Math.max(100, Math.min(3000, Math.round(s.feeMax / 50) * 50));
+          state.calc.fee = v;
+          var fr = document.getElementById('rFee');
+          if (fr) { fr.value = v; paintRange(fr); }
+          updateCalc();
+          toast(s.name + ' 수수료 ' + man(v) + '원을 불러왔어요');
+        }
+      });
+    }
     updateCalc();
   }
 
@@ -1107,227 +1177,60 @@
     var feeTotal = c.deals * c.fee;
     var dailyTotal = c.days * 2;
     var total = feeTotal + dailyTotal;
-    document.getElementById('vDeals').textContent = c.deals + '건';
-    document.getElementById('vFee').textContent = man(c.fee) + '원';
-    document.getElementById('vDays').textContent = c.days + '일';
-    document.getElementById('vTotal').textContent = total.toLocaleString('ko-KR') + '만원';
-    document.getElementById('vBreak').innerHTML =
-      '<span>수수료 ' + feeTotal.toLocaleString('ko-KR') + '만</span>' +
-      '<span>일비 ' + dailyTotal + '만</span>' +
-      '<span>건당 ' + man(c.fee) + '원</span>';
-  }
-
-  /* ------------- detail sheet ------------- */
-
-  var detailOverlay = document.getElementById('detailOverlay');
-  var detailSheet = document.getElementById('detailSheet');
-
-  function openDetail(id) {
-    var s = findSite(id);
-    if (!s) return;
-    var p = pct(s.bunyang, s.osil);
-    var appliedNow = isApplied(id);
-    var memo = applied[id] || '';
-
-    detailSheet.innerHTML = '' +
-      '<div class="sheet-head">' +
-      '  <div style="min-width:0">' +
-      '    <div class="badges" style="margin-bottom:5px">' +
-      '      <span class="badge blue">' + s.area + '</span>' +
-             (s.hot ? '<span class="badge hot">HOT</span>' : '') +
-             (s.fcfs ? '<span class="badge blue">선착순</span>' : '') +
-      '      <span class="badge good">' + s.payCycle + '</span>' +
-      '    </div>' +
-      '    <h2 class="sheet-title" id="detailTitle">' + s.name + '</h2>' +
-      '    <p class="sheet-sub">' + s.region + ' · ' + s.agency + '</p>' +
-      '  </div>' +
-      '  <button class="close-btn" type="button" data-close="detailOverlay" aria-label="닫기">✕</button>' +
-      '</div>' +
-
-      '<img class="detail-hero" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
-
-      '<p class="detail-summary">' + s.summary + '</p>' +
-
-      compareBoxHTML(s) +
-
-      '<table class="spec">' +
-      '  <tr><th>분양 조건</th><td>' + s.terms + '</td></tr>' +
-      '  <tr><th>모집 포지션</th><td>' + s.role + '</td></tr>' +
-      '  <tr><th>수수료</th><td>' + s.feeDetail + '</td></tr>' +
-      '  <tr><th>정산 주기</th><td>' + s.payCycle + '</td></tr>' +
-      '  <tr><th>일비 · 숙소</th><td>' + s.daily + '</td></tr>' +
-      '  <tr><th>광고 지원</th><td>' + s.ad + '</td></tr>' +
-      '  <tr><th>담당자</th><td>지원 후 연락처 문자 안내</td></tr>' +
-      '</table>' +
-
-      '<label class="field">' +
-      '  <span>간편 지원 메모 (경력 · 팀 인원)</span>' +
-      '  <input id="applyMemo" maxlength="80" value="' + escapeAttr(memo) + '" placeholder="예: 아파트 분양 3년차, 2명 동반 투입 가능" />' +
-      '</label>' +
-
-      '<div class="sheet-actions">' +
-      '  <button class="btn-secondary" id="btnStar" type="button">' + (isSaved(id) ? '★ 관심 해제' : '☆ 관심 담기') + '</button>' +
-      '  <button class="btn-primary' + (appliedNow ? ' is-done' : '') + '" id="btnApply" type="button">' +
-           (appliedNow ? '✓ 지원 완료 (취소)' : '간편 지원하기') + '</button>' +
-      '</div>' +
-
-      '<div class="link-row">' +
-      '  <a class="text-link" href="https://osil.kr" target="_blank" rel="noopener">오실에서 이 지역 실거래 보기 →</a>' +
-      '  <button class="text-link" id="btnShare" type="button" style="border:0;background:none;padding:0">공유</button>' +
-      '</div>';
-
-    openOverlay(detailOverlay);
-
-    detailSheet.querySelector('[data-close]').addEventListener('click', function () {
-      closeOverlay(detailOverlay);
-    });
-    document.getElementById('btnStar').addEventListener('click', function () {
-      toggleSave(id);
-      openDetail(id);
-      refreshCurrentView();
-    });
-    document.getElementById('btnApply').addEventListener('click', function () {
-      var memoEl = document.getElementById('applyMemo');
-      toggleApply(id, memoEl ? memoEl.value.trim() : '');
-      openDetail(id);
-      refreshCurrentView();
-    });
-    document.getElementById('btnShare').addEventListener('click', function () { shareSite(s); });
-  }
-
-  function refreshCurrentView() {
-    if (state.view === 'recruit') {
-      var kpi = content.querySelector('.kpi-grid');
-      if (kpi) kpi.outerHTML = kpiHTML();
-      var list = document.getElementById('list');
-      if (list) {
-        var scroll = state.tag === 'saved' ? content.scrollTop : null;
-        list.innerHTML = cardsHTML(filteredSites());
-        if (scroll !== null) content.scrollTop = scroll;
-        var counter = document.getElementById('resultCount');
-        if (counter) counter.innerHTML = '현장 <b>' + filteredSites().length + '</b>곳';
-      }
-    } else if (state.view === 'map') {
-      var m = content.querySelector('.map-detail');
-      if (m && findSite(state.mapSel)) m.outerHTML = mapDetailHTML(findSite(state.mapSel));
+    var vDeals = document.getElementById('vDeals');
+    var vFee = document.getElementById('vFee');
+    var vDays = document.getElementById('vDays');
+    var vTotal = document.getElementById('vTotal');
+    var vBreak = document.getElementById('vBreak');
+    if (vDeals) vDeals.textContent = c.deals + '건';
+    if (vFee) vFee.textContent = man(c.fee) + '원';
+    if (vDays) vDays.textContent = c.days + '일';
+    if (vTotal) vTotal.textContent = total.toLocaleString('ko-KR') + '만원';
+    if (vBreak) {
+      vBreak.innerHTML =
+        '<span>수수료 ' + feeTotal.toLocaleString('ko-KR') + '만</span>' +
+        '<span>일비 ' + dailyTotal + '만</span>' +
+        '<span>건당 ' + man(c.fee) + '원</span>';
     }
   }
 
-  /* ---------------- routing / render ---------------- */
+  /* ---------------- refresh ---------------- */
+
+  function refreshAfterChange() {
+    updateHeaderBits();
+    if (state.view === 'recruit') {
+      var statHost = content.querySelector('.stat-grid');
+      if (statHost) statHost.outerHTML = statHTML();
+      renderList();
+      if (isPC()) renderPanel();
+      else if (state.mobDetailId) renderMobDetail(state.mobDetailId);
+    } else if (state.view === 'map') {
+      var m = content.querySelector('.map-detail');
+      var s = findSite(state.mapSel);
+      if (m && s) {
+        m.outerHTML = '<aside class="map-detail" aria-label="선택 현장 시세비교"><div class="detail-body">' + detailHtml(s) + '</div>' +
+          '<div style="padding:0 16px 16px"><button class="btn-primary" type="button" data-open-site="' + esc(s.id) + '">모집 조건 보기 · 지원하기 →</button></div></aside>';
+      }
+    }
+  }
+
+  /* ---------------- routing ---------------- */
+
+  var content = document.getElementById('content');
 
   function setView(view, opts) {
     state.view = view;
     savePrefs();
-    [].forEach.call(document.querySelectorAll('.tab'), function (t) {
-      var on = t.dataset.view === view;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
+    updateHeaderBits();
     if (view === 'recruit') renderRecruit();
     else if (view === 'map') renderMap();
     else renderTools();
-    if (!opts || !opts.keepScroll) content.scrollTop = 0;
+    if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
   }
 
-  /* ---------------- events ---------------- */
+  /* ---------------- post (현장 등록) ---------------- */
 
-  document.querySelectorAll('.tab').forEach(function (tab) {
-    tab.addEventListener('click', function () { setView(tab.dataset.view); });
-  });
-
-  content.addEventListener('click', function (e) {
-    var star = e.target.closest('[data-star]');
-    if (star) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleSave(star.dataset.star);
-      refreshCurrentView();
-      return;
-    }
-    var open = e.target.closest('[data-open]');
-    if (open) {
-      openDetail(open.dataset.open);
-      return;
-    }
-    var area = e.target.closest('[data-area]');
-    if (area) {
-      state.area = area.dataset.area;
-      savePrefs();
-      [].forEach.call(content.querySelectorAll('[data-area]'), function (b) {
-        b.classList.toggle('is-active', b.dataset.area === state.area);
-      });
-      renderList();
-      return;
-    }
-    var tag = e.target.closest('[data-tag]');
-    if (tag) {
-      state.tag = tag.dataset.tag;
-      savePrefs();
-      [].forEach.call(content.querySelectorAll('[data-tag]'), function (b) {
-        b.classList.toggle('is-active', b.dataset.tag === state.tag);
-      });
-      renderList();
-      return;
-    }
-    var inquiry = e.target.closest('[data-inquiry]');
-    if (inquiry) {
-      toast('데모 사이트예요 · 실제 문의는 접수되지 않아요');
-      return;
-    }
-    var info = e.target.closest('[data-info]');
-    if (info) {
-      openOverlay(document.getElementById('infoOverlay'));
-      return;
-    }
-  });
-
-  content.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var star = e.target.closest('[data-star]');
-    if (star) {
-      e.preventDefault();
-      toggleSave(star.dataset.star);
-      refreshCurrentView();
-      return;
-    }
-    var card = e.target.closest('[data-open]');
-    if (card && card.classList.contains('site-card')) {
-      e.preventDefault();
-      openDetail(card.dataset.open);
-    }
-  });
-
-  // 등록 모달
-  var postOverlay = document.getElementById('postOverlay');
-  document.getElementById('btnPost').addEventListener('click', function () {
-    paintPostPreview();
-    openOverlay(postOverlay);
-  });
-  document.getElementById('btnClosePost').addEventListener('click', function () {
-    closeOverlay(postOverlay);
-  });
-  document.getElementById('btnCloseInfo').addEventListener('click', function () {
-    closeOverlay(document.getElementById('infoOverlay'));
-  });
-
-  [detailOverlay, postOverlay, document.getElementById('infoOverlay')].forEach(function (ov) {
-    ov.addEventListener('click', function (e) {
-      var closer = e.target.closest('[data-close]');
-      if (closer) {
-        closeOverlay(document.getElementById(closer.dataset.close) || ov);
-        return;
-      }
-      if (e.target === ov) closeOverlay(ov);
-    });
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeAllOverlays();
-  });
-
-  /* ------------- 현장 등록 이미지 첨부 ------------- */
-
-  var postImage = ''; // 첨부 파일(리사이즈 dataURL) 또는 이미지 URL
+  var postImage = '';
   var postForm = document.getElementById('postForm');
   var postFileInput = document.getElementById('postImageFile');
   var postUrlInput = document.getElementById('postImageUrl');
@@ -1337,20 +1240,18 @@
   function postDefaultPreview() {
     var nameEl = postForm ? postForm.querySelector('[name="name"]') : null;
     var areaEl = postForm ? postForm.querySelector('[name="area"]') : null;
-    return makeDefaultImage(nameEl ? nameEl.value.trim() : '', areaEl ? areaEl.value : '');
+    return makeDefaultImage(nameEl ? nameEl.value.trim() : '', areaEl ? areaEl.value : '서울');
   }
-
   function paintPostPreview() {
     if (!postPreviewImg) return;
     if (postImage) {
       postPreviewImg.src = postImage;
-      postPreviewNote.textContent = '첨부한 이미지가 카드 · 상세 · 베스트 배너에 표시돼요.';
+      if (postPreviewNote) postPreviewNote.textContent = '첨부한 이미지가 카드 · 상세에 표시돼요.';
     } else {
       postPreviewImg.src = postDefaultPreview();
-      postPreviewNote.textContent = '이미지를 넣지 않으면 기본 단지 조감도가 자동 적용돼요.';
+      if (postPreviewNote) postPreviewNote.textContent = '이미지를 넣지 않으면 기본 조감도가 자동 적용돼요.';
     }
   }
-
   function resizePostImage(dataUrl, fileType, cb) {
     if (fileType === 'image/svg+xml' || fileType === 'image/gif') { cb(dataUrl); return; }
     var img = new Image();
@@ -1363,20 +1264,21 @@
       var ch = Math.max(1, Math.round(h * scale));
       try {
         var canvas = document.createElement('canvas');
-        canvas.width = cw;
-        canvas.height = ch;
+        canvas.width = cw; canvas.height = ch;
         var ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, cw, ch);
         ctx.drawImage(img, 0, 0, cw, ch);
         var out = canvas.toDataURL('image/jpeg', 0.78);
         cb(out.length < dataUrl.length ? out : dataUrl);
-      } catch (err) {
-        cb(dataUrl);
-      }
+      } catch (err) { cb(dataUrl); }
     };
     img.onerror = function () { cb(dataUrl); };
     img.src = dataUrl;
+  }
+  function openPostOverlay() {
+    paintPostPreview();
+    openOverlay(postOverlay);
   }
 
   if (postFileInput) {
@@ -1423,23 +1325,21 @@
           if (postUrlInput.value.trim() !== v) return;
           postImage = '';
           paintPostPreview();
-          postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+          if (postPreviewNote) postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
         };
         probe.src = v;
       }, 500);
     });
   }
-
   if (postPreviewImg) {
     postPreviewImg.addEventListener('error', function () {
       if (!postImage || !/^data:/.test(postImage)) return;
       postImage = '';
       if (postFileInput && postFileInput.value) postFileInput.value = '';
       paintPostPreview();
-      postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+      if (postPreviewNote) postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
     });
   }
-
   if (postForm) {
     postForm.addEventListener('input', function (e) {
       if (postImage || e.target === postUrlInput) return;
@@ -1449,63 +1349,295 @@
       if (postImage) return;
       if (e.target.name === 'area') paintPostPreview();
     });
-  }
-  paintPostPreview();
-
-  postForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var fd = new FormData(e.target);
-    var feeNum = parseInt(fd.get('feeNum'), 10) || 900;
-    var osilPrice = parseFloat(fd.get('osilPrice')) || 0;
-    var bunyangPrice = parseFloat(fd.get('bunyangPrice')) || 0;
-    var name = String(fd.get('name') || '').trim();
-    var area = fd.get('area');
-    if (!name) return;
-    var imageUrl = String(fd.get('imageUrl') || '').trim();
-    var sitePic = postImage || imageUrl || makeDefaultImage(name, area);
-
-    customSites.unshift({
-      id: 'custom-' + Date.now(),
-      area: area,
-      name: name,
-      region: fd.get('region'),
-      agency: '직접 등록',
-      role: fd.get('role'),
-      feeNum: feeNum,
-      feeDetail: '팀 ' + feeNum.toLocaleString('ko-KR') + '만 / 개인 ' + Math.round(feeNum / 2).toLocaleString('ko-KR') + '만',
-      payCycle: '익일지급',
-      daily: fd.get('perk'),
-      ad: '공고 상세 참고',
-      terms: '선착순 동호지정 · 조건 협의',
-      bunyang: bunyangPrice,
-      osil: osilPrice,
-      deals: [
-        { apt: '오실 주변 대표단지 A', size: '84㎡', date: '최근', price: osilPrice },
-        { apt: '오실 주변 대표단지 B', size: '84㎡', date: '최근', price: Math.max(0, +(osilPrice - 0.1).toFixed(1)) }
-      ],
-      fcfs: true, nextday: true, side: true, hot: true,
-      mx: 30 + Math.round(Math.random() * 30),
-      my: 34 + Math.round(Math.random() * 30),
-      image: sitePic,
-      summary: '직접 등록한 현장입니다. 오실 주변 실거래와 비교해 조건을 확인하세요.'
+    postForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var feeNum = parseInt(fd.get('feeNum'), 10) || 0;
+      var name = String(fd.get('name') || '').trim();
+      var area = String(fd.get('area') || '서울');
+      var regionText = String(fd.get('region') || '').trim();
+      var roleStr = String(fd.get('role') || '팀장 / 팀원');
+      var perk = String(fd.get('perk') || '').trim();
+      var chipsRaw = String(fd.get('chips') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+      if (!name) return;
+      var imageUrl = String(fd.get('imageUrl') || '').trim();
+      var sitePic = postImage || imageUrl || makeDefaultImage(name, area);
+      var roles = roleStr.split('/').map(function (x) { return x.trim(); }).filter(function (x) { return ['본부장', '팀장', '팀원'].indexOf(x) > -1; });
+      if (!roles.length) roles = ['팀원'];
+      var roleText = roleStr.replace(/\s*\/\s*/g, ' · ');
+      var district = regionText.split(/[·,\s]/)[0] || area;
+      var today = new Date();
+      var posted = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var center = { '서울': { mx: 30, my: 26 }, '대구': { mx: 64, my: 58 }, '부산': { mx: 78, my: 77 }, '대전': { mx: 45, my: 56 } }[area] || { mx: 40, my: 40 };
+      var site = {
+        id: 'custom-' + Date.now(),
+        custom: true,
+        region: area,
+        district: district,
+        districtFull: area + ' ' + district,
+        osilCode: '',
+        name: name,
+        type: '아파트',
+        hot: true,
+        roles: roles,
+        roleText: roleText,
+        condChips: chipsRaw.length ? chipsRaw : [perk.slice(0, 14) || '조건 협의'],
+        sub: perk,
+        location: regionText,
+        office: '홍보관 · 직접 등록',
+        fee: '팀 ' + feeNum.toLocaleString('ko-KR') + '만원',
+        dayPay: perk.indexOf('일비') > -1 ? '공고 참고' : '미제공',
+        stayPay: perk.indexOf('숙소') > -1 ? '공고 참고' : '미제공',
+        meal: perk.indexOf('중식') > -1 ? '중식 제공' : '미제공',
+        career: perk.indexOf('경력') > -1 ? '공고 참고' : '경력무관',
+        org: '직접 등록한 현장',
+        contactName: '',
+        contactPhone: '',
+        points: [perk],
+        posted: posted,
+        link: '',
+        feeMax: feeNum,
+        feeShort: feeNum > 0 ? ('팀 ' + feeNum.toLocaleString('ko-KR') + '만') : '수수료 협의',
+        stay: perk.indexOf('숙소') > -1,
+        mealOk: perk.indexOf('중식') > -1,
+        highFee: feeNum >= 1000,
+        mx: +(center.mx + (Math.random() * 8 - 4)).toFixed(1),
+        my: +(center.my + (Math.random() * 8 - 4)).toFixed(1),
+        short: name.slice(0, 5),
+        image: sitePic,
+        osil: null
+      };
+      customSites.unshift(site);
+      writeJSON(KEY.custom, customSites);
+      e.target.reset();
+      postImage = '';
+      paintPostPreview();
+      closeOverlay(postOverlay);
+      toast('새 현장을 등록했어요 (내 브라우저에 저장)');
+      state.selectedId = site.id;
+      if (state.view !== 'recruit') setView('recruit');
+      else { renderRecruit(); }
+      if (isPC()) selectSite(site.id, true);
     });
-    writeJSON(KEY.custom, customSites);
-    e.target.reset();
-    postImage = '';
-    paintPostPreview();
-    closeOverlay(postOverlay);
-    toast('새 현장을 등록했어요 (내 브라우저에 저장)');
-    setView('recruit');
+  }
+
+  /* ---------------- events ---------------- */
+
+  // 상단 탭
+  $$('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      if (state.view === tab.dataset.view) return;
+      closeMobDetail();
+      hideMobDetail();
+      setView(tab.dataset.view);
+    });
+  });
+
+  // 검색 (PC 헤더 / 모바일 토글)
+  var searchPc = document.getElementById('searchInputPc');
+  var searchMob = document.getElementById('searchInputMob');
+  var searchMobRow = document.getElementById('mobSearchRow');
+  var searchMobToggle = document.getElementById('mobSearchToggle');
+  if (searchPc) {
+    searchPc.addEventListener('input', function () { onSearchInput(searchPc.value); });
+    var clearPc = document.getElementById('clearSearchPc');
+    if (clearPc) clearPc.addEventListener('click', function () { onSearchInput(''); searchPc.focus(); });
+  }
+  if (searchMob) searchMob.addEventListener('input', function () { onSearchInput(searchMob.value); });
+  if (searchMobToggle && searchMobRow) {
+    searchMobToggle.addEventListener('click', function () {
+      var open = searchMobRow.hidden;
+      searchMobRow.hidden = !open;
+      searchMobToggle.setAttribute('aria-expanded', String(open));
+      if (open) { setTimeout(function () { if (searchMob) searchMob.focus(); }, 30); }
+      else { onSearchInput(''); }
+    });
+  }
+  var clearMob = document.getElementById('clearSearchMob');
+  if (clearMob && searchMob) clearMob.addEventListener('click', function () { onSearchInput(''); searchMob.focus(); });
+
+  // 레이아웃 전환
+  var btnLayoutPc = document.getElementById('btnLayoutPc');
+  var btnLayoutMob = document.getElementById('btnLayoutMob');
+  if (btnLayoutPc) btnLayoutPc.addEventListener('click', toggleLayout);
+  if (btnLayoutMob) btnLayoutMob.addEventListener('click', toggleLayout);
+
+  // 관심만 보기 (모바일 헤더 하트)
+  var favToggleMob = document.getElementById('favToggleMob');
+  if (favToggleMob) favToggleMob.addEventListener('click', toggleFavOnly);
+
+  // 현장 등록 (PC 헤더)
+  var btnPostPc = document.getElementById('btnPostPc');
+  if (btnPostPc) btnPostPc.addEventListener('click', openPostOverlay);
+
+  // 모바일 상세 화면 버튼
+  var mobBack = document.getElementById('mobBack');
+  if (mobBack) mobBack.addEventListener('click', closeMobDetail);
+  var mobFav = document.getElementById('mobFav');
+  if (mobFav) mobFav.addEventListener('click', function () { if (state.mobDetailId) toggleSave(state.mobDetailId); });
+
+  // 지원 모달
+  var applyForm = document.getElementById('applyForm');
+  if (applyForm) applyForm.addEventListener('submit', submitApply);
+  var editApply = document.getElementById('editApply');
+  if (editApply) editApply.addEventListener('click', function () {
+    var f = document.getElementById('applyForm');
+    var d = document.getElementById('applyDone');
+    if (f) f.hidden = false;
+    if (d) d.hidden = true;
+  });
+  var cancelApply = document.getElementById('cancelApply');
+  if (cancelApply) cancelApply.addEventListener('click', function () {
+    if (applySiteId) {
+      delete applied[applySiteId];
+      writeJSON(KEY.applied, applied);
+      refreshAfterChange();
+    }
+    closeOverlay(applyOverlay);
+    toast('지원을 취소했어요');
+  });
+
+  // 오버레이 닫기 (배경 클릭 · [data-close] · ESC)
+  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay')].forEach(function (ov) {
+    if (!ov) return;
+    ov.addEventListener('click', function (e) {
+      var closer = e.target.closest ? e.target.closest('[data-close]') : null;
+      if (closer) { closeOverlay(document.getElementById(closer.dataset.close) || ov); return; }
+      if (e.target === ov) closeOverlay(ov);
+    });
+  });
+
+  // 문서 위임 클릭
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el;
+    if ((el = t.closest('[data-fav]'))) { e.preventDefault(); e.stopPropagation(); toggleSave(el.dataset.fav); return; }
+    if ((el = t.closest('[data-fav-id]'))) { e.preventDefault(); toggleSave(el.dataset.favId); return; }
+    if ((el = t.closest('[data-share-id]'))) { var sh = findSite(el.dataset.shareId); shareSite(sh); return; }
+    if ((el = t.closest('[data-apply]'))) { openApplyModal(el.dataset.apply); return; }
+    if ((el = t.closest('[data-nophone]'))) { e.preventDefault(); toast('등록된 전화번호가 없어요 · 원문 공고나 지원하기를 이용해 주세요'); return; }
+    if ((el = t.closest('[data-open]'))) {
+      if (t.closest('[data-fav]')) return;
+      var id = el.dataset.open;
+      if (isPC()) selectSite(id, true); else openMobDetail(id);
+      return;
+    }
+    if ((el = t.closest('[data-open-site]'))) {
+      var oid = el.dataset.openSite;
+      hideMobDetail();
+      if (isPC()) {
+        state.selectedId = oid;
+        setView('recruit');
+        selectSite(oid, true);
+      } else {
+        state.view = 'recruit';
+        savePrefs();
+        setView('recruit', { keepScroll: true });
+        openMobDetail(oid);
+      }
+      return;
+    }
+    if ((el = t.closest('[data-pin]'))) {
+      state.mapSel = el.dataset.pin;
+      renderMap();
+      return;
+    }
+    if ((el = t.closest('[data-region]'))) {
+      state.region = el.dataset.region;
+      savePrefs();
+      if (state.view === 'map') renderMap();
+      else applyFiltersUI();
+      return;
+    }
+    if ((el = t.closest('[data-role]'))) {
+      state.role = el.dataset.role;
+      savePrefs();
+      applyFiltersUI();
+      return;
+    }
+    if ((el = t.closest('[data-tag]'))) {
+      state.tag = el.dataset.tag;
+      savePrefs();
+      applyFiltersUI();
+      return;
+    }
+    if ((el = t.closest('[data-favtoggle]'))) { toggleFavOnly(); return; }
+    if ((el = t.closest('[data-post]'))) { openPostOverlay(); return; }
+    if ((el = t.closest('[data-layout-toggle]'))) { toggleLayout(); return; }
+    if ((el = t.closest('[data-inquiry]'))) { toast('데모 사이트예요 · 실제 문의는 접수되지 않아요'); return; }
+    if ((el = t.closest('[data-info]'))) { openOverlay(infoOverlay); return; }
+  });
+
+  // 문서 위임 키보드 (카드 · 베스트 카드 · 하트)
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (document.querySelector('.overlay.is-open')) { closeAllOverlays(); return; }
+      if (state.mobDetailId) { closeMobDetail(); return; }
+      return;
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-fav]')) {
+      e.preventDefault();
+      toggleSave(t.closest('[data-fav]').dataset.fav);
+      return;
+    }
+    var card = t.closest('.site-card[data-open], .best-card[data-open]');
+    if (card && t === card) {
+      e.preventDefault();
+      var id = card.dataset.open;
+      if (isPC()) selectSite(id, true); else openMobDetail(id);
+    }
+  });
+
+  // 문서 위임 change (정렬)
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'sortSelect') {
+      state.sort = t.value === 'fee' ? 'fee' : 'hot';
+      savePrefs();
+      renderList();
+    }
+  });
+
+  // 창 크기 변경 (자동 레이아웃일 때만)
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(applyAutoLayout, 140);
+  });
+
+  // 뒤로 가기 (모바일 상세)
+  window.addEventListener('popstate', function (e) {
+    if (state.mobDetailId && !(e.state && e.state.mobDetail)) {
+      hideMobDetail();
+      if (e.state === null || !e.state || !e.state.mobDetail) state.mobDetailPushed = false;
+    }
   });
 
   /* ---------------- boot ---------------- */
 
   var params = new URLSearchParams(location.search);
   var deep = params.get('site');
+  if (deep && findSite(deep)) {
+    state.selectedId = deep;
+    state.view = 'recruit';
+    savePrefs();
+  }
 
   setView(state.view, { keepScroll: true });
+  updateHeaderBits();
+  syncSearchUI();
 
   if (deep && findSite(deep)) {
-    setTimeout(function () { openDetail(deep); }, 120);
+    if (isPC()) {
+      renderList();
+      renderPanel();
+    } else {
+      openMobDetail(deep, { replace: true });
+    }
   }
 })();

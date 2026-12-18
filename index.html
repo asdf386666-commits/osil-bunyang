@@ -1,45 +1,57 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-layout="pc">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>오실 분양라인 | 오실 실거래가 연동 분양상담사 구인 · 선착순 분양</title>
-<meta name="description" content="오실(osil.kr) 실거래가와 1:1로 비교되는 분양 현장 구인 플랫폼. 팀장·팀원·사이드 모집 조건, 수수료·일비·광고 지원, 안전마진까지 한 화면에서 확인하고 간편 지원하세요." />
-<meta name="theme-color" content="#0d1828" />
+<meta name="description" content="오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드. 서울·대구·부산·대전 12개 현장의 모집 분야, 수수료·일비·숙소 조건과 주변 최근 3일 실거래를 한 화면에서 확인하고 지원하세요." />
+<meta name="theme-color" content="#0e1a31" />
 <meta name="color-scheme" content="light dark" />
 <link rel="canonical" href="https://asdf386666-commits.github.io/osil-bunyang/" />
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="오실 분양라인" />
 <meta property="og:locale" content="ko_KR" />
-<meta property="og:title" content="오실 분양라인 | 실거래가로 검증하는 분양 현장 구인" />
-<meta property="og:description" content="분양가와 오실 주변 실거래를 나란히. 시세보다 얼마나 저렴한지 숫자로 보고, 조건 좋은 현장에 바로 지원하세요." />
+<meta property="og:title" content="오실 분양라인 | 실거래가로 확인하는 분양 현장 구인" />
+<meta property="og:description" content="서울 3 · 대구 3 · 부산 3 · 대전 3. 현장 옆에 오실 주변 실거래를 나란히. 조건 좋은 현장에 바로 지원하세요." />
 <meta property="og:url" content="https://asdf386666-commits.github.io/osil-bunyang/" />
 <meta property="og:image" content="https://asdf386666-commits.github.io/osil-bunyang/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="오실 분양라인 — 오실 실거래가 연동 분양 현장 구인 앱 화면" />
+<meta property="og:image:alt" content="오실 분양라인 — 오실 실거래가 연동 분양 현장 구인 보드" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="오실 분양라인 | 실거래가로 검증하는 분양 현장 구인" />
-<meta name="twitter:description" content="분양가와 오실 주변 실거래를 나란히. 시세보다 얼마나 저렴한지 숫자로 보고, 조건 좋은 현장에 바로 지원하세요." />
+<meta name="twitter:title" content="오실 분양라인 | 실거래가로 확인하는 분양 현장 구인" />
+<meta name="twitter:description" content="서울 3 · 대구 3 · 부산 3 · 대전 3. 현장 옆에 오실 주변 실거래를 나란히. 조건 좋은 현장에 바로 지원하세요." />
 <meta name="twitter:image" content="https://asdf386666-commits.github.io/osil-bunyang/og-image.png" />
 
-<link rel="icon" href="favicon.svg?v=14" type="image/svg+xml" />
-<link rel="icon" href="favicon-32.png?v=14" sizes="32x32" type="image/png" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=14" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=14" />
+<link rel="icon" href="favicon.svg?v=15" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png?v=15" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=15" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=15" />
 <link rel="manifest" href="manifest.webmanifest" />
 
 <!-- 홈 화면에 앱으로 설치 (PWA) -->
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="분양라인" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
-<link rel="stylesheet" href="styles.css?v=14" />
+<link rel="stylesheet" href="styles.css?v=15" />
+<script>
+  /* 레이아웃(PC/모바일)을 첫 페인트 전에 정한다. 저장된 선택이 없으면 1024px 기준. */
+  (function () {
+    var m = 'auto';
+    try {
+      var p = JSON.parse(localStorage.getItem('ob.prefs.v1') || '{}');
+      if (p && (p.layout === 'pc' || p.layout === 'mobile')) m = p.layout;
+    } catch (e) {}
+    if (m === 'auto') m = window.innerWidth >= 1024 ? 'pc' : 'mobile';
+    document.documentElement.setAttribute('data-layout', m);
+  })();
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,182 +59,271 @@
   "name": "오실 분양라인",
   "url": "https://asdf386666-commits.github.io/osil-bunyang/",
   "inLanguage": "ko-KR",
-  "description": "오실 실거래가와 1:1로 비교되는 분양 현장 구인 플랫폼",
+  "description": "오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드",
   "isBasedOn": "https://osil.kr",
   "publisher": { "@type": "Organization", "name": "오실 분양라인" }
 }
 </script>
 </head>
 <body>
-<div class="stage">
-  <div class="device" id="device">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.4-4.5-7.4-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.4 2.6c0 5.7-7.4 10.2-7.4 10.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.2s-7.4-4.5-7.4-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.4 2.6c0 5.7-7.4 10.2-7.4 10.2z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.2 4.5h3l1.4 3.8-2 1.3a11.5 11.5 0 0 0 4.8 4.8l1.3-2 3.8 1.4v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 5.2 6.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
 
-    <header class="topbar">
-      <div class="brand-row">
-        <a class="brand" href="./" aria-label="오실 분양라인 홈">
-          <span class="brand-mark" aria-hidden="true">오</span>
-          <span class="brand-title">오실 분양라인</span>
-          <span class="brand-sub">실거래가 연동</span>
-        </a>
-        <div class="head-actions">
-          <button class="btn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
-          <button class="btn-post" id="btnPost" type="button">＋ 현장 등록</button>
-        </div>
-      </div>
-      <nav class="tabs" role="tablist" aria-label="화면 전환">
+<div class="app" id="app">
+
+  <!-- ===================== PC 헤더 ===================== -->
+  <header class="pchead" id="pcHead">
+    <div class="pchead-in">
+      <a class="brand brand-pc" href="./" aria-label="오실 분양라인 홈">
+        <span class="brand-mark" aria-hidden="true">오</span>
+        <span class="brand-title"><span class="lg-" style="color:#fff">분양</span><span class="lg-gold">라인</span></span>
+        <span class="brand-sub">오실 실거래 연동</span>
+      </a>
+      <nav class="tabs tabs-pc" role="tablist" aria-label="화면 전환">
         <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
         <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도 · 시세비교</button>
         <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산 · 광고</button>
       </nav>
-    </header>
-
-    <main class="content" id="content" tabindex="-1"></main>
-
-    <!-- 상세 시트 -->
-    <div class="overlay" id="detailOverlay" aria-hidden="true">
-      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" id="detailSheet"></section>
+      <div class="pcsearch">
+        <svg class="pcsearch-ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="searchInputPc" type="search" inputmode="search" autocomplete="off" placeholder="현장명 · 지역 · 모집분야 검색" aria-label="현장 검색" />
+        <button class="pcsearch-clear" id="clearSearchPc" type="button" aria-label="검색어 지우기">✕</button>
+      </div>
+      <div class="pc-actions">
+        <button class="hbtn hbtn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
+        <button class="hbtn hbtn-post" id="btnPostPc" type="button">＋ 현장 등록</button>
+        <button class="hbtn hbtn-layout" id="btnLayoutPc" type="button" aria-label="모바일 보기로 전환">📱 모바일 보기</button>
+      </div>
     </div>
+  </header>
 
-    <!-- 현장 등록 모달 -->
-    <div class="overlay" id="postOverlay" aria-hidden="true">
-      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="postTitle">
-        <div class="sheet-head">
-          <div>
-            <h2 class="sheet-title" id="postTitle">새 분양 현장 등록</h2>
-            <p class="sheet-sub">오실 실거래가와 자동으로 비교되는 구인 공고</p>
-          </div>
-          <button class="close-btn" id="btnClosePost" type="button" aria-label="닫기">✕</button>
-        </div>
-        <form id="postForm" class="post-form">
-          <label class="field">
-            <span>단지명</span>
-            <input name="name" required maxlength="40" placeholder="예: 영종도 자이 에테르" />
-          </label>
-          <div class="field-row">
-            <label class="field">
-              <span>권역</span>
-              <select name="area">
-                <option value="수도권">수도권</option>
-                <option value="충청">충청</option>
-                <option value="영남/호남">영남/호남</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>규모 · 평형</span>
-              <input name="region" required maxlength="48" placeholder="인천 중구 · 84㎡ · 1,240세대" />
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">
-              <span>분양가 (억원)</span>
-              <input name="bunyangPrice" type="number" step="0.1" min="0" required placeholder="5.4" />
-            </label>
-            <label class="field">
-              <span>주변 오실 평균 (억원)</span>
-              <input name="osilPrice" type="number" step="0.1" min="0" required placeholder="6.0" />
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">
-              <span>모집 포지션</span>
-              <select name="role">
-                <option>팀장 / 팀원 / 사이드</option>
-                <option>본부 / 팀장 / 팀원</option>
-                <option>사이드 전용 (MGM)</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>팀 수수료 (만원)</span>
-              <input name="feeNum" type="number" min="0" step="10" required placeholder="950" />
-            </label>
-          </div>
-          <label class="field">
-            <span>지원 조건 (일비 · 광고 · 선착순)</span>
-            <input name="perk" required maxlength="60" placeholder="일비 2만 · 광고 50% 선지원 · 선착순 동호지정" />
-          </label>
-          <div class="field field-image">
-            <span>현장 이미지 (선택)</span>
-            <div class="img-inputs">
-              <label class="file-btn" for="postImageFile">📷 이미지 첨부</label>
-              <input class="file-input" type="file" id="postImageFile" accept="image/*" />
-              <input type="url" id="postImageUrl" name="imageUrl" maxlength="500" placeholder="또는 이미지 URL 입력" />
-            </div>
-            <div class="post-preview" id="postImgPreview">
-              <img id="postPreviewImg" alt="현장 이미지 미리보기" />
-              <span class="post-preview-note" id="postPreviewNote">이미지를 넣지 않으면 기본 단지 조감도가 자동 적용돼요.</span>
-            </div>
-          </div>
-          <button class="btn-primary" type="submit">공고 등록하기</button>
-          <p class="form-note">이 사이트는 포트폴리오 데모입니다. 등록한 공고는 내 브라우저에만 저장되며 실제로 게시되지 않습니다.</p>
-        </form>
-      </section>
+  <!-- ===================== 모바일 헤더 ===================== -->
+  <header class="mobhead" id="mobHead">
+    <div class="mobhead-row">
+      <a class="brand brand-mob" href="./" aria-label="오실 분양라인 홈">
+        <span class="brand-title"><span class="lg-blue">분양</span><span class="lg-gold">라인</span></span>
+      </a>
+      <span class="mobhead-spacer"></span>
+      <button class="icon-btn" id="mobSearchToggle" type="button" aria-label="검색" aria-expanded="false"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="icon-btn" id="favToggleMob" type="button" aria-label="관심현장만 보기" aria-pressed="false">
+        <svg class="ic heart-off"><use href="#i-heart"/></svg>
+        <svg class="ic heart-on"><use href="#i-heart-fill"/></svg>
+      </button>
+      <button class="mob-layout-btn" id="btnLayoutMob" type="button" aria-label="PC 보기로 전환">PC</button>
     </div>
-
-    <!-- 이용안내 / 데모 고지 -->
-    <div class="overlay" id="infoOverlay" aria-hidden="true">
-      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-        <div class="sheet-head">
-          <div>
-            <h2 class="sheet-title" id="infoTitle">사이트 안내</h2>
-            <p class="sheet-sub">데모 사이트 · 데이터 출처</p>
-          </div>
-          <button class="close-btn" id="btnCloseInfo" type="button" aria-label="닫기">✕</button>
-        </div>
-        <div class="info-body">
-          <p><strong>오실 분양라인</strong>은 분양상담사(팀장·팀원·사이드)를 위한 현장 구인 보드입니다. 분양가 옆에 <strong>오실(osil.kr) 주변 실거래</strong>를 함께 놓고, 시세 대비 얼마나 저렴한지를 숫자로 확인한 뒤 지원할 수 있게 만든 화면입니다.</p>
-          <p>실거래 데이터는 <a href="https://osil.kr" target="_blank" rel="noopener">오실</a>이 매일 새벽 공개하는 국토교통부 실거래 신고 자료를 기준으로 안내됩니다.</p>
-          <p class="info-strong">이 페이지는 포트폴리오용 데모입니다. 등록된 현장·수수료·연락처는 예시 데이터이며 실제 분양 공고가 아닙니다. 관심 현장·지원 내역은 내 브라우저(localStorage)에만 저장됩니다.</p>
-        </div>
-        <button class="btn-secondary" data-close="infoOverlay" type="button">확인</button>
-      </section>
+    <div class="mobsearch" id="mobSearchRow" hidden>
+      <div class="mobsearch-box">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="searchInputMob" type="search" inputmode="search" autocomplete="off" placeholder="현장명 · 지역 · 모집분야 검색" aria-label="현장 검색" />
+        <button class="icon-btn mobsearch-clear" id="clearSearchMob" type="button" aria-label="검색어 지우기"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
     </div>
+    <nav class="tabs tabs-mob" role="tablist" aria-label="화면 전환">
+      <button class="tab is-active" data-view="recruit" role="tab" aria-selected="true" type="button">📋 현장 구인</button>
+      <button class="tab" data-view="map" role="tab" aria-selected="false" type="button">🗺️ 지도</button>
+      <button class="tab" data-view="tools" role="tab" aria-selected="false" type="button">🧮 수익계산</button>
+    </nav>
+  </header>
 
-    <!-- 앱 설치 안내 시트 -->
-    <div class="overlay" id="installOverlay" aria-hidden="true">
-      <section class="sheet sheet-install" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-        <div class="sheet-head">
-          <div>
-            <h2 class="sheet-title" id="installTitle">홈 화면에 앱으로 설치</h2>
-            <p class="sheet-sub">주소창 없이 전체 화면으로 바로 실행돼요</p>
-          </div>
-          <button class="close-btn" id="btnCloseInstall" type="button" aria-label="닫기">✕</button>
-        </div>
-        <div class="install-body">
-          <div class="install-hero">
-            <img class="install-icon" src="icon-192.png?v=14" width="52" height="52" alt="오실 분양라인 앱 아이콘" />
-            <div class="install-hero-text">
-              <strong>오실 분양라인</strong>
-              <span>실거래가 연동 분양 현장 구인</span>
-            </div>
-          </div>
-          <ol class="install-steps" data-os="ios">
-            <li><span class="step-num">1</span>Safari 하단의 공유 버튼 <b>□↑</b>을 누르세요</li>
-            <li><span class="step-num">2</span>목록에서 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
-            <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
-          </ol>
-          <ol class="install-steps" data-os="android">
-            <li><span class="step-num">1</span>브라우저 오른쪽 위 <b>메뉴</b>를 여세요</li>
-            <li><span class="step-num">2</span><b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
-            <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
-          </ol>
-          <ol class="install-steps" data-os="desktop">
-            <li><span class="step-num">1</span>주소창 오른쪽의 <b>설치 아이콘</b>을 누르거나</li>
-            <li><span class="step-num">2</span><b>메뉴 → ‘오실 분양라인 설치’</b>를 선택하세요</li>
-            <li><span class="step-num">3</span>설치하면 독·작업표시줄에서 앱처럼 열려요</li>
-          </ol>
-          <p class="install-note" id="installNote" hidden></p>
-          <p class="install-hint">앱으로 설치하면 홈 화면 아이콘으로 주소창 없이 열리고, 한 번 연 화면은 오프라인에서도 떠요.</p>
-        </div>
-        <button class="btn-primary" id="btnInstallGo" type="button" hidden>앱 설치하기</button>
-        <button class="btn-secondary" data-close="installOverlay" type="button">닫기</button>
-      </section>
+  <main class="content" id="content" tabindex="-1"></main>
+
+  <!-- ===================== 모바일 상세 화면 ===================== -->
+  <section class="mob-detail" id="mobDetail" hidden aria-label="현장 상세">
+    <div class="mob-detail-inner">
+      <div class="mob-detail-top">
+        <button class="mob-back" id="mobBack" type="button" aria-label="분양라인 목록으로 돌아가기"><svg class="ic"><use href="#i-back"/></svg><span class="brand-title"><span class="lg-blue">분양</span><span class="lg-gold">라인</span></span></button>
+        <button class="icon-btn heart-toggle" id="mobFav" type="button" aria-label="관심현장 담기" aria-pressed="false">
+          <svg class="ic heart-off"><use href="#i-heart"/></svg>
+          <svg class="ic heart-on"><use href="#i-heart-fill"/></svg>
+        </button>
+      </div>
+      <div class="detail-body mob-detail-body" id="mobDetailBody"></div>
     </div>
+    <div class="cta-bar" id="mobCta">
+      <div class="cta-inner">
+        <a class="btn-call" id="mobCall" href="#"><svg class="ic"><use href="#i-phone"/></svg>전화 문의</a>
+        <button class="btn-apply" id="mobApply" type="button">지원하기</button>
+      </div>
+    </div>
+  </section>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- ===================== 지원하기 모달 ===================== -->
+  <div class="overlay" id="applyOverlay" aria-hidden="true">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-k">지원하기</div>
+          <h2 class="sheet-title" id="applyTitle">현장 지원</h2>
+        </div>
+        <button class="close-btn" type="button" data-close="applyOverlay" aria-label="닫기">✕</button>
+      </div>
+      <p class="sheet-note">지원 내용은 이 브라우저에만 저장돼요. 담당자에게 자동 전송되지는 않으니, 전화 문의나 분양라인 원문 공고로도 지원해 보세요.</p>
+      <form id="applyForm" novalidate>
+        <div class="field-row">
+          <label class="field"><span>이름</span><input name="name" autocomplete="name" maxlength="30" placeholder="성명" /></label>
+          <label class="field"><span>연락처</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" /></label>
+        </div>
+        <label class="field"><span>지원 분야</span><select name="role" id="applyRole"></select></label>
+        <label class="field"><span>한마디 <small>(선택)</small></span><textarea name="msg" rows="3" maxlength="200" placeholder="경력 · 가능 시간 · 팀 인원 등을 자유롭게 적어주세요"></textarea></label>
+        <div class="form-err" id="applyErr" hidden></div>
+        <button class="btn-primary" type="submit">지원서 저장하기</button>
+      </form>
+      <div id="applyDone" hidden>
+        <span class="done-badge">저장 완료</span>
+        <p class="done-text" id="doneText"></p>
+        <div class="done-box" id="doneBox"></div>
+        <a class="btn-outline" id="doneCall" href="#">전화 문의하기</a>
+        <a class="btn-outline" id="doneOrig" href="#" target="_blank" rel="noopener">분양라인 원문 공고 보기 ↗</a>
+        <p class="done-note">저장된 지원서는 이 브라우저에만 보관됩니다. 담당자에게 자동으로 전송되지 않아요.</p>
+        <button type="button" class="btn-outline" id="editApply">지원서 수정하기</button>
+        <button type="button" class="btn-link" id="cancelApply">지원 취소하기</button>
+      </div>
+    </section>
   </div>
+
+  <!-- ===================== 현장 등록 모달 ===================== -->
+  <div class="overlay" id="postOverlay" aria-hidden="true">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-k">현장 등록</div>
+          <h2 class="sheet-title" id="postTitle">새 분양 현장 등록</h2>
+        </div>
+        <button class="close-btn" id="btnClosePost" type="button" data-close="postOverlay" aria-label="닫기">✕</button>
+      </div>
+      <p class="sheet-note">등록한 공고는 내 브라우저(localStorage)에만 저장되는 데모입니다. 실제로 게시되지 않아요.</p>
+      <form id="postForm" class="post-form">
+        <label class="field">
+          <span>단지명</span>
+          <input name="name" required maxlength="40" placeholder="예: 마포한강리버파크" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>지역</span>
+            <select name="area">
+              <option value="서울">서울</option>
+              <option value="대구">대구</option>
+              <option value="부산">부산</option>
+              <option value="대전">대전</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>구 · 규모 · 평형</span>
+            <input name="region" required maxlength="48" placeholder="예: 마포구 · 84㎡ · 1,853세대" />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>모집 포지션</span>
+            <select name="role">
+              <option>본부장 / 팀장</option>
+              <option>팀장 / 팀원</option>
+              <option>팀원</option>
+              <option>본부 / 팀장 / 팀원 / 사이드</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>팀 수수료 (만원)</span>
+            <input name="feeNum" type="number" min="0" step="10" required placeholder="1,000" />
+          </label>
+        </div>
+        <label class="field">
+          <span>근무 조건 (일비 · 숙소 · 중식 · 경력)</span>
+          <input name="perk" required maxlength="80" placeholder="일비 1만 · 숙소비 20만 · 중식 제공 · 경력무관" />
+        </label>
+        <label class="field">
+          <span>지원 조건 칩 (쉼표로 구분, 최대 3개)</span>
+          <input name="chips" maxlength="60" placeholder="예: 수수료 1,000만, 일비 1만, 중식 제공" />
+        </label>
+        <div class="field field-image">
+          <span>현장 이미지 (선택)</span>
+          <div class="img-inputs">
+            <label class="file-btn" for="postImageFile">📷 이미지 첨부</label>
+            <input class="file-input" type="file" id="postImageFile" accept="image/*" />
+            <input type="url" id="postImageUrl" name="imageUrl" maxlength="500" placeholder="또는 이미지 URL 입력" />
+          </div>
+          <div class="post-preview" id="postImgPreview">
+            <img id="postPreviewImg" alt="현장 이미지 미리보기" />
+            <span class="post-preview-note" id="postPreviewNote">이미지를 넣지 않으면 기본 조감도가 자동 적용돼요.</span>
+          </div>
+        </div>
+        <button class="btn-primary" type="submit">공고 등록하기</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ===================== 이용안내 / 데모 고지 ===================== -->
+  <div class="overlay" id="infoOverlay" aria-hidden="true">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-k">안내</div>
+          <h2 class="sheet-title" id="infoTitle">사이트 안내 · 데이터 출처</h2>
+        </div>
+        <button class="close-btn" id="btnCloseInfo" type="button" data-close="infoOverlay" aria-label="닫기">✕</button>
+      </div>
+      <div class="info-body">
+        <p><strong>오실 분양라인</strong>은 분양상담사(본부장·팀장·팀원)를 위한 현장 구인 보드입니다. 현장 옆에 <strong>오실(osil.kr) 주변 실거래</strong>를 함께 놓고, 최근 3일 주요 거래와 신고가·전고점 대비를 확인한 뒤 지원할 수 있게 만들었습니다.</p>
+        <p>현장 공고 12곳(서울 3 · 대구 3 · 부산 3 · 대전 3)은 <a href="https://www.bunyangline.com" target="_blank" rel="noopener">분양라인</a>에 공개된 실제 모집 공고를 2026.12.18 기준으로 정리했고, 실거래 데이터는 <a href="https://osil.kr" target="_blank" rel="noopener">오실</a>이 공개하는 국토교통부 실거래 신고 자료(12.15~12.17 계약, 12.18 새벽 공개)를 기준으로 안내합니다.</p>
+        <p>실거래가는 신고 지연·정정·해제로 실제 시세와 다를 수 있으며 투자 권유가 아닌 참고 자료입니다. 공고 조건·수수료는 현장 사정에 따라 달라질 수 있으니 지원 전 원문 공고와 담당자에게 확인하세요.</p>
+        <p class="info-strong">관심 현장·지원서·직접 등록한 현장은 방문자 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 지원서는 담당자에게 자동 전송되지 않습니다.</p>
+      </div>
+      <button class="btn-secondary" data-close="infoOverlay" type="button">확인</button>
+    </section>
+  </div>
+
+  <!-- ===================== 앱 설치 안내 시트 ===================== -->
+  <div class="overlay" id="installOverlay" aria-hidden="true">
+    <section class="sheet sheet-install" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-k">앱 설치</div>
+          <h2 class="sheet-title" id="installTitle">홈 화면에 앱으로 설치</h2>
+        </div>
+        <button class="close-btn" id="btnCloseInstall" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="sheet-note">주소창 없이 전체 화면으로 바로 실행돼요.</p>
+      <div class="install-body">
+        <div class="install-hero">
+          <img class="install-icon" src="icon-192.png?v=15" width="52" height="52" alt="오실 분양라인 앱 아이콘" />
+          <div class="install-hero-text">
+            <strong>오실 분양라인</strong>
+            <span>실거래가 연동 분양 현장 구인</span>
+          </div>
+        </div>
+        <ol class="install-steps" data-os="ios">
+          <li><span class="step-num">1</span>Safari 하단의 공유 버튼 <b>□↑</b>을 누르세요</li>
+          <li><span class="step-num">2</span>목록에서 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
+          <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
+        </ol>
+        <ol class="install-steps" data-os="android">
+          <li><span class="step-num">1</span>브라우저 오른쪽 위 <b>메뉴</b>를 여세요</li>
+          <li><span class="step-num">2</span><b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 선택하세요</li>
+          <li><span class="step-num">3</span>홈 화면의 <b>분양라인</b> 아이콘을 누르면 앱처럼 실행돼요</li>
+        </ol>
+        <ol class="install-steps" data-os="desktop">
+          <li><span class="step-num">1</span>주소창 오른쪽의 <b>설치 아이콘</b>을 누르거나</li>
+          <li><span class="step-num">2</span><b>메뉴 → ‘오실 분양라인 설치’</b>를 선택하세요</li>
+          <li><span class="step-num">3</span>설치하면 작업표시줄에서 앱처럼 열려요</li>
+        </ol>
+        <p class="install-note" id="installNote" hidden></p>
+        <p class="install-hint">앱으로 설치하면 홈 화면 아이콘으로 주소창 없이 열리고, 한 번 연 화면은 오프라인에서도 떠요.</p>
+      </div>
+      <button class="btn-primary" id="btnInstallGo" type="button" hidden>앱 설치하기</button>
+      <button class="btn-secondary" data-close="installOverlay" type="button">닫기</button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="app.js?v=14"></script>
-<script src="install.js?v=14"></script>
+<script src="app.js?v=15"></script>
+<script src="install.js?v=15"></script>
 </body>
 </html>

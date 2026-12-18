@@ -16,7 +16,6 @@
   var deferredPrompt = null;
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
-  var device = document.getElementById('device');
   var sheet = document.getElementById('installOverlay');
 
   /* ---------------- helpers ---------------- */
@@ -34,22 +33,28 @@
       window.navigator.standalone === true;
   }
 
+  function lock(on) {
+    if (on) document.documentElement.classList.add('is-locked');
+    else if (!document.querySelector('.overlay.is-open')) document.documentElement.classList.remove('is-locked');
+  }
+
   function openSheet() {
     if (!sheet) return;
     paintSheet();
     sheet.classList.add('is-open');
     sheet.setAttribute('aria-hidden', 'false');
-    if (device) device.classList.add('is-locked');
+    lock(true);
   }
 
   function closeSheet() {
     if (!sheet) return;
     sheet.classList.remove('is-open');
     sheet.setAttribute('aria-hidden', 'true');
-    if (device && !document.querySelector('.overlay.is-open')) device.classList.remove('is-locked');
+    lock(false);
   }
 
   function paintSheet() {
+    if (!sheet) return;
     var os = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
     [].forEach.call(sheet.querySelectorAll('[data-os]'), function (el) {
       el.hidden = el.getAttribute('data-os') !== os;
@@ -109,11 +114,6 @@
   });
 
   if (sheet) {
-    sheet.addEventListener('click', function (e) {
-      var closer = e.target.closest('[data-close]');
-      if (closer) { closeSheet(); return; }
-      if (e.target === sheet) closeSheet();
-    });
     var closeBtn = document.getElementById('btnCloseInstall');
     if (closeBtn) closeBtn.addEventListener('click', closeSheet);
     var go = document.getElementById('btnInstallGo');
@@ -130,7 +130,10 @@
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        // 새 서비스 워커가 대기 중이면 바로 활성화해 새 버전이 즉시 반영되게 한다.
+        if (reg && reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+      }).catch(function () {
         /* 등록 실패해도 사이트는 그대로 동작한다 */
       });
     });
