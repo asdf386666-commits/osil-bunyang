@@ -587,6 +587,7 @@
   var bestDrag = null;
   var bestSuppressClickUntil = 0;
   var bestSmoothUntil = 0;
+  var bestWheelUntil = 0;
   var bestTouchTimer = 0;
   var bestWindowBound = false;
 
@@ -619,7 +620,7 @@
 
   function bestPaused() {
     return bestFlags.hover || bestFlags.touch || bestFlags.focus || bestFlags.drag ||
-      document.hidden || bestReducedMotion();
+      document.hidden || Date.now() < bestWheelUntil || bestReducedMotion();
   }
 
   function bestFrame(ts) {
@@ -627,7 +628,8 @@
     if (!bestStrip || !bestStrip.isConnected) { bestStrip = null; return; }
     var dt = bestLastTs ? Math.min(80, ts - bestLastTs) : 16;
     bestLastTs = ts;
-    if (!bestPaused()) {
+    // 부드러운 이동(좌우 버튼·스냅) 중에 scrollLeft를 직접 쓰면 그 애니메이션이 취소되므로 양보한다.
+    if (!bestPaused() && Date.now() >= bestSmoothUntil) {
       bestStrip.scrollLeft = bestStrip.scrollLeft + (BEST_SPEED * dt) / 1000;
     }
     bestNormalize(false);
@@ -688,10 +690,15 @@
       bestTouchTimer = setTimeout(function () {
         bestFlags.touch = false;
         bestTouchTimer = 0;
-      }, 650);
+      }, 900);
     }
     bestStrip.addEventListener('touchend', bestTouchEnd, { passive: true });
     bestStrip.addEventListener('touchcancel', bestTouchEnd, { passive: true });
+
+    // 트랙패드·휠로 직접 넘길 때도 자동 흐름이 끼어들지 않게 잠시 쉽다.
+    bestStrip.addEventListener('wheel', function () {
+      bestWheelUntil = Date.now() + 900;
+    }, { passive: true });
 
     // 마우스 드래그 스크롤
     bestStrip.addEventListener('pointerdown', function (e) {
