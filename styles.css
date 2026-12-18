@@ -172,8 +172,8 @@ html[data-layout="mobile"] .app {
   gap: 14px;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 10px 24px;
-  height: 64px;
+  padding: 5px 24px;
+  min-height: 64px;
 }
 
 .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
@@ -311,7 +311,59 @@ html[data-layout="mobile"] .app {
   .regionnav-item.is-active .regionnav-item-cnt { color: #a9c8ff; }
 }
 
-.pc-actions { display: flex; align-items: center; gap: 7px; flex: none; margin-left: auto; }
+.pc-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  flex: none;
+  margin-left: auto;
+}
+.pc-action-row { display: flex; align-items: center; gap: 7px; }
+.pc-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  height: 18px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1;
+  color: #c8d6ec;
+}
+/* 로그인 · 회원가입 — 박스 없는 텍스트 링크 (hover 시 골드 + 밑줄) */
+.util-link {
+  padding: 1px 1px;
+  border: 0;
+  background: transparent;
+  color: #cfdcf2;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  text-underline-offset: 3px;
+  transition: color 0.12s ease;
+}
+.util-link:hover { color: #ffd76a; text-decoration: underline; }
+.util-link:active { color: #ffffff; }
+.util-sep { color: rgba(255, 255, 255, 0.24); font-size: 10px; user-select: none; }
+.pc-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #ffd76a;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-user .auth-avatar { font-size: 11px; line-height: 1; }
 
 .hbtn {
   display: inline-flex;
@@ -1949,29 +2001,6 @@ html[data-layout="mobile"] .toast { bottom: calc(86px + env(safe-area-inset-bott
 .auth-body [hidden] { display: none !important; }
 
 .auth-area { display: inline-flex; align-items: center; gap: 6px; }
-.hbtn-login {
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-.hbtn-login:hover { background: rgba(255, 255, 255, 0.18); }
-.hbtn-user {
-  gap: 4px;
-  border: 1px solid rgba(245, 185, 59, 0.55);
-  background: rgba(245, 185, 59, 0.14);
-  color: #ffd76a;
-  cursor: default;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hbtn-user .auth-avatar { font-size: 12px; line-height: 1; }
-.hbtn-logout {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd8ee;
-}
-.hbtn-logout:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
 
 /* 모바일 헤더 지역 줄 오른쪽 */
 .mobregion-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1991,6 +2020,12 @@ html[data-layout="mobile"] .toast { bottom: calc(86px + env(safe-area-inset-bott
 }
 .mob-auth-btn:hover { filter: brightness(1.1); }
 .mob-auth-btn:active { transform: scale(0.97); }
+.mob-auth-btn.is-ghost {
+  background: transparent;
+  color: var(--blue);
+  padding: 0 8px;
+}
+.mob-auth-btn.is-ghost:hover { filter: none; background: var(--fill); }
 .mob-auth-user {
   display: inline-flex;
   align-items: center;

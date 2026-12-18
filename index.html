@@ -92,14 +92,19 @@
         <div class="regionnav-panel" id="regionNavPcPanel" role="listbox" aria-label="지역 선택" hidden></div>
       </div>
       <div class="pc-actions">
-        <div class="auth-area" id="authAreaPc">
-          <button class="hbtn hbtn-login" id="btnAuthPc" type="button" data-auth-open="login">로그인 / 회원가입</button>
-          <span class="hbtn hbtn-user" data-auth-user hidden><span class="auth-avatar" aria-hidden="true">👤</span><span data-auth-name>회원</span>님</span>
-          <button class="hbtn hbtn-logout" type="button" data-logout="1" hidden>로그아웃</button>
+        <div class="pc-util-row" id="authAreaPc">
+          <button class="util-link" id="btnLoginPc" type="button" data-auth-open="login">로그인</button>
+          <span class="util-sep" data-auth-open="login" aria-hidden="true">|</span>
+          <button class="util-link" id="btnSignupPc" type="button" data-auth-open="signup">회원가입</button>
+          <span class="pc-user" data-auth-user hidden><span class="auth-avatar" aria-hidden="true">👤</span><span data-auth-name>회원</span>님</span>
+          <span class="util-sep" data-auth-user hidden aria-hidden="true">|</span>
+          <button class="util-link util-logout" type="button" data-logout="1" hidden>로그아웃</button>
         </div>
-        <button class="hbtn hbtn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
-        <button class="hbtn hbtn-post" id="btnPostPc" type="button">＋ 현장 등록</button>
-        <button class="hbtn hbtn-layout" id="btnLayoutPc" type="button" aria-label="모바일 보기로 전환">📱 모바일 보기</button>
+        <div class="pc-action-row">
+          <button class="hbtn hbtn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
+          <button class="hbtn hbtn-post" id="btnPostPc" type="button">＋ 현장 등록</button>
+          <button class="hbtn hbtn-layout" id="btnLayoutPc" type="button" aria-label="모바일 보기로 전환">📱 모바일 보기</button>
+        </div>
       </div>
     </div>
   </header>
@@ -133,7 +138,8 @@
         <div class="regionnav-panel" id="regionNavMobPanel" role="listbox" aria-label="지역 선택" hidden></div>
       </div>
       <div class="mob-auth" id="authAreaMob">
-        <button class="mob-auth-btn" id="btnAuthMob" type="button" data-auth-open="login">로그인 / 회원가입</button>
+        <button class="mob-auth-btn" id="btnLoginMob" type="button" data-auth-open="login">로그인</button>
+        <button class="mob-auth-btn is-ghost" id="btnSignupMob" type="button" data-auth-open="signup">회원가입</button>
         <span class="mob-auth-user" data-auth-user hidden><span class="auth-avatar" aria-hidden="true">👤</span><span data-auth-name>회원</span>님</span>
         <button class="mob-auth-logout" type="button" data-logout="1" hidden>로그아웃</button>
       </div>
