@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
-<link rel="stylesheet" href="styles.css?v=5" />
+<link rel="stylesheet" href="styles.css?v=6" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -130,6 +130,18 @@
             <span>지원 조건 (일비 · 광고 · 선착순)</span>
             <input name="perk" required maxlength="60" placeholder="일비 2만 · 광고 50% 선지원 · 선착순 동호지정" />
           </label>
+          <div class="field field-image">
+            <span>현장 이미지 (선택)</span>
+            <div class="img-inputs">
+              <label class="file-btn" for="postImageFile">📷 이미지 첨부</label>
+              <input class="file-input" type="file" id="postImageFile" accept="image/*" />
+              <input type="url" id="postImageUrl" name="imageUrl" maxlength="500" placeholder="또는 이미지 URL 입력" />
+            </div>
+            <div class="post-preview" id="postImgPreview">
+              <img id="postPreviewImg" alt="현장 이미지 미리보기" />
+              <span class="post-preview-note" id="postPreviewNote">이미지를 넣지 않으면 기본 단지 조감도가 자동 적용돼요.</span>
+            </div>
+          </div>
           <button class="btn-primary" type="submit">공고 등록하기</button>
           <p class="form-note">이 사이트는 포트폴리오 데모입니다. 등록한 공고는 내 브라우저에만 저장되며 실제로 게시되지 않습니다.</p>
         </form>
@@ -159,6 +171,6 @@
   </div>
 </div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

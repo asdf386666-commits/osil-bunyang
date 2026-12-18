@@ -5,6 +5,69 @@
 (function () {
   'use strict';
 
+  /* ---------------- site image (inline SVG data URI) ---------------- */
+
+  // 외부 URL 없이 100% 로드되는 기본 단지 조감도 일러스트를 SVG 데이터 URI로 생성한다.
+  function siteImage(label, from, to, glow) {
+    var t = String(label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var towers = [
+      { x: 86, y: 50, w: 58, h: 84 },
+      { x: 152, y: 24, w: 64, h: 110 },
+      { x: 224, y: 44, w: 52, h: 90 },
+      { x: 284, y: 62, w: 46, h: 72 }
+    ];
+    var floors = '';
+    towers.forEach(function (b) {
+      var op = b.y < 30 ? 0.44 : b.y < 50 ? 0.32 : b.y < 60 ? 0.27 : 0.22;
+      floors += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="5" fill="#ffffff" opacity="' + op + '"/>';
+      floors += '<rect x="' + (b.x + 5) + '" y="' + (b.y + 7) + '" width="' + (b.w - 10) + '" height="' + (b.h - 12) + '" rx="3" fill="#ffffff" opacity="' + (op * 0.5).toFixed(2) + '"/>';
+      for (var ly = b.y + 20; ly < 118; ly += 12) {
+        floors += '<rect x="' + (b.x + 8) + '" y="' + ly + '" width="' + (b.w - 16) + '" height="1.3" rx="0.65" fill="#ffffff" opacity="0.3"/>';
+      }
+      floors += '<rect x="' + (b.x + b.w - 6) + '" y="' + (b.y + 4) + '" width="2" height="' + (b.h - 8) + '" rx="1" fill="#ffffff" opacity="0.28"/>';
+    });
+    var svg = '' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">' +
+      '<defs>' +
+        '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="glow" cx="0.82" cy="0.08" r="0.72">' +
+          '<stop offset="0" stop-color="' + glow + '" stop-opacity="0.42"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.34"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<rect width="400" height="150" fill="url(#bg)"/>' +
+      '<rect width="400" height="150" fill="url(#glow)"/>' +
+      '<circle cx="322" cy="34" r="22" fill="#ffffff" opacity="0.12"/>' +
+      '<circle cx="322" cy="34" r="40" fill="#ffffff" opacity="0.05"/>' +
+      '<g opacity="0.16" fill="#ffffff">' +
+        '<rect x="16" y="92" width="26" height="42" rx="3"/>' +
+        '<rect x="48" y="78" width="20" height="56" rx="3"/>' +
+        '<rect x="338" y="84" width="24" height="50" rx="3"/>' +
+        '<rect x="366" y="98" width="22" height="36" rx="3"/>' +
+      '</g>' +
+      floors +
+      '<path d="M0 126 Q90 116 200 122 T400 118 L400 150 L0 150 Z" fill="#000000" opacity="0.16"/>' +
+      '<rect width="400" height="150" fill="url(#shade)"/>' +
+      '<text x="14" y="139" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" opacity="0.92">' + t + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function makeDefaultImage(name, area) {
+    var pal = area === '충청' ? ['#0f5f5a', '#2fc4a8', '#99f6e4']
+      : area === '영남/호남' ? ['#3b1d7a', '#8b5cf6', '#ddd6fe']
+      : ['#1e2f8a', '#5b7cfa', '#c7d2fe'];
+    return siteImage((name ? name + ' ' : '단지 ') + '조감도', pal[0], pal[1], pal[2]);
+  }
+
+  function siteImageOf(site) {
+    return (site && site.image) || makeDefaultImage(site && site.name, site && site.area);
+  }
+
   /* ---------------- data ---------------- */
 
   var SITES = [
@@ -30,6 +93,7 @@
       ],
       fcfs: true, nextday: true, side: false, hot: true,
       mx: 26, my: 34,
+      image: siteImage('송도 국제업무지구 조감도', '#1e2f8a', '#5b7cfa', '#c7d2fe'),
       summary: '정당계약 이후 첫 조직 투입 현장. 1차 계약금 500만 조건 변경 뒤 방문객과 계약률이 함께 올랐습니다.'
     },
     {
@@ -54,6 +118,7 @@
       ],
       fcfs: true, nextday: true, side: true, hot: true,
       mx: 42, my: 28,
+      image: siteImage('동탄 반송역 조감도', '#0b4f6c', '#22a6c9', '#a5f3fc'),
       summary: '1동탄 반송역 초역세권. 자체 유입 콜이 많아 경력과 무관하게 빠른 계약이 나오는 현장입니다.'
     },
     {
@@ -78,6 +143,7 @@
       ],
       fcfs: true, nextday: false, side: true, hot: true,
       mx: 41, my: 55,
+      image: siteImage('천안 아이파크 부지도', '#0f5f5a', '#2fc4a8', '#99f6e4'),
       summary: '1군 브랜드 대단지 선착순 동호지정. 성성지구 학군과 호수공원 수요가 몰리는 구간입니다.'
     },
     {
@@ -102,6 +168,7 @@
       ],
       fcfs: false, nextday: true, side: true, hot: false,
       mx: 30, my: 66,
+      image: siteImage('서대전 조감도', '#3b1d7a', '#8b5cf6', '#ddd6fe'),
       summary: '사업승인 완료된 민간임대. 세금·주택수 부담이 없어 사이드(MGM) 문의가 꾸준합니다.'
     },
     {
@@ -126,6 +193,7 @@
       ],
       fcfs: true, nextday: false, side: false, hot: false,
       mx: 36, my: 42,
+      image: siteImage('고덕신도시 조감도', '#122a55', '#3b82c4', '#bae6fd'),
       summary: '고덕신도시 핵심 입지. 직주근접 실수요 중심으로 잔여 세대가 빠르게 소진되고 있습니다.'
     },
     {
@@ -150,6 +218,7 @@
       ],
       fcfs: true, nextday: true, side: true, hot: true,
       mx: 73, my: 72,
+      image: siteImage('연제 지역 조감도', '#16357a', '#5a8df4', '#bfdbfe'),
       summary: '부산 더블역세권 브랜드 단지. 인근 레이카운티 실거래 대비 안전마진이 커 계약률이 좋습니다.'
     },
     {
@@ -174,6 +243,7 @@
       ],
       fcfs: true, nextday: true, side: true, hot: false,
       mx: 16, my: 26,
+      image: siteImage('김포 풍무 조감도', '#0e495f', '#38bdf8', '#e0f2fe'),
       summary: '9호선 급행 연장 수혜권. 김포 실수요와 서울 출퇴근 수요가 겹치는 74㎡ 단일 평형입니다.'
     },
     {
@@ -198,6 +268,7 @@
       ],
       fcfs: true, nextday: false, side: true, hot: false,
       mx: 51, my: 48,
+      image: siteImage('청주 테크노폴리스 조감도', '#0f4d3a', '#34b97a', '#bbf7d0'),
       summary: '테크노폴리스 배후 산업단지 직주근접. 3억원대 진입 장벽으로 첫 내집 수요가 두껍습니다.'
     },
     {
@@ -222,6 +293,7 @@
       ],
       fcfs: false, nextday: false, side: false, hot: false,
       mx: 62, my: 60,
+      image: siteImage('대구 수성 조감도', '#5b1f3a', '#e0708f', '#fecdd3'),
       summary: '수성구 학군 프리미엄 단지. 고가 평형 비중이 높아 경력 상담사 중심으로 조직이 꾸려집니다.'
     },
     {
@@ -246,6 +318,7 @@
       ],
       fcfs: true, nextday: true, side: true, hot: false,
       mx: 20, my: 76,
+      image: siteImage('광주 상무 조감도', '#0f3d5c', '#3ab0d8', '#bae6fd'),
       summary: '상무지구 업무지구 배후 주거지. 전매 가능 조건으로 투자 수요 문의가 함께 들어옵니다.'
     }
   ];
@@ -473,6 +546,7 @@
         var p = pct(s.bunyang, s.osil);
         return '' +
           '<button class="best-card" type="button" data-open="' + s.id + '">' +
+          '  <img class="best-banner" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
           '  <div class="best-rank"><span class="rank-badge">BEST ' + (i + 1) + '</span>' + s.area + '</div>' +
           '  <div class="best-name">' + s.name + '</div>' +
           '  <div class="best-meta">' + s.payCycle + ' · ' + s.daily + '</div>' +
@@ -511,20 +585,23 @@
     var appliedNow = isApplied(s.id);
     return '' +
       '<div class="site-card' + (appliedNow ? ' is-applied' : '') + '" role="button" tabindex="0" data-open="' + s.id + '" aria-label="' + s.name + ' 상세 보기">' +
-      '  <span class="card-top">' +
-      '    <span class="badges">' +
-             (s.hot ? '<span class="badge hot">HOT</span>' : '') +
-             (s.fcfs ? '<span class="badge blue">선착순</span>' : '') +
-             (s.nextday ? '<span class="badge good">익일지급</span>' : '') +
-             (appliedNow ? '<span class="badge gray">지원완료</span>' : '') +
-      '    </span>' +
-      '    <button class="star-btn' + (saved ? ' is-saved' : '') + '" type="button" aria-label="관심 담기" data-star="' + s.id + '">' +
-             (saved ? '★' : '☆') + '</button>' +
-      '  </span>' +
-      '  <span>' +
-      '    <span class="site-title" style="display:block">' + s.name + '</span>' +
-      '    <span class="site-loc" style="display:block">' + s.region + '</span>' +
-      '  </span>' +
+      '  <div class="card-main">' +
+      '    <div class="card-info">' +
+      '      <span class="card-top">' +
+      '        <span class="badges">' +
+               (s.hot ? '<span class="badge hot">HOT</span>' : '') +
+               (s.fcfs ? '<span class="badge blue">선착순</span>' : '') +
+               (s.nextday ? '<span class="badge good">익일지급</span>' : '') +
+               (appliedNow ? '<span class="badge gray">지원완료</span>' : '') +
+      '        </span>' +
+      '        <button class="star-btn' + (saved ? ' is-saved' : '') + '" type="button" aria-label="관심 담기" data-star="' + s.id + '">' +
+               (saved ? '★' : '☆') + '</button>' +
+      '      </span>' +
+      '      <span class="site-title" style="display:block">' + s.name + '</span>' +
+      '      <span class="site-loc" style="display:block">' + s.region + '</span>' +
+      '    </div>' +
+      '    <img class="site-thumb" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
+      '  </div>' +
       '  <span class="compare">' +
       '    <span>' +
       '      <span class="compare-label">분양가 / 오실 주변 실거래</span>' +
@@ -859,6 +936,8 @@
       '  <button class="close-btn" type="button" data-close="detailOverlay" aria-label="닫기">✕</button>' +
       '</div>' +
 
+      '<img class="detail-hero" src="' + siteImageOf(s) + '" alt="' + escapeAttr(s.name) + ' 조감도" draggable="false" />' +
+
       '<p class="detail-summary">' + s.summary + '</p>' +
 
       compareBoxHTML(s) +
@@ -1013,6 +1092,7 @@
   // 등록 모달
   var postOverlay = document.getElementById('postOverlay');
   document.getElementById('btnPost').addEventListener('click', function () {
+    paintPostPreview();
     openOverlay(postOverlay);
   });
   document.getElementById('btnClosePost').addEventListener('click', function () {
@@ -1037,18 +1117,148 @@
     if (e.key === 'Escape') closeAllOverlays();
   });
 
-  document.getElementById('postForm').addEventListener('submit', function (e) {
+  /* ------------- 현장 등록 이미지 첨부 ------------- */
+
+  var postImage = ''; // 첨부 파일(리사이즈 dataURL) 또는 이미지 URL
+  var postForm = document.getElementById('postForm');
+  var postFileInput = document.getElementById('postImageFile');
+  var postUrlInput = document.getElementById('postImageUrl');
+  var postPreviewImg = document.getElementById('postPreviewImg');
+  var postPreviewNote = document.getElementById('postPreviewNote');
+
+  function postDefaultPreview() {
+    var nameEl = postForm ? postForm.querySelector('[name="name"]') : null;
+    var areaEl = postForm ? postForm.querySelector('[name="area"]') : null;
+    return makeDefaultImage(nameEl ? nameEl.value.trim() : '', areaEl ? areaEl.value : '');
+  }
+
+  function paintPostPreview() {
+    if (!postPreviewImg) return;
+    if (postImage) {
+      postPreviewImg.src = postImage;
+      postPreviewNote.textContent = '첨부한 이미지가 카드 · 상세 · 베스트 배너에 표시돼요.';
+    } else {
+      postPreviewImg.src = postDefaultPreview();
+      postPreviewNote.textContent = '이미지를 넣지 않으면 기본 단지 조감도가 자동 적용돼요.';
+    }
+  }
+
+  function resizePostImage(dataUrl, fileType, cb) {
+    if (fileType === 'image/svg+xml' || fileType === 'image/gif') { cb(dataUrl); return; }
+    var img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth || img.width;
+      var h = img.naturalHeight || img.height;
+      if (!w || !h) { cb(dataUrl); return; }
+      var scale = Math.min(1, 800 / w, 600 / h);
+      var cw = Math.max(1, Math.round(w * scale));
+      var ch = Math.max(1, Math.round(h * scale));
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var out = canvas.toDataURL('image/jpeg', 0.78);
+        cb(out.length < dataUrl.length ? out : dataUrl);
+      } catch (err) {
+        cb(dataUrl);
+      }
+    };
+    img.onerror = function () { cb(dataUrl); };
+    img.src = dataUrl;
+  }
+
+  if (postFileInput) {
+    postFileInput.addEventListener('change', function () {
+      var file = postFileInput.files && postFileInput.files[0];
+      if (!file) return;
+      if (!/^image\//.test(file.type)) {
+        toast('이미지 파일만 첨부할 수 있어요');
+        postFileInput.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        resizePostImage(String(reader.result), file.type, function (dataUrl) {
+          postImage = dataUrl;
+          if (postUrlInput) postUrlInput.value = '';
+          paintPostPreview();
+        });
+      };
+      reader.onerror = function () { toast('이미지를 읽지 못했어요'); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var postUrlTimer = null;
+  if (postUrlInput) {
+    postUrlInput.addEventListener('input', function () {
+      var v = postUrlInput.value.trim();
+      clearTimeout(postUrlTimer);
+      if (!v) {
+        if (postImage && !/^data:/.test(postImage)) postImage = '';
+        paintPostPreview();
+        return;
+      }
+      if (postFileInput && postFileInput.value) postFileInput.value = '';
+      postUrlTimer = setTimeout(function () {
+        var probe = new Image();
+        probe.onload = function () {
+          if (postUrlInput.value.trim() !== v) return;
+          postImage = v;
+          paintPostPreview();
+        };
+        probe.onerror = function () {
+          if (postUrlInput.value.trim() !== v) return;
+          postImage = '';
+          paintPostPreview();
+          postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+        };
+        probe.src = v;
+      }, 500);
+    });
+  }
+
+  if (postPreviewImg) {
+    postPreviewImg.addEventListener('error', function () {
+      if (!postImage || !/^data:/.test(postImage)) return;
+      postImage = '';
+      if (postFileInput && postFileInput.value) postFileInput.value = '';
+      paintPostPreview();
+      postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+    });
+  }
+
+  if (postForm) {
+    postForm.addEventListener('input', function (e) {
+      if (postImage || e.target === postUrlInput) return;
+      if (e.target.name === 'name' || e.target.name === 'area') paintPostPreview();
+    });
+    postForm.addEventListener('change', function (e) {
+      if (postImage) return;
+      if (e.target.name === 'area') paintPostPreview();
+    });
+  }
+  paintPostPreview();
+
+  postForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var fd = new FormData(e.target);
     var feeNum = parseInt(fd.get('feeNum'), 10) || 900;
     var osilPrice = parseFloat(fd.get('osilPrice')) || 0;
     var bunyangPrice = parseFloat(fd.get('bunyangPrice')) || 0;
     var name = String(fd.get('name') || '').trim();
+    var area = fd.get('area');
     if (!name) return;
+    var imageUrl = String(fd.get('imageUrl') || '').trim();
+    var sitePic = postImage || imageUrl || makeDefaultImage(name, area);
 
     customSites.unshift({
       id: 'custom-' + Date.now(),
-      area: fd.get('area'),
+      area: area,
       name: name,
       region: fd.get('region'),
       agency: '직접 등록',
@@ -1068,10 +1278,13 @@
       fcfs: true, nextday: true, side: true, hot: true,
       mx: 30 + Math.round(Math.random() * 30),
       my: 34 + Math.round(Math.random() * 30),
+      image: sitePic,
       summary: '직접 등록한 현장입니다. 오실 주변 실거래와 비교해 조건을 확인하세요.'
     });
     writeJSON(KEY.custom, customSites);
     e.target.reset();
+    postImage = '';
+    paintPostPreview();
     closeOverlay(postOverlay);
     toast('새 현장을 등록했어요 (내 브라우저에 저장)');
     setView('recruit');
