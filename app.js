@@ -123,7 +123,7 @@
 
   /* ---------------- storage ---------------- */
 
-  var KEY = { saved: 'ob.saved.v1', applied: 'ob.applied.v1', custom: 'ob.custom.v1', prefs: 'ob.prefs.v1' };
+  var KEY = { saved: 'ob.saved.v1', applied: 'ob.applied.v1', custom: 'ob.custom.v1', prefs: 'ob.prefs.v1', auth: 'ob.auth.v1' };
 
   function readJSON(key, fallback) {
     try {
@@ -143,6 +143,22 @@
   if (!Array.isArray(customSites)) customSites = [];
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
+
+  /* ---------------- auth (localStorage 데모 계정) ---------------- */
+
+  var authStore = readJSON(KEY.auth, null);
+  if (!authStore || typeof authStore !== 'object') authStore = {};
+  if (!Array.isArray(authStore.users)) authStore.users = [];
+  var session = (authStore.session && authStore.session.name) ? authStore.session : null;
+
+  function authNorm(v) { return String(v || '').trim().toLowerCase().replace(/[\s-]/g, ''); }
+  function authHash(pw) {
+    var h = 2166136261;
+    var s = 'ob-auth:' + String(pw || '');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16);
+  }
+  function saveAuth() { writeJSON(KEY.auth, { users: authStore.users, session: session }); }
 
   function isSaved(id) { return savedIds.indexOf(id) > -1; }
   function isApplied(id) { return Object.prototype.hasOwnProperty.call(applied, id); }
@@ -280,6 +296,112 @@
   }
   function closeAllOverlays() {
     $$('.overlay.is-open').forEach(closeOverlay);
+  }
+
+  /* ---------------- auth UI (로그인 / 회원가입) ---------------- */
+
+  var authOverlay = document.getElementById('authOverlay');
+  var SNS_LABEL = { kakao: '카카오', naver: '네이버', google: '구글' };
+
+  function showAuthErr(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function setAuthTab(tab) {
+    tab = tab === 'signup' ? 'signup' : 'login';
+    $$('.auth-tab').forEach(function (b) {
+      var on = b.getAttribute('data-authtab') === tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    var lp = document.getElementById('authPaneLogin');
+    var sp = document.getElementById('authPaneSignup');
+    if (lp) lp.hidden = tab !== 'login';
+    if (sp) sp.hidden = tab !== 'signup';
+    showAuthErr('loginErr', '');
+    showAuthErr('signupErr', '');
+  }
+  function openAuthModal(tab) {
+    if (!authOverlay) return;
+    closeRegionNav();
+    setAuthTab(tab);
+    openOverlay(authOverlay);
+    setTimeout(function () {
+      var pane = document.getElementById(tab === 'signup' ? 'authPaneSignup' : 'authPaneLogin');
+      var first = pane ? pane.querySelector('input:not([type="radio"])') : null;
+      if (first) first.focus();
+    }, 40);
+  }
+  function updateAuthUI() {
+    var logged = !!(session && session.name);
+    $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
+    $$('[data-auth-user]').forEach(function (el) {
+      el.hidden = !logged;
+      el.title = logged ? (session.role || '회원') + (session.method && session.method !== 'email' ? ' · ' + (SNS_LABEL[session.method] || session.method) + ' 간편 로그인' : '') : '';
+    });
+    $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
+    $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
+  }
+  function finishLogin(msg) {
+    saveAuth();
+    updateAuthUI();
+    if (authOverlay) closeOverlay(authOverlay);
+    toast(msg);
+  }
+  function doLogin() {
+    var f = document.getElementById('loginForm');
+    if (!f) return;
+    var id = (f.elements.id.value || '').trim();
+    var pw = f.elements.pw.value || '';
+    if (!id || !pw) { showAuthErr('loginErr', '이메일(또는 휴대폰)과 비밀번호를 입력해 주세요.'); return; }
+    var key = authNorm(id);
+    var user = null;
+    for (var i = 0; i < authStore.users.length; i++) {
+      if (authStore.users[i].contactNorm === key) { user = authStore.users[i]; break; }
+    }
+    if (!user) { showAuthErr('loginErr', '가입된 계정을 찾을 수 없어요. 회원가입을 먼저 해 주세요.'); return; }
+    if (user.pw !== authHash(pw)) { showAuthErr('loginErr', '비밀번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
+    session = { name: user.name, contact: user.contact, role: user.role, method: user.method || 'email', joinedAt: user.joinedAt };
+    f.reset();
+    finishLogin(user.name + '님, 어서 오세요!');
+  }
+  function doSignup() {
+    var f = document.getElementById('signupForm');
+    if (!f) return;
+    var name = (f.elements.name.value || '').trim();
+    var contact = (f.elements.contact.value || '').trim();
+    var pw = f.elements.pw.value || '';
+    var roleEl = f.querySelector('input[name="role"]:checked');
+    var role = roleEl ? roleEl.value : '분양상담사';
+    if (!name) { showAuthErr('signupErr', '이름 또는 닉네임을 입력해 주세요.'); return; }
+    if (!contact) { showAuthErr('signupErr', '휴대폰 번호 또는 이메일을 입력해 주세요.'); return; }
+    var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    var isPhone = /^01[016789]\d{7,9}$/.test(authNorm(contact));
+    if (!isEmail && !isPhone) { showAuthErr('signupErr', '휴대폰 번호(010-0000-0000) 또는 올바른 이메일 주소를 입력해 주세요.'); return; }
+    if (pw.length < 4) { showAuthErr('signupErr', '비밀번호는 4자 이상으로 정해 주세요.'); return; }
+    var key = authNorm(contact);
+    if (authStore.users.some(function (u) { return u.contactNorm === key; })) {
+      showAuthErr('signupErr', '이미 가입된 연락처예요. 로그인 탭에서 로그인해 주세요.'); return;
+    }
+    var now = new Date().toISOString();
+    var user = { name: name, contact: contact, contactNorm: key, pw: authHash(pw), role: role, method: 'email', joinedAt: now };
+    authStore.users.push(user);
+    session = { name: name, contact: contact, role: role, method: 'email', joinedAt: now };
+    f.reset();
+    finishLogin(name + '님, 회원가입이 완료됐어요 (' + role + ')');
+  }
+  function doSnsLogin(provider) {
+    var label = SNS_LABEL[provider] || provider;
+    session = { name: label + ' 회원', contact: '', role: '분양상담사', method: provider, joinedAt: new Date().toISOString() };
+    finishLogin(label + ' 간편 로그인(데모)으로 로그인됐어요');
+  }
+  function doLogout() {
+    session = null;
+    saveAuth();
+    updateAuthUI();
+    toast('로그아웃됐어요');
   }
 
   /* ---------------- actions ---------------- */
@@ -1546,6 +1668,12 @@
   var btnPostPc = document.getElementById('btnPostPc');
   if (btnPostPc) btnPostPc.addEventListener('click', openPostOverlay);
 
+  // 로그인 / 회원가입 (localStorage 데모 계정)
+  var loginForm = document.getElementById('loginForm');
+  if (loginForm) loginForm.addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+  var signupForm = document.getElementById('signupForm');
+  if (signupForm) signupForm.addEventListener('submit', function (e) { e.preventDefault(); doSignup(); });
+
   // 모바일 상세 화면 버튼
   var mobBack = document.getElementById('mobBack');
   if (mobBack) mobBack.addEventListener('click', closeMobDetail);
@@ -1574,7 +1702,7 @@
   });
 
   // 오버레이 닫기 (배경 클릭 · [data-close] · ESC)
-  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay'), detailOverlay].forEach(function (ov) {
+  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay'), detailOverlay, authOverlay].forEach(function (ov) {
     if (!ov) return;
     ov.addEventListener('click', function (e) {
       var closer = e.target.closest ? e.target.closest('[data-close]') : null;
@@ -1588,6 +1716,10 @@
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
+    if ((el = t.closest('[data-auth-open]'))) { openAuthModal(el.getAttribute('data-auth-open')); return; }
+    if ((el = t.closest('[data-authtab]'))) { setAuthTab(el.getAttribute('data-authtab')); return; }
+    if ((el = t.closest('[data-sns]'))) { doSnsLogin(el.getAttribute('data-sns')); return; }
+    if ((el = t.closest('[data-logout]'))) { doLogout(); return; }
     if ((el = t.closest('[data-regionnav-toggle]'))) {
       var nav = el.closest('.regionnav');
       var navPanel = nav ? nav.querySelector('.regionnav-panel') : null;
@@ -1966,6 +2098,7 @@
 
   setView(state.view, { keepScroll: true });
   updateHeaderBits();
+  updateAuthUI();
   syncSearchUI();
 
   // 레이아웃 확정이 늦게 적용되는 환경(iframe·임베드)을 위한 재확인

@@ -92,6 +92,11 @@
         <div class="regionnav-panel" id="regionNavPcPanel" role="listbox" aria-label="지역 선택" hidden></div>
       </div>
       <div class="pc-actions">
+        <div class="auth-area" id="authAreaPc">
+          <button class="hbtn hbtn-login" id="btnAuthPc" type="button" data-auth-open="login">로그인 / 회원가입</button>
+          <span class="hbtn hbtn-user" data-auth-user hidden><span class="auth-avatar" aria-hidden="true">👤</span><span data-auth-name>회원</span>님</span>
+          <button class="hbtn hbtn-logout" type="button" data-logout="1" hidden>로그아웃</button>
+        </div>
         <button class="hbtn hbtn-install" id="btnInstallTop" type="button" data-install="1" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">⬇ 앱</button>
         <button class="hbtn hbtn-post" id="btnPostPc" type="button">＋ 현장 등록</button>
         <button class="hbtn hbtn-layout" id="btnLayoutPc" type="button" aria-label="모바일 보기로 전환">📱 모바일 보기</button>
@@ -126,6 +131,11 @@
           <span class="regionnav-pin" aria-hidden="true">📍</span><span class="regionnav-label" data-region-label>전국</span><span class="regionnav-caret" aria-hidden="true">▾</span>
         </button>
         <div class="regionnav-panel" id="regionNavMobPanel" role="listbox" aria-label="지역 선택" hidden></div>
+      </div>
+      <div class="mob-auth" id="authAreaMob">
+        <button class="mob-auth-btn" id="btnAuthMob" type="button" data-auth-open="login">로그인 / 회원가입</button>
+        <span class="mob-auth-user" data-auth-user hidden><span class="auth-avatar" aria-hidden="true">👤</span><span data-auth-name>회원</span>님</span>
+        <button class="mob-auth-logout" type="button" data-logout="1" hidden>로그아웃</button>
       </div>
     </div>
   </header>
@@ -266,6 +276,76 @@
         </div>
         <button class="btn-primary" type="submit">공고 등록하기</button>
       </form>
+    </section>
+  </div>
+
+  <!-- ===================== 로그인 / 회원가입 모달 ===================== -->
+  <div class="overlay" id="authOverlay" aria-hidden="true">
+    <section class="sheet sheet-auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-head">
+        <div class="auth-head-txt">
+          <span class="auth-eyebrow">오실 분양라인</span>
+          <h2 class="auth-title" id="authTitle">로그인 / 회원가입</h2>
+        </div>
+        <button class="close-btn auth-close" type="button" data-close="authOverlay" aria-label="닫기">✕</button>
+      </div>
+      <div class="auth-body">
+        <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+          <button class="auth-tab is-active" type="button" role="tab" id="authTabLogin" aria-selected="true" aria-controls="authPaneLogin" data-authtab="login">로그인</button>
+          <button class="auth-tab" type="button" role="tab" id="authTabSignup" aria-selected="false" aria-controls="authPaneSignup" data-authtab="signup">회원가입</button>
+        </div>
+
+        <div class="auth-pane" id="authPaneLogin" role="tabpanel" aria-labelledby="authTabLogin">
+          <form id="loginForm" novalidate>
+            <label class="field">
+              <span>이메일 또는 휴대폰</span>
+              <input name="id" type="text" autocomplete="username" maxlength="50" placeholder="name@example.com 또는 010-0000-0000" />
+            </label>
+            <label class="field">
+              <span>비밀번호</span>
+              <input name="pw" type="password" autocomplete="current-password" maxlength="60" placeholder="비밀번호" />
+            </label>
+            <div class="form-err" id="loginErr" hidden></div>
+            <button class="btn-primary" type="submit">로그인</button>
+          </form>
+          <div class="auth-or"><span>간편 로그인</span></div>
+          <div class="auth-social">
+            <button class="auth-sns kakao" type="button" data-sns="kakao">카카오</button>
+            <button class="auth-sns naver" type="button" data-sns="naver">네이버</button>
+            <button class="auth-sns google" type="button" data-sns="google">구글</button>
+          </div>
+          <p class="auth-switch">아직 계정이 없으세요? <button type="button" class="auth-link" data-authtab="signup">회원가입하기</button></p>
+        </div>
+
+        <div class="auth-pane" id="authPaneSignup" role="tabpanel" aria-labelledby="authTabSignup" hidden>
+          <form id="signupForm" novalidate>
+            <label class="field">
+              <span>이름 / 닉네임</span>
+              <input name="name" type="text" autocomplete="nickname" maxlength="20" placeholder="예: 홍길동" />
+            </label>
+            <label class="field">
+              <span>휴대폰 또는 이메일</span>
+              <input name="contact" type="text" autocomplete="username" maxlength="50" placeholder="010-0000-0000 또는 name@example.com" />
+            </label>
+            <label class="field">
+              <span>비밀번호 <small>(4자 이상)</small></span>
+              <input name="pw" type="password" autocomplete="new-password" maxlength="60" placeholder="비밀번호" />
+            </label>
+            <div class="auth-role-field">
+              <span class="auth-role-label">회원 구분</span>
+              <div class="auth-role" role="radiogroup" aria-label="회원 구분">
+                <label class="auth-role-opt"><input type="radio" name="role" value="분양상담사" checked /><span>분양상담사</span></label>
+                <label class="auth-role-opt"><input type="radio" name="role" value="현장 담당자" /><span>현장 담당자</span></label>
+              </div>
+            </div>
+            <div class="form-err" id="signupErr" hidden></div>
+            <button class="btn-primary" type="submit">회원가입</button>
+          </form>
+          <p class="auth-switch">이미 계정이 있으세요? <button type="button" class="auth-link" data-authtab="login">로그인하기</button></p>
+        </div>
+
+        <p class="auth-demo-note">데모 안내 · 가입·로그인 정보는 이 브라우저(localStorage)에만 저장되며 실제 서버 인증과는 연동되지 않아요.</p>
+      </div>
     </section>
   </div>
 
