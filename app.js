@@ -1917,7 +1917,13 @@
   var capOverlay = document.getElementById('capOverlay');
   var capBox = document.getElementById('capBox');
   var capSize = document.getElementById('capSize');
-  var cap = { active: false, dragging: false, busy: false, sx: 0, sy: 0, rect: null };
+  var capResult = document.getElementById('capResult');
+  var capResultThumb = document.getElementById('capResultThumb');
+  var capResultSize = document.getElementById('capResultSize');
+  var capCopyBtn = document.getElementById('capCopyBtn');
+  var capSaveBtn = document.getElementById('capSaveBtn');
+  var capCloseBtn = document.getElementById('capCloseBtn');
+  var cap = { active: false, dragging: false, busy: false, sx: 0, sy: 0, rect: null, result: null };
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function capStamp(d) {
@@ -2013,13 +2019,63 @@
     }, 4000);
   }
 
-  function capCopyClipboard(blob) {
+  function capCopyFallbackToast() {
+    toast('클립보드 복사가 막혀 있어요. 💾 저장으로 PNG를 저장해 주세요');
+  }
+
+  // 캡처 결과 바 닫기 + 미리보기 object URL 정리
+  function capCloseResult() {
+    if (cap.result && cap.result.url) {
+      try { URL.revokeObjectURL(cap.result.url); } catch (err) {}
+    }
+    cap.result = null;
+    if (capResult) capResult.hidden = true;
+    if (capResultThumb) capResultThumb.removeAttribute('src');
+    document.documentElement.classList.remove('is-cap-result');
+  }
+
+  // 캡처 직후: 자동 다운로드 대신 결과 바(썸네일·복사·저장·닫기)를 띄운다
+  function capShowResult(blob, name, w, h) {
+    capCloseResult();
+    if (!capResult || !capResultThumb) return;
+    var url = URL.createObjectURL(blob);
+    cap.result = { blob: blob, url: url, name: name, w: w, h: h };
+    capResultThumb.src = url;
+    if (capResultSize) {
+      var kb = blob.size ? ' · ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB' : '';
+      capResultSize.textContent = w + ' × ' + h + ' px' + kb;
+    }
+    capResult.hidden = false;
+    document.documentElement.classList.add('is-cap-result');
+  }
+
+  // 클립보드 복사: 버튼 클릭·Ctrl/Cmd+C 라는 새 사용자 제스처 안에서 바로 write 한다
+  function capCopyResult() {
+    if (!cap.result || !cap.result.blob) return;
+    var blob = cap.result.blob;
+    if (!(navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === 'function')) {
+      toast('이 브라우저에서는 클립보드 복사를 지원하지 않아요. 💾 저장을 이용해 주세요');
+      return;
+    }
+    var ok = function () { toast('📋 클립보드에 복사했어요!'); };
     try {
-      if (navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === 'function') {
-        var item = new ClipboardItem({ 'image/png': blob });
-        navigator.clipboard.write([item]).catch(function () {});
-      }
-    } catch (err) {}
+      var item = new ClipboardItem({ 'image/png': blob });
+      navigator.clipboard.write([item]).then(ok, function () {
+        // Safari 등 일부 브라우저는 ClipboardItem 값으로 Promise<Blob>을 받는다
+        try {
+          var pItem = new ClipboardItem({ 'image/png': Promise.resolve(blob) });
+          navigator.clipboard.write([pItem]).then(ok, capCopyFallbackToast);
+        } catch (err) { capCopyFallbackToast(); }
+      });
+    } catch (err) {
+      capCopyFallbackToast();
+    }
+  }
+
+  function capSaveResult() {
+    if (!cap.result) return;
+    capDownload(cap.result.blob, cap.result.name);
+    toast('📸 캡처 저장 완료!');
   }
 
   function capRun(rect) {
@@ -2063,10 +2119,9 @@
       var name = 'osil-bunyang-' + capStamp(new Date()) + '.png';
       var done = function (blob) {
         if (!blob) { fail(); return; }
-        capDownload(blob, name);
-        capCopyClipboard(blob);
         finish();
-        toast('📸 캡처 저장 완료!');
+        capShowResult(blob, name, canvas.width, canvas.height);
+        toast('📸 캡처 완료 — 📋 복사 또는 💾 저장을 선택하세요');
       };
       if (canvas.toBlob) {
         try {
@@ -2119,15 +2174,34 @@
     });
   }
 
+  if (capCopyBtn) capCopyBtn.addEventListener('click', function () { capCopyResult(); });
+  if (capSaveBtn) capSaveBtn.addEventListener('click', function () { capSaveResult(); });
+  if (capCloseBtn) capCloseBtn.addEventListener('click', function () { capCloseResult(); });
+
   // 캡처 단축키는 다른 키 처리보다 먼저 잡는다 (capture 단계)
   document.addEventListener('keydown', function (e) {
     var isAlt1 = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Digit1' || e.key === '1');
     if (isAlt1) {
       e.preventDefault();
       e.stopPropagation();
+      capCloseResult();
       if (cap.active || cap.busy) return; // 연속 입력·캡처 중 중복 실행 방지
       capOpenPicker();
       return;
+    }
+    if (cap.result) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        capCloseResult();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyC' || e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        e.stopPropagation();
+        capCopyResult();
+        return;
+      }
     }
     if (!cap.active) return;
     if (e.key === 'Escape') {
