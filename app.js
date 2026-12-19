@@ -2388,6 +2388,9 @@
   var params = new URLSearchParams(location.search);
   var deep = params.get('site');
   state.view = 'recruit';
+  /* 구조화 데이터(SearchAction)의 ?q={검색어} — 검색창에 미리 채워 목록을 거른다. */
+  var qParam = (params.get('q') || '').trim().slice(0, 60);
+  if (qParam) state.q = qParam;
   if (deep && findSite(deep)) {
     state.selectedId = deep;
     savePrefs();

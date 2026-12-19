@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0c2c5f" />
 <meta name="color-scheme" content="light dark" />
 <meta name="naver-site-verification" content="4389ff9a35e28a381f245b471586171bf841b913" />
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
 <link rel="canonical" href="https://bunyanglounge.com/" />
 
 <meta property="og:type" content="website" />
@@ -42,9 +43,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
 <link rel="stylesheet" href="styles.css?v=33" />
+<style>
+  /* 초기 HTML 크롤러용 요약(.seo-fallback) — JS가 켜진 브라우저에서는 app.js가 그리기 전까지 숨긴다. */
+  .seo-fallback { max-width: 760px; margin: 0 auto; padding: 22px 18px; font-family: 'Noto Sans KR', sans-serif; color: #0c2c5f; font-size: 14px; line-height: 1.65; word-break: keep-all; }
+  .seo-fallback h1 { margin: 0 0 10px; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; }
+  .seo-fallback h2 { margin: 22px 0 8px; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .seo-fallback h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 800; color: #153b79; }
+  .seo-fallback p { margin: 0 0 8px; }
+  .seo-fallback ul { margin: 0; padding-left: 18px; }
+  .seo-fallback li { margin: 2px 0; }
+  .seo-fallback a { color: #0c2c5f; text-decoration: underline; }
+  .js .seo-fallback { display: none; }
+</style>
 <script>
   /* 레이아웃(PC/모바일)을 첫 페인트 전에 정한다. 저장된 선택이 없으면 1024px 기준. */
   (function () {
+    document.documentElement.classList.add('js');
     var m = 'auto';
     try {
       var p = JSON.parse(localStorage.getItem('ob.prefs.v1') || '{}');
@@ -58,6 +72,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": "https://bunyanglounge.com/#website",
   "name": "분양라운지",
   "url": "https://bunyanglounge.com/",
   "logo": "https://bunyanglounge.com/icon-512.png",
@@ -65,7 +80,66 @@
   "inLanguage": "ko-KR",
   "description": "오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드",
   "isBasedOn": "https://osil.kr",
-  "publisher": { "@type": "Organization", "name": "분양라운지" }
+  "publisher": { "@id": "https://bunyanglounge.com/#organization" },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://bunyanglounge.com/?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://bunyanglounge.com/#organization",
+      "name": "분양라운지",
+      "url": "https://bunyanglounge.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://bunyanglounge.com/icon-512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://bunyanglounge.com/#webpage",
+      "url": "https://bunyanglounge.com/",
+      "name": "분양라운지 | 오실 실거래가 연동 분양상담사 구인 · 선착순 분양",
+      "description": "서울·대구·부산·대전 12개 분양 현장의 모집 분야와 수수료·일비·숙소 조건, 주변 최근 3일 실거래를 한 화면에서 확인하는 분양상담사 구인 보드",
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": "https://bunyanglounge.com/#website" },
+      "publisher": { "@id": "https://bunyanglounge.com/#organization" },
+      "about": { "@type": "Thing", "name": "분양 현장 구인", "sameAs": "https://osil.kr/" }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://bunyanglounge.com/#sites",
+      "name": "분양라운지 분양 현장 구인 목록",
+      "numberOfItems": 12,
+      "itemListOrder": "https://schema.org/ItemListOrderDescending",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "마포한강리버파크 (서울 마포구)", "url": "https://bunyanglounge.com/?site=553805" },
+        { "@type": "ListItem", "position": 2, "name": "대림역 디올시티 (서울 영등포구)", "url": "https://bunyanglounge.com/?site=550038" },
+        { "@type": "ListItem", "position": 3, "name": "왕십리역 어반홈스 (서울 성동구)", "url": "https://bunyanglounge.com/?site=542597" },
+        { "@type": "ListItem", "position": 4, "name": "e편한세상 동대구역 센텀스퀘어 (대구 동구)", "url": "https://bunyanglounge.com/?site=549062" },
+        { "@type": "ListItem", "position": 5, "name": "더샵 중앙로역 센터폴 (대구 중구)", "url": "https://bunyanglounge.com/?site=553260" },
+        { "@type": "ListItem", "position": 6, "name": "동인힐스테이트 더 스카이 (대구 중구)", "url": "https://bunyanglounge.com/?site=547326" },
+        { "@type": "ListItem", "position": 7, "name": "엄궁역 트라비스 하늘채 (부산 사상구)", "url": "https://bunyanglounge.com/?site=553708" },
+        { "@type": "ListItem", "position": 8, "name": "연제갤러리자이 (부산 연제구)", "url": "https://bunyanglounge.com/?site=552562" },
+        { "@type": "ListItem", "position": 9, "name": "아뜰리에933 (부산 부산진구)", "url": "https://bunyanglounge.com/?site=551837" },
+        { "@type": "ListItem", "position": 10, "name": "와이즈 오르테가1642 (대전 중구)", "url": "https://bunyanglounge.com/?site=553731" },
+        { "@type": "ListItem", "position": 11, "name": "서대전 성원상떼빌 (대전 중구)", "url": "https://bunyanglounge.com/?site=551554" },
+        { "@type": "ListItem", "position": 12, "name": "오룡역 효성해링턴 (대전 중구)", "url": "https://bunyanglounge.com/?site=553388" }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -155,7 +229,41 @@
     </div>
   </header>
 
-  <main class="content" id="content" tabindex="-1"></main>
+  <main class="content" id="content" tabindex="-1">
+    <!-- 초기 HTML 크롤러용 요약. app.js가 첫 렌더링에서 이 영역을 통째로 덮어쓴다. (JS 사용 시에는 위 스타일로 숨김) -->
+    <section class="seo-fallback" aria-label="분양라운지 소개">
+      <h1>분양라운지 — 오실 실거래가로 확인하는 분양 현장 구인</h1>
+      <p>분양라운지는 분양상담사(본부장·팀장·팀원)를 위한 <b>분양 현장 구인 보드</b>입니다. 서울 3곳 · 대구 3곳 · 부산 3곳 · 대전 3곳, 모두 12개 현장의 모집 분야와 수수료·일비·숙소·중식 조건을 한 화면에서 비교하고, 현장 주변의 <b>오실(osil.kr) 최근 3일 실거래</b>(매매·전세·월세, 84㎡ 주요 거래·신고가)를 나란히 확인한 뒤 바로 지원할 수 있습니다.</p>
+      <h2>주요 지역별 분양 현장 구인</h2>
+      <h3>서울 분양 현장 구인</h3>
+      <ul>
+        <li><a href="./?site=553805">마포한강리버파크</a> — 서울 마포구 · 아파트 · 본부장·팀장 모집 · 팀수수료 1,320만원 · 중식 제공</li>
+        <li><a href="./?site=550038">대림역 디올시티</a> — 서울 영등포구 · 아파트 · 본부장·팀장 모집 · 수수료 100% · 일비 1만원</li>
+        <li><a href="./?site=542597">왕십리역 어반홈스</a> — 서울 성동구 · 오피스텔 · 팀장·팀원 모집 · 수수료 3,000만원 · 일비 1만원</li>
+      </ul>
+      <h3>대구 분양 현장 구인</h3>
+      <ul>
+        <li><a href="./?site=549062">e편한세상 동대구역 센텀스퀘어</a> — 대구 동구 · 아파트 · 팀원 모집 · 수수료 3,000만원 · 일비 1만원</li>
+        <li><a href="./?site=553260">더샵 중앙로역 센터폴</a> — 대구 중구 · 아파트·오피스텔 · 팀원 모집 · 수수료 600만원 · 일비 1만원</li>
+        <li><a href="./?site=547326">동인힐스테이트 더 스카이</a> — 대구 중구 · 아파트·오피스텔 · 팀원 모집 · 계약 수수료 · 일비 1만원</li>
+      </ul>
+      <h3>부산 분양 현장 구인</h3>
+      <ul>
+        <li><a href="./?site=553708">엄궁역 트라비스 하늘채</a> — 부산 사상구 · 아파트 · 팀장·팀원 모집 · 수수료 880~960만원 · 일비 1만원</li>
+        <li><a href="./?site=552562">연제갤러리자이</a> — 부산 연제구 · 아파트 · 팀장·팀원 모집 · 수수료 550만원 · 일비 1만원</li>
+        <li><a href="./?site=551837">아뜰리에933</a> — 부산 부산진구 · 오피스텔 · 팀장·팀원 모집 · 수수료 2,000만원 · 숙소비 30만원</li>
+      </ul>
+      <h3>대전 분양 현장 구인</h3>
+      <ul>
+        <li><a href="./?site=553731">와이즈 오르테가1642</a> — 대전 중구 · 아파트 · 팀장·팀원 모집 · 팀수수료 750만원 · 숙소비 20만원 · 중식 제공</li>
+        <li><a href="./?site=551554">서대전 성원상떼빌</a> — 대전 중구 · 아파트 · 본부장·팀장 모집 · 본부 수수료 1,220만원 · 숙소비 30만원</li>
+        <li><a href="./?site=553388">오룡역 효성해링턴</a> — 대전 중구 · 아파트 · 팀원 모집 · 수수료 530~800만원 · 일비 1만원</li>
+      </ul>
+      <h2>오실(osil.kr) 실거래가 연동</h2>
+      <p>각 현장 카드에는 오실이 공개하는 국토교통부 실거래 신고 자료를 바탕으로 해당 시·군·구의 최근 3일 84㎡ 주요 거래와 신고가·전고점 대비 비율을 함께 보여줍니다. 실거래가는 신고 지연·정정·해제로 실제 시세와 다를 수 있으며 투자 권유가 아닌 참고 자료입니다. 공고 조건과 수수료는 현장 사정에 따라 달라질 수 있으니 지원 전 담당자에게 확인하세요.</p>
+      <p>실거래가 더 알아보기: <a href="https://osil.kr/" rel="noopener">오실 — 오늘의 실거래</a></p>
+    </section>
+  </main>
 
   <!-- ===================== 전체화면 카카오지도 (PC 헤더 🗺️ 지도로 보기 · osil.kr/map 스타일) ===================== -->
   <div class="mapscreen" id="mapScreen" hidden aria-label="분양라운지 현장 지도">
