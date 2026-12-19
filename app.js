@@ -1,5 +1,5 @@
 /* =========================================================
-   오실 분양라인 — app
+   분양라운지 — app
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 오실 구별 최근 3일 실거래
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -430,7 +430,7 @@
     var url = location.origin + location.pathname + '?site=' + encodeURIComponent(site.id);
     var text = site.name + ' · ' + site.roleText + ' 모집 | ' + site.districtFull;
     if (navigator.share) {
-      navigator.share({ title: '오실 분양라인', text: text, url: url }).catch(function () {});
+      navigator.share({ title: '분양라운지', text: text, url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1253,8 +1253,8 @@
       '    <button type="button" data-info="1">데모 고지</button>' +
       '    <a href="https://github.com/asdf386666-commits/osil-bunyang" target="_blank" rel="noopener">소스</a>' +
       '  </div>' +
-      '  <div class="footer-brand"><span class="dot"></span>오실 분양라인</div>' +
-      '  <p>현장 공고는 분양라인(bunyangline.com) 공개 공고(2026.12.18 확인)를 정리했고, 실거래 데이터는 오실(osil.kr)이 공개하는 국토교통부 실거래 신고 자료(' + esc(NATIONAL.period) + ' 계약 · ' + esc(NATIONAL.date) + ' 새벽 공개)를 기준으로 안내합니다. 신고 지연·정정으로 실제와 다를 수 있으며 투자 권유가 아닌 참고 자료입니다.<br />© 2026 오실 분양라인.</p>' +
+      '  <div class="footer-brand"><span class="dot"></span>분양라운지</div>' +
+      '  <p>현장 공고는 분양라인(bunyangline.com) 공개 공고(2026.12.18 확인)를 정리했고, 실거래 데이터는 오실(osil.kr)이 공개하는 국토교통부 실거래 신고 자료(' + esc(NATIONAL.period) + ' 계약 · ' + esc(NATIONAL.date) + ' 새벽 공개)를 기준으로 안내합니다. 신고 지연·정정으로 실제와 다를 수 있으며 투자 권유가 아닌 참고 자료입니다.<br />© 2026 분양라운지.</p>' +
       '</footer>';
   }
 
@@ -1917,13 +1917,7 @@
   var capOverlay = document.getElementById('capOverlay');
   var capBox = document.getElementById('capBox');
   var capSize = document.getElementById('capSize');
-  var capResult = document.getElementById('capResult');
-  var capResultThumb = document.getElementById('capResultThumb');
-  var capResultSize = document.getElementById('capResultSize');
-  var capCopyBtn = document.getElementById('capCopyBtn');
-  var capSaveBtn = document.getElementById('capSaveBtn');
-  var capCloseBtn = document.getElementById('capCloseBtn');
-  var cap = { active: false, dragging: false, busy: false, sx: 0, sy: 0, rect: null, result: null };
+  var cap = { active: false, dragging: false, busy: false, sx: 0, sy: 0, rect: null };
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function capStamp(d) {
@@ -2019,63 +2013,13 @@
     }, 4000);
   }
 
-  function capCopyFallbackToast() {
-    toast('클립보드 복사가 막혀 있어요. 💾 저장으로 PNG를 저장해 주세요');
-  }
-
-  // 캡처 결과 바 닫기 + 미리보기 object URL 정리
-  function capCloseResult() {
-    if (cap.result && cap.result.url) {
-      try { URL.revokeObjectURL(cap.result.url); } catch (err) {}
-    }
-    cap.result = null;
-    if (capResult) capResult.hidden = true;
-    if (capResultThumb) capResultThumb.removeAttribute('src');
-    document.documentElement.classList.remove('is-cap-result');
-  }
-
-  // 캡처 직후: 자동 다운로드 대신 결과 바(썸네일·복사·저장·닫기)를 띄운다
-  function capShowResult(blob, name, w, h) {
-    capCloseResult();
-    if (!capResult || !capResultThumb) return;
-    var url = URL.createObjectURL(blob);
-    cap.result = { blob: blob, url: url, name: name, w: w, h: h };
-    capResultThumb.src = url;
-    if (capResultSize) {
-      var kb = blob.size ? ' · ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB' : '';
-      capResultSize.textContent = w + ' × ' + h + ' px' + kb;
-    }
-    capResult.hidden = false;
-    document.documentElement.classList.add('is-cap-result');
-  }
-
-  // 클립보드 복사: 버튼 클릭·Ctrl/Cmd+C 라는 새 사용자 제스처 안에서 바로 write 한다
-  function capCopyResult() {
-    if (!cap.result || !cap.result.blob) return;
-    var blob = cap.result.blob;
-    if (!(navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === 'function')) {
-      toast('이 브라우저에서는 클립보드 복사를 지원하지 않아요. 💾 저장을 이용해 주세요');
-      return;
-    }
-    var ok = function () { toast('📋 클립보드에 복사했어요!'); };
+  function capCopyClipboard(blob) {
     try {
-      var item = new ClipboardItem({ 'image/png': blob });
-      navigator.clipboard.write([item]).then(ok, function () {
-        // Safari 등 일부 브라우저는 ClipboardItem 값으로 Promise<Blob>을 받는다
-        try {
-          var pItem = new ClipboardItem({ 'image/png': Promise.resolve(blob) });
-          navigator.clipboard.write([pItem]).then(ok, capCopyFallbackToast);
-        } catch (err) { capCopyFallbackToast(); }
-      });
-    } catch (err) {
-      capCopyFallbackToast();
-    }
-  }
-
-  function capSaveResult() {
-    if (!cap.result) return;
-    capDownload(cap.result.blob, cap.result.name);
-    toast('📸 캡처 저장 완료!');
+      if (navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === 'function') {
+        var item = new ClipboardItem({ 'image/png': blob });
+        navigator.clipboard.write([item]).catch(function () {});
+      }
+    } catch (err) {}
   }
 
   function capRun(rect) {
@@ -2119,9 +2063,10 @@
       var name = 'osil-bunyang-' + capStamp(new Date()) + '.png';
       var done = function (blob) {
         if (!blob) { fail(); return; }
+        capDownload(blob, name);
+        capCopyClipboard(blob);
         finish();
-        capShowResult(blob, name, canvas.width, canvas.height);
-        toast('📸 캡처 완료 — 📋 복사 또는 💾 저장을 선택하세요');
+        toast('📸 캡처 저장 완료!');
       };
       if (canvas.toBlob) {
         try {
@@ -2174,34 +2119,15 @@
     });
   }
 
-  if (capCopyBtn) capCopyBtn.addEventListener('click', function () { capCopyResult(); });
-  if (capSaveBtn) capSaveBtn.addEventListener('click', function () { capSaveResult(); });
-  if (capCloseBtn) capCloseBtn.addEventListener('click', function () { capCloseResult(); });
-
   // 캡처 단축키는 다른 키 처리보다 먼저 잡는다 (capture 단계)
   document.addEventListener('keydown', function (e) {
     var isAlt1 = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'Digit1' || e.key === '1');
     if (isAlt1) {
       e.preventDefault();
       e.stopPropagation();
-      capCloseResult();
       if (cap.active || cap.busy) return; // 연속 입력·캡처 중 중복 실행 방지
       capOpenPicker();
       return;
-    }
-    if (cap.result) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        capCloseResult();
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyC' || e.key === 'c' || e.key === 'C')) {
-        e.preventDefault();
-        e.stopPropagation();
-        capCopyResult();
-        return;
-      }
     }
     if (!cap.active) return;
     if (e.key === 'Escape') {

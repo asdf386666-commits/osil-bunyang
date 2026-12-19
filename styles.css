@@ -1,5 +1,5 @@
 /* =========================================================
-   오실 분양라인 — 오실 실거래 연동 분양 현장 구인 보드
+   분양라운지 — 오실 실거래 연동 분양 현장 구인 보드
    · 화이트 / 연한 슬레이트 바탕 + 오실 네이비(#0e1a31·#163a70) + 오실 골드(#f5b93b·#fbbf24)
    · PC(>=1024px) 넓은 2단 마스터-디테일 / 모바일(<1024px) 앱형 레이아웃
    · html[data-layout="pc" | "mobile"] 로 레이아웃을 전환한다 (상단 '모바일 보기 / PC 보기')
@@ -176,22 +176,10 @@ html[data-layout="mobile"] .app {
   min-height: 64px;
 }
 
-.brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, var(--gold2), var(--gold));
-  color: var(--gold-ink);
-  font-family: var(--display);
-  font-size: 16px;
-  line-height: 1;
-  box-shadow: 0 3px 10px rgba(245, 185, 59, 0.3);
-}
+/* 2안 로고 — 건물 라인 SVG 엠블럼 + 화이트/골드 투톤 워드마크 */
+.brand-emblem { width: 28px; height: 28px; flex: none; display: block; }
 
 .brand-title {
   font-family: var(--display);
@@ -202,9 +190,18 @@ html[data-layout="mobile"] .app {
   display: inline-flex;
   align-items: baseline;
 }
+.brand-pc .brand-title,
+.brand-mob .brand-title {
+  font-family: "Noto Sans KR", var(--font);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.lg-white { color: #ffffff; }
 .lg-blue { color: var(--blue); }
 .lg-gold { color: var(--gold); }
-.brand-pc .lg-gold { color: var(--gold2); }
+.brand-pc .lg-gold,
+.brand-mob .lg-gold { color: #f5b93b; }
 @media (prefers-color-scheme: dark) { .lg-blue { color: #8fb6ff; } }
 
 .brand-sub {
@@ -497,7 +494,21 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
   min-height: 50px;
   padding: 4px 12px 0;
 }
-.brand-mob .brand-title { font-size: 22px; }
+/* 모바일 헤더는 화이트라 화이트 '분양'이 묻히지 않도록 로고에 네이비 배지를 둔다 */
+.brand-mob {
+  gap: 7px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0e1a31 0%, #11213c 100%);
+  box-shadow: 0 3px 10px -4px rgba(14, 26, 49, 0.5);
+}
+.brand-mob .brand-emblem { width: 23px; height: 23px; }
+.brand-mob .brand-title { font-size: 17px; }
+@media (prefers-color-scheme: dark) {
+  .brand-mob { background: transparent; box-shadow: none; padding: 0; gap: 9px; }
+  .brand-mob .brand-emblem { width: 26px; height: 26px; }
+  .brand-mob .brand-title { font-size: 19px; }
+}
 .mobhead-spacer { flex: 1; }
 
 .icon-btn {
@@ -2091,151 +2102,6 @@ html[data-layout="mobile"] .toast { bottom: calc(86px + env(safe-area-inset-bott
     line-height: 1.45;
     white-space: normal;
     text-align: center;
-  }
-}
-
-/* 캡처 결과 바 (Alt+1 캡처 후 · 자동 저장 대신 복사/저장 선택) */
-.cap-result {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 210;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: calc(100vw - 24px);
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: var(--card);
-  border: 1px solid var(--border-2);
-  color: var(--text);
-  box-shadow: 0 18px 44px -14px rgba(5, 10, 20, 0.45);
-  transform: translateX(-50%);
-  animation: capResultIn 0.16s ease-out;
-}
-.cap-result[hidden] { display: none; }
-@keyframes capResultIn {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-.cap-result-thumb {
-  display: block;
-  flex: none;
-  width: 84px;
-  height: 54px;
-  object-fit: cover;
-  object-position: top left;
-  border-radius: 8px;
-  border: 1px solid var(--border-2);
-  background: var(--fill);
-}
-.cap-result-thumb:not([src]) { visibility: hidden; }
-.cap-result-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.cap-result-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  white-space: nowrap;
-}
-.cap-result-size {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--quiet);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.cap-result-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 4px;
-}
-.cap-result-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
-.cap-result-btn:hover { filter: brightness(0.96); }
-.cap-result-btn:active { transform: translateY(1px); }
-.cap-result-btn:focus-visible,
-.cap-result-close:focus-visible {
-  outline: 2px solid var(--blue-2);
-  outline-offset: 2px;
-}
-.cap-result-btn.is-copy {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--gold-ink);
-}
-.cap-result-btn.is-save {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
-}
-.cap-result-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1px solid var(--border-2);
-  background: transparent;
-  color: var(--quiet);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
-  cursor: pointer;
-}
-.cap-result-close:hover { background: var(--fill); color: var(--text); }
-/* 결과 바가 뜨면 토스트가 바 위에 오도록 올린다 */
-html.is-cap-result .toast {
-  z-index: 215;
-  bottom: 112px;
-}
-html[data-layout="mobile"].is-cap-result .toast {
-  bottom: calc(108px + env(safe-area-inset-bottom));
-}
-@media (max-width: 640px) {
-  .cap-result {
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    max-width: none;
-    transform: none;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 14px;
-    animation: none;
-  }
-  .cap-result-thumb { width: 56px; height: 40px; border-radius: 6px; }
-  .cap-result-meta { flex: 1 1 auto; }
-  .cap-result-title { font-size: 11.5px; }
-  .cap-result-size { font-size: 10.5px; }
-  .cap-result-actions { gap: 4px; margin-left: 0; }
-  .cap-result-btn { height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11.5px; }
-  .cap-result-close { width: 28px; height: 28px; font-size: 12px; }
-  html[data-layout="mobile"].is-cap-result .toast {
-    bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 

@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="오실 분양라인">
-  <title>오실 분양라인</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="분양라운지">
+  <title>분양라운지</title>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffcf45"/>
-      <stop offset="1" stop-color="#f5b700"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1a31"/>
+      <stop offset="1" stop-color="#163a70"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#g)"/>
-  <g transform="translate(256 256) scale(6.72) translate(-32 -30.63)" fill="none">
-    <circle cx="32" cy="25" r="11.5" stroke="#0d1828" stroke-width="5.5"/>
-    <rect x="22" y="45" width="20" height="5.5" rx="2.75" fill="#0d1828" stroke="none"/>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(11.5) translate(-14 -14)" fill="none">
+    <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="#f5b93b" stroke-width="2" fill="rgba(245,185,59,0.12)"/>
+    <path d="M8 20V11L13.5 7.5L19 11V20" stroke="#f5b93b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 20V14.5H15.5V20" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
