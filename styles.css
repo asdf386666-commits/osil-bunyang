@@ -1696,7 +1696,7 @@ html[data-layout="mobile"] .sheet {
 
 /* 현장 상세 모달 (PC · 카드 클릭 시 가운데 팝업) */
 .sheet.sheet-detail {
-  max-width: 620px;
+  max-width: 760px;
   max-height: 88vh;
   max-height: 88dvh;
   padding: 0;

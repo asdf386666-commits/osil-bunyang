@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v28 · 상세 CTA → osil.kr/map 단지 자동 선택·확대 연동 · 서비스 워커 갱신 처리)
+   분양라운지 — app (v29 · PC 상세 모달 가로 폭 760px · 서비스 워커 갱신 처리)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 오실 구별 최근 3일 실거래
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -999,7 +999,6 @@
       '<section class="points">' +
         '<h2>현장 특징</h2><ul>' + points + '</ul>' +
         '<p class="org-line">' + esc(s.org) + (s.posted ? ' · 공고 ' + esc(s.posted) : '') + '</p>' +
-        (s.link ? '<a class="src-link" href="' + esc(s.link) + '" target="_blank" rel="noopener">분양라인 원문 공고 보기 ↗</a>' : '') +
       '</section>' +
       widgetHTML(s) +
       (appliedNow ? '<div class="applied-note">✓ 지원 완료' + (who ? ' · ' + who : '') + (rec && rec.msg ? ' — ' + esc(rec.msg) : '') + '</div>' : '') +
@@ -1216,11 +1215,6 @@
         doneCall.setAttribute('data-nophone', '1');
         doneCall.textContent = '등록된 전화번호 없음';
       }
-    }
-    var doneOrig = document.getElementById('doneOrig');
-    if (doneOrig) {
-      if (s.link) { doneOrig.setAttribute('href', s.link); doneOrig.hidden = false; }
-      else { doneOrig.hidden = true; }
     }
     var formEl = document.getElementById('applyForm');
     var doneEl = document.getElementById('applyDone');
@@ -1794,7 +1788,7 @@
     if ((el = t.closest('[data-fav-id]'))) { e.preventDefault(); toggleSave(el.dataset.favId); return; }
     if ((el = t.closest('[data-share-id]'))) { var sh = findSite(el.dataset.shareId); shareSite(sh); return; }
     if ((el = t.closest('[data-apply]'))) { openApplyModal(el.dataset.apply); return; }
-    if ((el = t.closest('[data-nophone]'))) { e.preventDefault(); toast('등록된 전화번호가 없어요 · 원문 공고나 지원하기를 이용해 주세요'); return; }
+    if ((el = t.closest('[data-nophone]'))) { e.preventDefault(); toast('등록된 전화번호가 없어요 · 지원하기를 이용해 주세요'); return; }
     if ((el = t.closest('[data-open]'))) {
       if (t.closest('[data-fav]')) return;
       var id = el.dataset.open;
