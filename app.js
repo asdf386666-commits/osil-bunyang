@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v29 · PC 상세 모달 가로 폭 760px · 서비스 워커 갱신 처리)
+   분양라운지 — app (v30 · 오실 배너 설명 문구 2안 · 서비스 워커 갱신 처리)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 오실 구별 최근 3일 실거래
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -794,11 +794,11 @@
   function heroHTML() {
     return '' +
       '<a class="hero mob-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" aria-label="오실 오늘의 실거래 — osil.kr 열기">' +
-      '  <img class="osil-logo" src="img/osil-mark.jpg?v=29" width="40" height="40" alt="오실" decoding="async" />' +
+      '  <img class="osil-logo" src="img/osil-mark.jpg?v=30" width="40" height="40" alt="오실" decoding="async" />' +
       '  <span class="hero-body">' +
       '    <span class="hero-t">오실 오늘의 실거래</span>' +
       '    <span class="hero-s">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
-      '    <span class="hero-s dim">내 현장 지역 실거래, 매일 아침 확인하세요<span class="hero-go">osil.kr →</span></span>' +
+      '    <span class="hero-s dim">현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도<span class="hero-go">osil.kr →</span></span>' +
       '  </span>' +
       '</a>';
   }
@@ -806,10 +806,10 @@
   function bannerHTML() {
     return '' +
       '<a class="osil-banner pc-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" style="margin-bottom:12px">' +
-      '  <img class="osil-logo" src="img/osil-mark.jpg?v=29" width="40" height="40" alt="오실" loading="lazy" decoding="async" />' +
+      '  <img class="osil-logo" src="img/osil-mark.jpg?v=30" width="40" height="40" alt="오실" loading="lazy" decoding="async" />' +
       '  <span class="osil-banner-txt">' +
       '    <strong>오늘 실거래, 오실에서 확인</strong>' +
-      '    <span>' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건 · ' + esc(NATIONAL.period) + ' 계약분</span>' +
+      '    <span>현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도</span>' +
       '  </span>' +
       '  <span class="arrow">osil.kr →</span>' +
       '</a>';

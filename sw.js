@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — 서비스 워커 (v29 · PC 상세 모달 가로 폭 760px · 새 버전 즉시 반영)
+   분양라운지 — 서비스 워커 (v30 · 오실 배너 설명 문구 2안 · 새 버전 즉시 반영)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
    · 새 버전이 배포되면 새로고침 한 번으로 바로 최신 본이 뜨게 한다.
      - install: 캐시에 새 파일을 담은 뒤 self.skipWaiting() — 대기 없이 활성화
@@ -7,19 +7,19 @@
      - 핵심 앱 파일(index.html·app.js·styles.css·data.js·install.js·manifest 등): network-first
        — 네트워크가 실패할 때만 캐시로 폴백. 새 버전이 배포되면 늙은 캐시가 먼저 나오지 않는다.
      - 그 밖의 정적 자원(이미지·아이콘 등): 캐시 우선, 없으면 네트워크(성공 시 캐시 저장)
-   · CACHE_NAME / 자산 쿼리(?v=29)를 함께 올린다.
+   · CACHE_NAME / 자산 쿼리(?v=30)를 함께 올린다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v29';
+var CACHE = 'osil-bunyang-v30';
 var CACHE_PREFIX = 'osil-bunyang-';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=29',
-  'app.js?v=29',
-  'html2canvas.min.js?v=29',
-  'install.js?v=29',
+  'styles.css?v=30',
+  'app.js?v=30',
+  'html2canvas.min.js?v=30',
+  'install.js?v=30',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
@@ -35,7 +35,7 @@ var CORE = [
   'img/osil-mark.jpg'
 ];
 
-/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=29 등)를 뺀 파일 이름으로 판단한다. */
+/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=30 등)를 뺀 파일 이름으로 판단한다. */
 var NETWORK_FIRST = [
   'index.html',
   'app.js',
