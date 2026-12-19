@@ -176,9 +176,6 @@
     writeJSON(KEY.prefs, {
       view: state.view,
       region: state.region,
-      role: state.role,
-      tag: state.tag,
-      sort: state.sort,
       layout: prefs.layout === 'pc' || prefs.layout === 'mobile' ? prefs.layout : 'auto'
     });
   }
@@ -188,9 +185,10 @@
   var state = {
     view: prefs.view || 'recruit',
     region: normalizeRegion(prefs.region),
-    role: ROLES.indexOf(prefs.role) > -1 ? prefs.role : '전체',
-    tag: prefs.tag || 'all',
-    sort: prefs.sort === 'fee' ? 'fee' : 'hot',
+    /* v27: 모집분야·조건·정렬 필터 UI 제거 — 저장값과 무관하게 전체·인기순 기본값 유지 */
+    role: '전체',
+    tag: 'all',
+    sort: 'hot',
     q: '',
     mapSel: null,
     selectedId: null,
@@ -199,8 +197,6 @@
     mobListScroll: 0,
     mobDetailPushed: false
   };
-  if (!TAGS.some(function (t) { return t.key === state.tag; })) state.tag = 'all';
-
   function allSites() { return customSites.concat(SITES); }
   function findSite(id) {
     if (!id) return null;
@@ -225,6 +221,11 @@
   }
   function sortLabel() {
     return state.sort === 'fee' ? '수수료 높은 순' : '인기순';
+  }
+  var OSIL_MAP_REGION = { '서울': 'seoul', '대구': 'daegu', '부산': 'busan', '대전': 'daejeon' };
+  function osilMapUrl(site) {
+    var code = site && OSIL_MAP_REGION[site.region];
+    return 'https://osil.kr/map' + (code ? '?r=' + code : '');
   }
 
   /* ---------------- layout (PC / 모바일) ---------------- */
@@ -796,32 +797,6 @@
       '</div>';
   }
 
-  function filterbarHTML() {
-    var roleHtml = ROLES.map(function (r) {
-      return '<button class="role-chip' + (state.role === r ? ' is-active' : '') + '" type="button" data-role="' + esc(r) + '" aria-pressed="' + (state.role === r) + '">' +
-        (r === '전체' ? '모집분야 전체' : esc(r)) + '</button>';
-    }).join('');
-    var tagHtml = TAGS.map(function (t) {
-      return '<button class="chip' + (state.tag === t.key ? ' is-active' : '') + '" type="button" data-tag="' + t.key + '" aria-pressed="' + (state.tag === t.key) + '">' + esc(t.label) + '</button>';
-    }).join('');
-    var favCount = allSites().filter(function (s) { return isSaved(s.id); }).length;
-    return '' +
-      '<div class="filterbar">' +
-      '  <div class="roles-row">' +
-      '    <div class="roles-row" style="gap:5px" role="group" aria-label="모집분야 필터">' + roleHtml + '</div>' +
-      '    <div class="filter-tools">' +
-      '      <select class="sort-select" id="sortSelect" aria-label="정렬 기준">' +
-      '        <option value="hot"' + (state.sort === 'hot' ? ' selected' : '') + '>인기순</option>' +
-      '        <option value="fee"' + (state.sort === 'fee' ? ' selected' : '') + '>수수료순</option>' +
-      '      </select>' +
-      '      <button class="fav-toggle' + (state.tag === 'saved' ? ' on' : '') + '" id="favToggleList" type="button" data-favtoggle="1" aria-pressed="' + (state.tag === 'saved') + '">' +
-      heartSvg() + '관심만 <span class="fav-count">' + favCount + '</span></button>' +
-      '    </div>' +
-      '  </div>' +
-      '  <div class="tag-chips" role="group" aria-label="조건 필터">' + tagHtml + '</div>' +
-      '</div>';
-  }
-
   function cardHTML(s) {
     var fav = isSaved(s.id);
     var appliedNow = isApplied(s.id);
@@ -948,7 +923,7 @@
         '  <div class="w-head"><div class="w-title">오실 현장 주변 실거래</div><div class="w-date">' + esc(NATIONAL.date) + ' 새벽 공개</div></div>' +
         '  <div class="w-body">' +
         '    <p class="w-empty">직접 등록한 현장은 행정구역 코드가 없어 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
-        '    <a class="btn-gold" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener">오실 실거래 전체 보기 →</a>' +
+        '    <a class="btn-gold" href="' + esc(osilMapUrl(s)) + '" target="_blank" rel="noopener">오실 실거래 지도로 보기 →</a>' +
         '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr).</p>' +
         '  </div>' +
         '</section>';
@@ -967,7 +942,7 @@
       '    </div>' +
       '    <div class="w-label"><span>인근 단지 최근 거래</span><span class="w-label-r">최근 3일 금액순 상위</span></div>' +
            rows +
-      '    <a class="btn-gold" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.district) + ' 실거래 전체 보기 →</a>' +
+      '    <a class="btn-gold" href="' + esc(osilMapUrl(s)) + '" target="_blank" rel="noopener">' + esc(o.district) + ' 실거래 지도로 보기 →</a>' +
       '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr). 신고 지연·정정으로 실제와 다를 수 있습니다.</p>' +
       '  </div>' +
       '</section>';
@@ -1265,7 +1240,6 @@
       '    <div class="recruit-left">' +
              heroHTML() +
       '      <div class="pc-only">' + searchBarHTML() + bannerHTML() + '</div>' +
-             filterbarHTML() +
       '      <div id="bestSection"></div>' +
       '      <div class="result-line"><span id="resultCount"></span><span id="sortLabel"></span></div>' +
       '      <section class="cards" id="list" aria-label="현장 목록"></section>' +

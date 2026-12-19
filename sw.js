@@ -1,18 +1,18 @@
 /* =========================================================
-   분양라운지 — 서비스 워커 (v26 · 2안 건물 엠블럼 로고 · 분양라운지 브랜딩 + osil.kr 스타일 지역 알약('지역을 먼저 선택해 보세요') + 지역 선택 패널 + 현장 예시 사진)
+   분양라운지 — 서비스 워커 (v27 · 모집분야·조건·정렬 필터 영역 제거 + 분양라운지 브랜딩 · 지역 선택 패널 · 현장 예시 사진)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
-   · CACHE_NAME / 자산 쿼리(?v=26)를 함께 올려 새 버전이 바로 반영되게 한다.
+   · CACHE_NAME / 자산 쿼리(?v=27)를 함께 올려 새 버전이 바로 반영되게 한다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v26';
+var CACHE = 'osil-bunyang-v27';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=26',
-  'app.js?v=26',
-  'html2canvas.min.js?v=26',
-  'install.js?v=26',
+  'styles.css?v=27',
+  'app.js?v=27',
+  'html2canvas.min.js?v=27',
+  'install.js?v=27',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',
