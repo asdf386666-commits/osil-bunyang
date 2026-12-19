@@ -133,6 +133,19 @@
       navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
         // 새 서비스 워커가 대기 중이면 바로 활성화해 새 버전이 즉시 반영되게 한다.
         if (reg && reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+        // v28: 새 버전이 설치를 마치면(updatefound → installed) 대기 없이 활성화시킨다.
+        // 새 워커가 활성화되면 app.js의 controllerchange 처리로 페이지가 한 번 새로고침된다.
+        if (reg) {
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            });
+          });
+        }
       }).catch(function () {
         /* 등록 실패해도 사이트는 그대로 동작한다 */
       });
