@@ -1220,6 +1220,29 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
 }
 @media (prefers-color-scheme: dark) { .kpi b { color: #a9c8ff; } }
 .kpi span { display: block; font-size: 10.5px; color: var(--quiet); margin-top: 2px; line-height: 1.3; }
+.kpi b.is-long {
+  font-size: 12.5px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+/* 인근 매매 시세 요약 배너 (소프트 스카이 블루) */
+.w-banner {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef5ff;
+  color: #1c4c96;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+@media (prefers-color-scheme: dark) { .w-banner { background: #172a48; color: #a9c8ff; } }
 .w-label {
   display: flex;
   align-items: center;
