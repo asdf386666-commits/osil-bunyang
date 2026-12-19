@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v43 · 로그인 모달 3안 6자리 PIN)
+   분양라운지 — app (v44 · 로그인 모달 초기 포커스 휴대폰 칸)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -152,7 +152,7 @@
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
 
-  /* ---------------- auth (3안 · 역할 + 휴대폰 번호 + 6자리 PIN · 이 브라우저에 저장 · v43) ---------------- */
+  /* ---------------- auth (3안 · 역할 + 휴대폰 번호 + 6자리 PIN · 이 브라우저에 저장 · v44) ---------------- */
 
   var authStore = readJSON(KEY.auth, null);
   if (!authStore || typeof authStore !== 'object') authStore = {};
@@ -413,7 +413,7 @@
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN · v43) ---------------- */
+  /* ---------------- auth UI (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN · v44) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
   var authRole = 'agent';
@@ -434,11 +434,13 @@
     if (!authPinInput || !authPinBoxes) return;
     var len = Math.min(authPinInput.value.length, 6);
     var focused = document.activeElement === authPinInput;
+    // v44: 금색 활성 테두리·캐럿은 PIN 입력칸에 실제 포커스가 있을 때만 (휴대폰 번호 입력 중엔 6칸 모두 회색)
+    authPinBoxes.classList.toggle('is-focused', focused);
     var boxes = authPinBoxes.querySelectorAll('.pin-box');
     for (var i = 0; i < boxes.length; i++) {
       boxes[i].classList.toggle('is-filled', i < len);
-      boxes[i].classList.toggle('is-active', i === len && len < 6);
-      boxes[i].classList.toggle('is-focus', i === len && len < 6 && focused);
+      boxes[i].classList.toggle('is-active', focused && i === len && len < 6);
+      boxes[i].classList.toggle('is-focus', focused && i === len && len < 6);
     }
   }
   function setAuthRole(role) {
@@ -473,8 +475,11 @@
     setAuthRole('agent');
     updatePinBoxes();
     openOverlay(authOverlay);
+    // v44: 모달을 열면 커서·포커스 테두리가 휴대폰 번호 칸에 오도록 함 (PIN 칸 금색 테두리 없음)
+    if (authPhoneInput) { try { authPhoneInput.focus(); } catch (e) {} }
+    updatePinBoxes();
     setTimeout(function () {
-      if (authPhoneInput) authPhoneInput.focus();
+      if (authPhoneInput && document.activeElement !== authPhoneInput) { try { authPhoneInput.focus(); } catch (e) {} }
       updatePinBoxes();
     }, 40);
   }
@@ -2195,7 +2200,13 @@
       if (next !== authPhoneInput.value) authPhoneInput.value = next;
       showAuthErr('loginErr', '');
       refreshAuthPhoneState();
+      // v44: 완전한 휴대폰 번호(010 11자리, 그 밖의 01X 10자리)를 다 치면 PIN 첫 칸으로 자동 이동
+      var digits = authNorm(authPhoneInput.value);
+      var complete = digits.length === 11 || (digits.length === 10 && digits.slice(0, 3) !== '010');
+      if (complete && authPinInput && document.activeElement === authPhoneInput) authPinInput.focus();
     });
+    authPhoneInput.addEventListener('focus', updatePinBoxes);
+    authPhoneInput.addEventListener('blur', function () { setTimeout(updatePinBoxes, 0); });
     authPhoneInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); if (authPinInput) authPinInput.focus(); }
     });
