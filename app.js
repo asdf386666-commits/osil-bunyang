@@ -1433,7 +1433,7 @@
     return '' +
       '<h2>카카오지도를 불러오지 못했어요</h2>' +
       '<p>현재 도메인 <code>' + esc(location.origin) + '</code>이(가) 카카오 디벨로퍼스 앱(오실)의 Web 플랫폼 도메인에 등록돼 있지 않아 지도 타일이 차단(401 domain mismatched)됐어요.</p>' +
-      '<p>카카오 디벨로퍼스 &gt; 내 애플리케이션 &gt; 앱 설정 &gt; 플랫폼 &gt; Web 사이트에 <code>https://asdf386666-commits.github.io</code>를 등록하면 이 화면이 바로 카카오지도로 열립니다.</p>' +
+      '<p>카카오 디벨로퍼스 &gt; 내 애플리케이션 &gt; 앱 설정 &gt; 플랫폼 &gt; Web 사이트에 <code>' + esc(location.origin) + '</code>을(를) 추가하면 이 화면이 바로 카카오지도로 열립니다.</p>' +
       (pins.length ? '<div class="kmap-notice-list">' + pins.map(function (s) {
         return '<button type="button" class="kmap-notice-site" data-map-detail="' + esc(s.id) + '">' + esc(s.name) + ' · ' + esc(s.feeShort || '수수료 협의') + '</button>';
       }).join('') + '</div>' : '') +

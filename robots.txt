@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://asdf386666-commits.github.io/osil-bunyang/sitemap.xml
+Sitemap: https://bunyanglounge.com/sitemap.xml
