@@ -2,7 +2,7 @@
 
 **오실(osil.kr) 실거래가와 함께 보는 분양상담사 구인 · 현장 구인 보드**
 
-- 브랜드: **분양라운지** — 상단 헤더(PC·모바일)·404·지도 홈 버튼 로고는 사용자 확정 `분양 LOUNGE` 아이콘(`icon-192.png?v=33`, 36px/34px, 둥근 모서리 9px) + 화이트 `분양` · 옐로 골드 `#e5be49` `라운지` 투톤 워드마크, 앱 설치 아이콘·파비콘도 같은 `분양 LOUNGE` 아이콘(딥 로열 블루 `#0c2c5f`→`#153b79` + 골드 테두리, v33)
+- 브랜드: **분양라운지** — 상단 헤더(PC·모바일)·404·지도 홈 버튼 로고는 사용자 확정 `분양 LOUNGE` 아이콘(`icon-192.png?v=34`, 36px/34px, 둥근 모서리 9px) + 화이트 `분양` · 옐로 골드 `#e5be49` `라운지` 투톤 워드마크, 앱 설치 아이콘·파비콘도 같은 `분양 LOUNGE` 아이콘(딥 로열 블루 `#0c2c5f`→`#153b79` + 골드 테두리, v33)
 - SEO: `robots.txt`(Sitemap 포함) · `sitemap.xml` · `<title>` · `description` · Open Graph · Twitter Card · JSON-LD
 
 - 라이브: https://bunyanglounge.com/ (커스텀 도메인 · 저장소 루트 `CNAME`) · GitHub Pages 기본 주소 https://asdf386666-commits.github.io/osil-bunyang/ 도 계속 열림
@@ -27,6 +27,7 @@
 - **상단 헤더 로고 새 아이콘 교체 (v32)** — PC·모바일 헤더 왼쪽과 404 페이지의 옛 건물 라인 SVG 엠블럼(`#i-logo`)을 새 `분양 LOUNGE` 아이콘 `icon-192.png?v=32`로 교체했습니다. 아이콘 크기는 PC 36px · 모바일 34px(`border-radius: 9px`), 옆의 `분양라운지` 투톤 워드마크는 그대로입니다. 지도 화면 좌측 상단 `분양라운지 홈` 버튼도 `🏠` 이모지 대신 같은 아이콘(22px)으로 바꿨습니다. 사용되지 않게 된 `#i-logo` SVG 심벌은 삭제했습니다. 서비스 워커 캐시 `osil-bunyang-v32` · 자산 쿼리 `?v=32`.
 - **딥 로열 블루·옐로 골드 테마 + 아이콘·ICO 전체 반영 (v33)** — 확정 팔레트 딥 로열 블루 `#0c2c5f`→`#153b79` + 옐로 골드 `#e5be49`로 사이트 전체를 일괄 교체했습니다. `:root` 토큰(`--navy` `#0c2c5f`, `--blue` `#153b79`, `--blue-2` `#1c4c96`, `--hero-1` `#0c2c5f`, `--hero-2` `#153b79`, `--gold` `#e5be49`)과 `.pchead`·`.hero`·`.osil-banner` 그라데이션(135deg, `#0c2c5f`→`#153b79`), 상세 `.btn-apply`(`#153b79`, hover `#0c2c5f`), 카드 금액·버튼·지도 핀·모달 등 하드코딩 색상을 전수 교체했습니다. 아이콘은 완성본 `downloads/bunyang-lounge-icon-exact-512.png`를 Pillow로 리사이즈해 `icon-512.png` · `icon-192.png` · `apple-touch-icon.png`(180) · `favicon-32.png` · 멀티 사이즈 `favicon.ico`(16·32·48)를 새로 만들고 `index.html`·`404.html`에 `<link rel="icon" href="favicon.ico?v=33" sizes="any">`를 추가했습니다. `icon.svg`·`favicon.svg` 색상도 새 팔레트로 갱신, `theme-color`·`manifest.webmanifest`(`theme_color`·`background_color`)도 `#0c2c5f`로 바꿨습니다. 서비스 워커 캐시 `osil-bunyang-v33` · 자산 쿼리 `?v=33`.
 - **커스텀 도메인 `bunyanglounge.com` 연결 · SEO 주소 정리 (v33 유지)** — 저장소 루트에 `CNAME`(`bunyanglounge.com`)을 추가하고 `robots.txt` Sitemap·`sitemap.xml` loc·`index.html`의 `canonical`·`og:url`·`og:image`·`twitter:image`·JSON-LD `url`을 `https://bunyanglounge.com/` 기준으로 바꿨습니다. JSON-LD에 `logo`(`https://bunyanglounge.com/icon-512.png`)·`image`를 추가하고 `<meta name="keywords">`(분양라운지·분양상담사 구인·오실 실거래가 등)를 보강했습니다. 카카오지도 안내 문구의 예시 도메인도 현재 접속 도메인(`location.origin`)을 안내하도록 고쳤습니다. `sw.js`·`manifest.webmanifest`는 상대 경로(`./`) 그대로라 도메인 루트에서도 동작합니다. DNS 전파 후 GitHub Pages Settings에서 커스텀 도메인 연결·HTTPS 강제를 확인해야 합니다.
+- **화면 캡처(Alt+1) 기능 삭제 (v34)** — `Alt+1` 화면 캡처 기능(`#capOverlay`·`capBanner`·`capBox`·`capSize`, `html2canvas.min.js`, 캡처 단축키/핸들러, `.cap-*` CSS)을 전부 제거하고 서비스 워커 캐시 `osil-bunyang-v34` · 자산 쿼리 `?v=34`로 올렸습니다. 그 밖의 기능과 SEO 메타는 그대로입니다.
 - **0건 지역 빈 상태** — 공고가 아직 없는 시·도(예: 경기, 제주)를 고르면 "선택한 지역에 등록된 현장이 아직 없어요" 안내와 `전체 지역 보기` 버튼(전국으로 복귀)이 표시됩니다.
 - **PC 버전 (`>= 1024px`)**: 풀폭 오실 네이비 헤더(로고 · 지역 네비게이터 · `⬇ 앱` · `＋ 현장 등록` · `📱 모바일 보기`), 우측 고정 패널 없이 본문이 전체 폭을 쓰는 풀폭 레이아웃. 헤더 안쪽(`.pchead-in`)과 본문(`html[data-layout="pc"] .content`) 컨테이너 최대 폭은 **1140px**(v20부터, 이전 1280px)로 좌우 여백을 넓혔습니다(1920px 화면 기준 양쪽 여백 각 390px, 카드 3열 그리드, 1200px 미만은 2열). 본문 최상단에는 가로로 긴 **현장명 검색창**(v21, 이전 상단 3칸 KPI 요약 박스 자리)이 `오늘 실거래, 오실에서 확인` 배너 위에 있고, 헤더 검색창은 제거했습니다. 카드를 누르면 가운데 상세 모달이 열리고(`✕` · 배경 클릭 · `ESC` 닫기), 모달 하단에 `전화 문의` / `지원하기` 버튼이 고정됩니다.
 - **모바일 버전 (`< 1024px` 또는 `모바일 보기`)**: 390~480px 앱형 레이아웃 — 화이트 헤더(로고 · 지역 네비게이터 알약 · 검색 토글 · 관심 하트 · `PC`)와 `오실 오늘의 실거래` 배너, 카드 피드, 카드 탭 시 상세 화면 + 하단 고정 `전화 문의` / `지원하기`, `env(safe-area-inset-bottom)` 패딩, 가로 스크롤 없음.
@@ -42,8 +43,7 @@
 - **현장 등록 모달** — 새 현장을 직접 등록 (브라우저에만 저장되는 데모)
 - **localStorage** — 관심 현장, 지원 내역 + 메모, 직접 등록한 현장, 마지막 지역 · 레이아웃 유지
 - **딥링크** — `?site=553805` (분양라인 공고 ID) 또는 직접 등록 현장 ID로 해당 현장을 바로 열기. 상세의 `공유`가 이 링크를 만듭니다.
-- **화면 캡처 (Alt+1 · 네이버 웨일식)** — `Alt + 1`을 누르면 어두운 오버레이와 십자 커서, 상단 안내 배너가 뜨고, 드래그한 영역(밝은 창 + 네이비/골드 테두리 + 실시간 `가로 × 세로 px`)을 `html2canvas`로 2배 해상도 PNG로 저장합니다. `Enter`는 현재 보이는 화면 전체, `ESC`는 즉시 취소. 저장 시 `osil-bunyang-YYYYMMDD-HHMMSS.png`로 자동 다운로드하고(클립보드 이미지 복사도 지원 시 함께 시도), `📸 캡처 저장 완료!` 토스트를 띄웁니다.
-- **PWA 앱 설치** — 헤더 `⬇ 앱`, 푸터 `홈 화면에 앱으로 설치`. 크롬·엣지는 네이티브 설치 창, iOS Safari 등은 설치 안내 시트. 서비스워커(`sw.js`, `osil-bunyang-v33`)가 첫 화면을 캐시하고, 핵심 앱 파일(index.html·app.js·styles.css 등)은 network-first로 받아 새 버전이 배포되면 새로고침 한 번으로 최신 본이 뜹니다.
+- **PWA 앱 설치** — 헤더 `⬇ 앱`, 푸터 `홈 화면에 앱으로 설치`. 크롬·엣지는 네이티브 설치 창, iOS Safari 등은 설치 안내 시트. 서비스워커(`sw.js`, `osil-bunyang-v34`)가 첫 화면을 캐시하고, 핵심 앱 파일(index.html·app.js·styles.css 등)은 network-first로 받아 새 버전이 배포되면 새로고침 한 번으로 최신 본이 뜹니다.
 - **현장 예시 사진 (v24)** — 베스트 현장 카드 상단 배너 · 일반 현장 카드 상단 150px 썸네일 · PC 상세 모달/모바일 상세 상단 대표 사진으로 표시합니다. 공개 예시 이미지(`img/`, AI 생성 6종 리사이즈 JPG 62~78KB)이며 실제 현장 사진이 아닙니다.
 - **다크 모드**(`prefers-color-scheme`), 키보드 포커스, `prefers-reduced-motion` 대응
 
@@ -52,10 +52,9 @@
 ```
 index.html          마크업 · 메타태그 · 모달/시트 컨테이너
 styles.css          디자인 토큰 · PC/모바일 레이아웃 · 컴포넌트
-app.js              현장 12곳 + 오실 실거래 데이터 · 상태 · 렌더링 · localStorage · Alt+1 화면 캡처
-html2canvas.min.js  화면 캡처용 로컬 라이브러리 (html2canvas 1.4.1, MIT)
+app.js              현장 12곳 + 오실 실거래 데이터 · 상태 · 렌더링 · localStorage
 install.js          앱 설치 버튼 · beforeinstallprompt · 설치 안내 시트 · 서비스워커 등록
-sw.js               서비스워커 (캐시 v33 · network-first · 오프라인)
+sw.js               서비스워커 (캐시 v34 · network-first · 오프라인)
 img/                현장 예시 사진 6종 (apt-1~4.jpg · officetel-1.jpg · mixed-1.jpg, 840×472 JPG)
 favicon-32.png / favicon.ico / apple-touch-icon.png / icon-192.png / icon-512.png   앱 아이콘·파비콘 (분양 LOUNGE 딥 로열 블루, v33 · 헤더 로고에도 사용)
 favicon.svg · icon.svg   이전(v30) 로고 아이콘 — 참조 제거(미사용), 색상만 v33 팔레트로 갱신
