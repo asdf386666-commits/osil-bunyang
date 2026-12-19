@@ -178,8 +178,8 @@ html[data-layout="mobile"] .app {
 
 .brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 
-/* 2안 로고 — 건물 라인 SVG 엠블럼 + 화이트/골드 투톤 워드마크 */
-.brand-emblem { width: 28px; height: 28px; flex: none; display: block; }
+/* 분양 LOUNGE 로고 (v32) — 새 아이콘(icon-192.png) + 화이트/골드 투톤 워드마크 */
+.brand-emblem { width: 36px; height: 36px; flex: none; display: block; border-radius: 9px; }
 
 .brand-title {
   font-family: var(--display);
@@ -502,11 +502,11 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
   background: linear-gradient(180deg, #0e1a31 0%, #11213c 100%);
   box-shadow: 0 3px 10px -4px rgba(14, 26, 49, 0.5);
 }
-.brand-mob .brand-emblem { width: 23px; height: 23px; }
+.brand-mob .brand-emblem { width: 34px; height: 34px; }
 .brand-mob .brand-title { font-size: 17px; }
 @media (prefers-color-scheme: dark) {
   .brand-mob { background: transparent; box-shadow: none; padding: 0; gap: 9px; }
-  .brand-mob .brand-emblem { width: 26px; height: 26px; }
+  .brand-mob .brand-emblem { width: 34px; height: 34px; }
   .brand-mob .brand-title { font-size: 19px; }
 }
 .mobhead-spacer { flex: 1; }
@@ -2327,6 +2327,7 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 }
 .kmap-home:hover { border-color: #f5b93b; }
 .kmap-home:active { transform: scale(0.98); }
+.kmap-home-icon { width: 22px; height: 22px; flex: none; display: block; border-radius: 6px; }
 
 .kmap-regionnav .regionnav-btn { height: 40px; }
 .kmap-regionnav .regionnav-panel { z-index: 40; }

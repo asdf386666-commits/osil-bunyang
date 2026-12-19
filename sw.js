@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — 서비스 워커 (v31 · 분양 LOUNGE 앱 아이콘·파비콘 교체 · 새 버전 즉시 반영)
+   분양라운지 — 서비스 워커 (v32 · 상단 헤더 로고 새 분양 LOUNGE 아이콘 교체 · 새 버전 즉시 반영)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
    · 새 버전이 배포되면 새로고침 한 번으로 바로 최신 본이 뜨게 한다.
      - install: 캐시에 새 파일을 담은 뒤 self.skipWaiting() — 대기 없이 활성화
@@ -7,24 +7,24 @@
      - 핵심 앱 파일(index.html·app.js·styles.css·data.js·install.js·manifest 등): network-first
        — 네트워크가 실패할 때만 캐시로 폴백. 새 버전이 배포되면 늙은 캐시가 먼저 나오지 않는다.
      - 그 밖의 정적 자원(이미지·아이콘 등): 캐시 우선, 없으면 네트워크(성공 시 캐시 저장)
-   · CACHE_NAME / 자산 쿼리(?v=31)를 함께 올린다.
+   · CACHE_NAME / 자산 쿼리(?v=32)를 함께 올린다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v31';
+var CACHE = 'osil-bunyang-v32';
 var CACHE_PREFIX = 'osil-bunyang-';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=31',
-  'app.js?v=31',
-  'html2canvas.min.js?v=31',
-  'install.js?v=31',
+  'styles.css?v=32',
+  'app.js?v=32',
+  'html2canvas.min.js?v=32',
+  'install.js?v=32',
   'manifest.webmanifest',
-  'icon-192.png?v=31',
-  'icon-512.png?v=31',
-  'apple-touch-icon.png?v=31',
-  'favicon-32.png?v=31',
+  'icon-192.png?v=32',
+  'icon-512.png?v=32',
+  'apple-touch-icon.png?v=32',
+  'favicon-32.png?v=32',
   'img/apt-1.jpg',
   'img/apt-2.jpg',
   'img/apt-3.jpg',
@@ -34,7 +34,7 @@ var CORE = [
   'img/osil-mark.jpg'
 ];
 
-/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=31 등)를 뺀 파일 이름으로 판단한다. */
+/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=32 등)를 뺀 파일 이름으로 판단한다. */
 var NETWORK_FIRST = [
   'index.html',
   'app.js',
