@@ -11,7 +11,7 @@
 
   var NATIONAL = {"date": "12.18", "period": "12.15~12.17", "newCount": "2,246", "newHigh": "259", "saleCount": "478", "rentCount": "1,768", "source": "국토교통부 실거래가 공개시스템 · 오실(osil.kr)", "url": "https://osil.kr/"};
 
-  var SITES = [{"id": "553805", "img": "img/apt-3.jpg", "region": "서울", "district": "마포구", "districtFull": "서울 마포구", "osilCode": "11440", "name": "마포한강리버파크", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["계약 수수료", "중식 제공", "경력무관"], "sub": "계약 수수료 · 팀수수료 1,320만 · 중식 제공 · 경력무관", "location": "서울 마포구 상수동 334-11 일원", "office": "홍보관 · 서울 마포구 합정동 414-4", "fee": "팀수수료 1,320만원 (팀장 400 / 직원 920)", "dayPay": "미제공", "stayPay": "미제공", "meal": "중식 제공", "career": "경력무관", "org": "대행 (주)블루도시개발 · 시행 상수동지역주택조합 · 시공 (주)대우산업개발", "contactName": "총괄이사", "contactPhone": "010-2489-0038", "points": ["전체 1,853세대 · 10개동, 전세대 리버뷰", "27년 상반기 지구단위 접수 예정", "유보 없음(구필증) · 직원 수수료 7일 후 선지급 가능", "광고비 50% 선지원 · 중식 제공"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553805/", "osil": {"code": "11440", "district": "마포구", "districtFull": "서울 마포구", "count84": 5, "kpi": {"price": "12억", "rate": "92.3%", "name": "마포한강아이파크", "kind": "전세", "isNew": false}, "rows": [{"name": "마포한강아이파크", "kind": "전세", "area": "111.4㎡", "floor": "13층", "year": "2019년 입주(8년차)", "dong": "망원동", "price": "12억", "date": "12.17", "rate": "92.3%", "isNew": false}, {"name": "마포자이2차", "kind": "전세", "area": "84.4㎡", "floor": "1층", "year": "2014년 입주(13년차)", "dong": "대흥동", "price": "10억 9,700", "date": "12.16", "rate": "91.4%", "isNew": false}], "url": "https://osil.kr/?r=11440", "lat": 37.54638, "lng": 126.92225, "z": 5}, "feeMax": 1320, "feeShort": "팀 1,320만", "mx": 24.5, "my": 21.0, "short": "마포리버", "stay": false, "mealOk": true, "highFee": true}, {"id": "550038", "img": "img/apt-1.jpg", "region": "서울", "district": "영등포구", "districtFull": "서울 영등포구", "osilCode": "11560", "name": "대림역 디올시티", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 100%", "일비 1만", "경력무관"], "sub": "계약 수수료 100% · 일비 1만원 · 경력무관", "location": "서울 영등포구 대림동 700-1 일원", "office": "홍보관 · 서울 영등포구 국회대로 587 파인빌딩", "fee": "팀장 330만원 · 직원 650만원 (수수료 100%)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 우정디앤씨 · 시행 렌하우스산업개발 · 신탁 무궁화신탁", "contactName": "최본부장", "contactPhone": "010-4823-1747", "points": ["B4~39F 861세대 (59㎡·84㎡) · 2·7호선 대림역 더블역세권", "12월 28일 그랜드오픈 · 01월 08일 계약서 발행 예정", "수수료 한 달 2번 결재 · 광고비 50% 지원", "중도금 무이자 · 가전제품 무상(선착순)"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/550038/", "osil": {"code": "11560", "district": "영등포구", "districtFull": "서울 영등포구", "count84": 1, "kpi": {"price": "18억 5,000", "rate": "108.8%", "name": "대우트럼프월드Ⅰ", "kind": "전세", "isNew": true}, "rows": [{"name": "대우트럼프월드Ⅰ", "kind": "전세", "area": "178.5㎡", "floor": "24층", "year": "2002년 입주(25년차)", "dong": "여의도동", "price": "18억 5,000", "date": "12.16", "rate": "108.8%", "isNew": true}, {"name": "경남아너스빌", "kind": "전세", "area": "59.8㎡", "floor": "14층", "year": "1998년 입주(29년차)", "dong": "양평동4가", "price": "6억", "date": "12.17", "rate": "109.1%", "isNew": true}], "url": "https://osil.kr/?r=11560", "lat": 37.4948, "lng": 126.90042, "z": 5}, "feeMax": 980, "feeShort": "팀장 330 · 직원 650", "mx": 29.0, "my": 29.5, "short": "디올시티", "stay": false, "mealOk": false, "highFee": false}, {"id": "542597", "img": "img/officetel-1.jpg", "region": "서울", "district": "성동구", "districtFull": "서울 성동구", "osilCode": "11200", "name": "왕십리역 어반홈스", "type": "오피스텔", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "서울 성동구 왕십리로22길 13 (도선동)", "office": "A동 2층 · 왕십리역 어반홈스", "fee": "팀 3,000만원 (5:5 지급 · 익일)", "dayPay": "10,000원", "stayPay": "상담 시 안내", "meal": "미제공", "career": "경력무관", "org": "대행 태성개발 · 신탁 교보자산신탁 · 시공 대건산업개발", "contactName": "인사담당", "contactPhone": "010-2355-6562", "points": ["총 84실 · 지하3층~13층 2개동", "왕십리역 4개 노선(추후 동북선·GTX-C) 도보 2분", "투룸 1억 할인 (5억1천~5억9천) · 26년 1월 준공", "10% 잔금유예 · 전세 4억 8,000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/542597/", "osil": {"code": "11200", "district": "성동구", "districtFull": "서울 성동구", "count84": 6, "kpi": {"price": "11억 2,000", "rate": "86.2%", "name": "옥수파크힐스101동~116동", "kind": "전세", "isNew": false}, "rows": [{"name": "옥수파크힐스101동~116동", "kind": "전세", "area": "84.3㎡", "floor": "3층", "year": "2016년 입주(11년차)", "dong": "옥수동", "price": "11억 2,000", "date": "12.17", "rate": "86.2%", "isNew": false}, {"name": "옥수하이츠", "kind": "전세", "area": "84.9㎡", "floor": "7층", "year": "1998년 입주(29년차)", "dong": "옥수동", "price": "8억 2,000", "date": "12.16", "rate": "91.1%", "isNew": false}], "url": "https://osil.kr/?r=11200", "lat": 37.56327, "lng": 127.03483, "z": 5}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 34.0, "my": 21.5, "short": "어반홈스", "stay": false, "mealOk": false, "highFee": true}, {"id": "549062", "img": "img/apt-2.jpg", "region": "대구", "district": "동구", "districtFull": "대구 동구", "osilCode": "27140", "name": "e편한세상 동대구역 센텀스퀘어", "type": "아파트", "hot": true, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "대구 동구 신천동 (동부로 140)", "office": "단지 내 상가 홍보관", "fee": "직원 3,000만원 · 상가 4% (사이드 대환영)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 위더스씨앤디 · 시행 청우 · 시공 DL이앤씨 · 신탁 KB부동산신탁", "contactName": "본부장", "contactPhone": "010-5586-2674", "points": ["잔금유예 30% (2년 무이자 · 약 3억 5천만원 상당)", "계약금 10% — 1,000만원 계약서 발행 가능", "중도금 60% 대출 시 즉시 입주 · 동대구역 초역세권", "125타입 제외 마감 · 상가 임대가능"], "posted": "2026-12-17", "link": "https://www.bunyangline.com/recruit/view/549062/", "osil": {"code": "27140", "district": "동구", "districtFull": "대구 동구", "count84": 3, "kpi": {"price": "3억 3,000", "rate": "91.7%", "name": "동대구역더샵센터시티", "kind": "전세", "isNew": false}, "rows": [{"name": "동대구역더샵센터시티", "kind": "전세", "area": "84.9㎡", "floor": "2층", "year": "2022년 입주(5년차)", "dong": "신천동", "price": "3억 3,000", "date": "12.16", "rate": "91.7%", "isNew": false}, {"name": "대구 파라곤 프레스티지", "kind": "전세", "area": "84.9㎡", "floor": "4층", "year": "2023년 입주(4년차)", "dong": "율암동", "price": "3억", "date": "12.17", "rate": "93.8%", "isNew": false}], "url": "https://osil.kr/?r=27140", "apt": "27140|e편한세상동대구역센텀스퀘어"}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 68.0, "my": 54.0, "short": "센텀스퀘어", "stay": false, "mealOk": false, "highFee": true}, {"id": "553260", "img": "img/mixed-1.jpg", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "더샵 중앙로역 센터폴", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 600만", "일비 1만", "경력 6개월+"], "sub": "계약 수수료 600만 · 일비 1만원 · 경력 6개월 이상", "location": "대구 중구 사일동 (국채보상로 585)", "office": "중앙로역 센터폴 (모델하우스)", "fee": "직원 600만원 (아파트·오피스텔 동일)", "dayPay": "10,000원 (월 2회 지급)", "stayPay": "미제공", "meal": "간식", "career": "6개월 이상", "org": "대행 (주)감성 · 시공 포스코이앤씨 · 신탁 KB부동산신탁", "contactName": "김인현 팀장", "contactPhone": "010-4263-6667", "points": ["최대 22% 할인분양 · 일부 세대 주택수 미포함", "1호선 유일 지하철 직결 아파트 · 대구 최중심 입지", "수수료 월 2회 지급 (2차 계약금 입금일 기준)", "오피스텔 2주 만에 완판 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553260/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110", "apt": "27110|더샵중앙로역센터폴"}, "feeMax": 600, "feeShort": "600만", "mx": 62.0, "my": 59.0, "short": "센터폴", "stay": false, "mealOk": false, "highFee": false}, {"id": "547326", "img": "img/apt-4.jpg", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "동인힐스테이트 더 스카이", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["계약 수수료", "일비 1만", "경력무관"], "sub": "계약 수수료 · 일비 1만원 · 경력무관 (전세분양)", "location": "대구 중구 동인동1가 (태평로 240)", "office": "상가 153호 · 동인힐스테이트 더 스카이", "fee": "수수료 현장 문의 (계약 수수료)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 삼원알디에이 · 시행 동인동디엠 · 시공 현대엔지니어링 · 신탁 하나자산신탁", "contactName": "박팀장", "contactPhone": "010-5155-1292", "points": ["회사보유분 전세분양 — 주변 시세보다 1억 이상 저렴", "오피스텔 25평 1억 9,600~2억 3,900만원 · 대출 최대 70% · 이자지원 400", "아파트 35평 2억 5,500~3억 4,900만원 · 대출 최대 80% · 이자지원 600", "즉시 투입 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/547326/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110", "apt": "27110|힐스테이트동인더스카이"}, "feeMax": 0, "feeShort": "수수료 협의", "mx": 64.0, "my": 63.5, "short": "동인힐스", "stay": false, "mealOk": false, "highFee": false}, {"id": "553708", "img": "img/apt-1.jpg", "region": "부산", "district": "사상구", "districtFull": "부산 사상구", "osilCode": "26530", "name": "엄궁역 트라비스 하늘채", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 960만", "일비 1만", "경력무관"], "sub": "계약 수수료 880~960만 · 일비 1만원 · 경력무관", "location": "부산 사상구 엄궁동 412 일원", "office": "견본주택 · 부산 사상구 괘법동 544-15", "fee": "판상형 팀 880만(270/610) · 타워형 팀 960만(320/640)", "dayPay": "10,000원 (한 달 2회)", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 진광 · 시공 코오롱글로벌 · 시행 엄궁1구역 재개발", "contactName": "노영진 본부장", "contactPhone": "010-5001-1382", "points": ["지하5층~지상36층 13개동 · 1,670세대(일반분양 1,061세대)", "2030년 3월 입주 예정 · 부산지하철 5호선 직통연결", "수수료 매월 15일 결제 · 일비 한 달 2회", "광고비 50% 지원 · 수수료 인상"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553708/", "osil": {"code": "26530", "district": "사상구", "districtFull": "부산 사상구", "count84": 2, "kpi": {"price": "1억 9,000", "rate": "92.7%", "name": "반도보라", "kind": "전세", "isNew": true}, "rows": [{"name": "반도보라", "kind": "전세", "area": "85㎡", "floor": "19층", "year": "1996년 입주(31년차)", "dong": "주례동", "price": "1억 9,000", "date": "12.16", "rate": "92.7%", "isNew": true}, {"name": "엄궁2차한신", "kind": "월세", "area": "84.9㎡", "floor": "1층", "year": "1999년 입주(28년차)", "dong": "엄궁동", "price": "65만원/월 · 보증 1,000만", "date": "12.15", "rate": "—", "isNew": false}], "url": "https://osil.kr/?r=26530", "apt": "26530|엄궁역 트라비스 하늘채"}, "feeMax": 960, "feeShort": "880~960만", "mx": 73.0, "my": 77.0, "short": "트라비스", "stay": false, "mealOk": false, "highFee": false}, {"id": "552562", "img": "img/apt-4.jpg", "region": "부산", "district": "연제구", "districtFull": "부산 연제구", "osilCode": "26470", "name": "연제갤러리자이", "type": "아파트", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 550만", "일비 1만", "경력무관"], "sub": "계약 수수료 550만 · 일비 1만원 · 경력무관", "location": "부산 연제구 연산동 1122-2", "office": "모델하우스 · 부산 수영구 망미동 640-14", "fee": "팀원 380만원 · 팀장 170만원", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 엠비 · 시행·시공 GS건설", "contactName": "전준우 본부장", "contactPhone": "010-3067-9004", "points": ["연산역 7번출구 도보 4분 · 청약 가장 많이 나간 현장", "계약금 1,000만원(1차) · 중도금 무이자 · 옵션 대부분 무상", "광고비 50% 지원 · 즉시 투입", "모델하우스 문의 051-791-1000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/552562/", "osil": {"code": "26470", "district": "연제구", "districtFull": "부산 연제구", "count84": 4, "kpi": {"price": "5억 5,000", "rate": "74.3%", "name": "레이카운티(2단지)", "kind": "전세", "isNew": false}, "rows": [{"name": "레이카운티(2단지)", "kind": "전세", "area": "84.8㎡", "floor": "19층", "year": "2023년 입주(4년차)", "dong": "거제동", "price": "5억 5,000", "date": "12.16", "rate": "74.3%", "isNew": false}, {"name": "더샵파크시티", "kind": "전세", "area": "85㎡", "floor": "12층", "year": "2015년 입주(12년차)", "dong": "연산동", "price": "4억 4,000", "date": "12.16", "rate": "98.9%", "isNew": false}], "url": "https://osil.kr/?r=26470", "lat": 35.19055, "lng": 129.08007, "z": 5}, "feeMax": 550, "feeShort": "550만", "mx": 81.0, "my": 74.0, "short": "갤러리자이", "stay": false, "mealOk": false, "highFee": false}, {"id": "551837", "img": "img/officetel-1.jpg", "region": "부산", "district": "부산진구", "districtFull": "부산 부산진구", "osilCode": "26230", "name": "아뜰리에933", "type": "오피스텔", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 2,000만", "숙소비 30만", "일비 1만"], "sub": "계약 수수료 2,000만 · 숙소비 30만 · 일비 1만원 · 경력무관", "location": "부산 부산진구 양정동 406-5", "office": "상가 홍보관 · 중앙대로 933 (양정동)", "fee": "팀 2,000만원 (팀장 700 / 직원 1,300 · 주 1회)", "dayPay": "10,000원", "stayPay": "300,000원 (타지역 거주자)", "meal": "미제공", "career": "경력무관", "org": "대행 하임그룹 · 시행·시공 대성문", "contactName": "김용성 본부장", "contactPhone": "010-9434-8333", "points": ["2025년 12월 준공 · 총 230세대 (아파트 72·오피스텔 158)", "전용 84㎡ 주거용 오피스텔", "분양가 2억 할인 · 잔금 30% 4년 유예 · 선납할인 약 5,600만원", "풀옵션 · 광고비 50% 선지원"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551837/", "osil": {"code": "26230", "district": "부산진구", "districtFull": "부산 부산진구", "count84": 8, "kpi": {"price": "3억 8,000", "rate": "65.5%", "name": "가야역롯데캐슬스카이엘", "kind": "전세", "isNew": false}, "rows": [{"name": "가야역롯데캐슬스카이엘", "kind": "전세", "area": "84.8㎡", "floor": "3층", "year": "2026년 입주(1년차)", "dong": "가야동", "price": "3억 8,000", "date": "12.17", "rate": "65.5%", "isNew": false}, {"name": "서면지원더뷰파크", "kind": "전세", "area": "84.3㎡", "floor": "7층", "year": "2021년 입주(6년차)", "dong": "부암동", "price": "3억 7,000", "date": "12.16", "rate": "88.1%", "isNew": false}], "url": "https://osil.kr/?r=26230", "apt": "26230|아틀리에933"}, "feeMax": 2000, "feeShort": "팀 2,000만", "mx": 78.0, "my": 80.0, "short": "아뜰리에933", "stay": true, "mealOk": false, "highFee": true}, {"id": "553731", "img": "img/apt-2.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "와이즈 오르테가1642", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 750만", "숙소비 20만", "일비 1만", "중식"], "sub": "팀 수수료 750만 · 숙소비 20만 · 일비 1만원 · 중식 제공", "location": "대전 중구 문창동 42-4 일원", "office": "홍보관 · 대전 유성구 용계동 669-9", "fee": "팀 750만원 (팀장 250 / 직원 500) · 한 달 두 번 결재", "dayPay": "10,000원", "stayPay": "200,000원", "meal": "중식 제공", "career": "경력무관", "org": "대행 와이앤제이 컴퍼니 · 시행 (주)와이즈클래스케이 · 시공 대우산업개발 · 신탁 코리아신탁", "contactName": "조국희 본부장", "contactPhone": "010-5691-7942", "points": ["1,642세대 · 12월 18일 그랜드 오픈 (계약서 발행 가능)", "10년 민간임대 — 26평 2억대 · 36평 3억대", "유보 없음 · 한 달 두 번 결재 · 초반 시상 추가수수료", "숙소비 20만원 · 일비 1만원 · 중식 제공 · 광고비 80억 책정"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553731/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "lat": 36.32106, "lng": 127.43265, "z": 5}, "feeMax": 750, "feeShort": "팀 750만", "mx": 40.5, "my": 51.0, "short": "와이즈", "stay": true, "mealOk": true, "highFee": false}, {"id": "551554", "img": "img/apt-1.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "서대전 성원상떼빌", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 1,220만", "숙소비 30만", "일비 2만"], "sub": "본부 수수료 1,220만 · 숙소비 30만 · 일비 2만원", "location": "대전 중구 유천동 332-28", "office": "현장 및 홍보관 · 대전 중구 유천동 332-28", "fee": "본부 1,220만원 (팀장 170 / 팀장 350 / 직원 700)", "dayPay": "20,000원", "stayPay": "300,000원", "meal": "미제공", "career": "경력무관", "org": "대행 굿플랜파트너스 · 시행 베네치아홀딩스 · 시공 성원건설", "contactName": "관리자", "contactPhone": "010-9091-0720", "points": ["10년 장기 민간임대 · 508세대 · 사업승인 완료 · 토지 100%", "확정 임대가 — 보증금 7,900~1억 1천 / 월 28~49만원", "수수료 익일지급(유보없음) · 계약자 소개비 100% 지원", "대전도시철도 2호선 버드내네거리역 역세권 · 10년 후 시세 80% 매입"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551554/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "lat": 36.31494, "lng": 127.3917, "z": 5}, "feeMax": 1220, "feeShort": "본부 1,220만", "mx": 45.0, "my": 59.0, "short": "성원상떼빌", "stay": true, "mealOk": false, "highFee": true}, {"id": "553388", "img": "img/apt-3.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "오룡역 효성해링턴", "type": "아파트", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 530~800만", "일비 1만", "경력무관"], "sub": "계약 수수료 530~800만 · 일비 1만원 · 경력무관", "location": "대전 중구 용두동 722-1 일원", "office": "모델하우스 · 대전 중구 용두동 112-10 (오룡역 오룡약국 옆)", "fee": "530~800만원 (팀장 수수료는 개별 문의)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 Clk · 시행 (주)와이지개발 · 시공 진흥기업 · 신탁 한국투자부동산신탁", "contactName": "이미경", "contactPhone": "010-9735-0521", "points": ["2029년 6월 준공 예정 · 총 427세대(84 타입) · 지하5층~지상26층 5개동", "계약금 500만원 정액제 · 계약자 축하금 2,000만원+@", "수수료 100% 익일지급 · 개인광고 50% 지원", "모델하우스 오룡역 앞 이전 — 현장이 바로 보임"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553388/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "apt": "30140|해링턴플레이스 오룡역"}, "feeMax": 800, "feeShort": "530~800만", "mx": 49.0, "my": 53.0, "short": "오룡역", "stay": false, "mealOk": false, "highFee": false}];
+  var SITES = [{"id": "553805", "img": "img/apt-3.jpg", "region": "서울", "district": "마포구", "districtFull": "서울 마포구", "osilCode": "11440", "name": "마포한강리버파크", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["계약 수수료", "중식 제공", "경력무관"], "sub": "계약 수수료 · 팀수수료 1,320만 · 중식 제공 · 경력무관", "location": "서울 마포구 상수동 334-11 일원", "office": "홍보관 · 서울 마포구 합정동 414-4", "fee": "팀수수료 1,320만원 (팀장 400 / 직원 920)", "dayPay": "미제공", "stayPay": "미제공", "meal": "중식 제공", "career": "경력무관", "org": "대행 (주)블루도시개발 · 시행 상수동지역주택조합 · 시공 (주)대우산업개발", "contactName": "총괄이사", "contactPhone": "010-2489-0038", "points": ["전체 1,853세대 · 10개동, 전세대 리버뷰", "27년 상반기 지구단위 접수 예정", "유보 없음(구필증) · 직원 수수료 7일 후 선지급 가능", "광고비 50% 선지원 · 중식 제공"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553805/", "osil": {"code": "11440", "district": "마포구", "districtFull": "서울 마포구", "count84": 5, "kpi": {"price": "12억", "rate": "92.3%", "name": "마포한강아이파크", "kind": "전세", "isNew": false}, "rows": [{"name": "마포한강아이파크", "kind": "전세", "area": "111.4㎡", "floor": "13층", "year": "2019년 입주(8년차)", "dong": "망원동", "price": "12억", "date": "12.17", "rate": "92.3%", "isNew": false}, {"name": "마포자이2차", "kind": "전세", "area": "84.4㎡", "floor": "1층", "year": "2014년 입주(13년차)", "dong": "대흥동", "price": "10억 9,700", "date": "12.16", "rate": "91.4%", "isNew": false}], "url": "https://osil.kr/?r=11440", "lat": 37.54638, "lng": 126.92225, "z": 5}, "feeMax": 1320, "feeShort": "팀 1,320만", "mx": 24.5, "my": 21.0, "short": "마포리버", "stay": false, "mealOk": true, "highFee": true}, {"id": "550038", "img": "img/apt-1.jpg", "region": "서울", "district": "영등포구", "districtFull": "서울 영등포구", "osilCode": "11560", "name": "대림역 디올시티", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 100%", "일비 1만", "경력무관"], "sub": "계약 수수료 100% · 일비 1만원 · 경력무관", "location": "서울 영등포구 대림동 700-1 일원", "office": "홍보관 · 서울 영등포구 국회대로 587 파인빌딩", "fee": "팀장 330만원 · 직원 650만원 (수수료 100%)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 우정디앤씨 · 시행 렌하우스산업개발 · 신탁 무궁화신탁", "contactName": "최본부장", "contactPhone": "010-4823-1747", "points": ["B4~39F 861세대 (59㎡·84㎡) · 2·7호선 대림역 더블역세권", "12월 28일 그랜드오픈 · 01월 08일 계약서 발행 예정", "수수료 한 달 2번 결재 · 광고비 50% 지원", "중도금 무이자 · 가전제품 무상(선착순)"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/550038/", "osil": {"code": "11560", "district": "영등포구", "districtFull": "서울 영등포구", "count84": 1, "kpi": {"price": "18억 5,000", "rate": "108.8%", "name": "대우트럼프월드Ⅰ", "kind": "전세", "isNew": true}, "rows": [{"name": "대우트럼프월드Ⅰ", "kind": "전세", "area": "178.5㎡", "floor": "24층", "year": "2002년 입주(25년차)", "dong": "여의도동", "price": "18억 5,000", "date": "12.16", "rate": "108.8%", "isNew": true}, {"name": "경남아너스빌", "kind": "전세", "area": "59.8㎡", "floor": "14층", "year": "1998년 입주(29년차)", "dong": "양평동4가", "price": "6억", "date": "12.17", "rate": "109.1%", "isNew": true}], "url": "https://osil.kr/?r=11560", "lat": 37.4948, "lng": 126.90042, "z": 5}, "feeMax": 980, "feeShort": "팀장 330 · 직원 650", "mx": 29.0, "my": 29.5, "short": "디올시티", "stay": false, "mealOk": false, "highFee": false}, {"id": "542597", "img": "img/officetel-1.jpg", "region": "서울", "district": "성동구", "districtFull": "서울 성동구", "osilCode": "11200", "name": "왕십리역 어반홈스", "type": "오피스텔", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "서울 성동구 왕십리로22길 13 (도선동)", "office": "A동 2층 · 왕십리역 어반홈스", "fee": "팀 3,000만원 (5:5 지급 · 익일)", "dayPay": "10,000원", "stayPay": "상담 시 안내", "meal": "미제공", "career": "경력무관", "org": "대행 태성개발 · 신탁 교보자산신탁 · 시공 대건산업개발", "contactName": "인사담당", "contactPhone": "010-2355-6562", "points": ["총 84실 · 지하3층~13층 2개동", "왕십리역 4개 노선(추후 동북선·GTX-C) 도보 2분", "투룸 1억 할인 (5억1천~5억9천) · 26년 1월 준공", "10% 잔금유예 · 전세 4억 8,000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/542597/", "osil": {"code": "11200", "district": "성동구", "districtFull": "서울 성동구", "count84": 6, "kpi": {"price": "11억 2,000", "rate": "86.2%", "name": "옥수파크힐스101동~116동", "kind": "전세", "isNew": false}, "rows": [{"name": "옥수파크힐스101동~116동", "kind": "전세", "area": "84.3㎡", "floor": "3층", "year": "2016년 입주(11년차)", "dong": "옥수동", "price": "11억 2,000", "date": "12.17", "rate": "86.2%", "isNew": false}, {"name": "옥수하이츠", "kind": "전세", "area": "84.9㎡", "floor": "7층", "year": "1998년 입주(29년차)", "dong": "옥수동", "price": "8억 2,000", "date": "12.16", "rate": "91.1%", "isNew": false}], "url": "https://osil.kr/?r=11200", "lat": 37.56327, "lng": 127.03483, "z": 5}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 34.0, "my": 21.5, "short": "어반홈스", "stay": false, "mealOk": false, "highFee": true}, {"id": "549062", "img": "img/apt-2.jpg", "region": "대구", "district": "동구", "districtFull": "대구 동구", "osilCode": "27140", "name": "e편한세상 동대구역 센텀스퀘어", "type": "아파트", "hot": true, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 3,000만", "일비 1만", "경력무관"], "sub": "계약 수수료 3,000만 · 일비 1만원 · 경력무관", "location": "대구 동구 신천동 (동부로 140)", "office": "단지 내 상가 홍보관", "fee": "직원 3,000만원 · 상가 4% (사이드 대환영)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 위더스씨앤디 · 시행 청우 · 시공 DL이앤씨 · 신탁 KB부동산신탁", "contactName": "본부장", "contactPhone": "010-5586-2674", "points": ["잔금유예 30% (2년 무이자 · 약 3억 5천만원 상당)", "계약금 10% — 1,000만원 계약서 발행 가능", "중도금 60% 대출 시 즉시 입주 · 동대구역 초역세권", "125타입 제외 마감 · 상가 임대가능"], "posted": "2026-12-17", "link": "https://www.bunyangline.com/recruit/view/549062/", "osil": {"code": "27140", "district": "동구", "districtFull": "대구 동구", "count84": 3, "kpi": {"price": "3억 3,000", "rate": "91.7%", "name": "동대구역더샵센터시티", "kind": "전세", "isNew": false}, "rows": [{"name": "동대구역더샵센터시티", "kind": "전세", "area": "84.9㎡", "floor": "2층", "year": "2022년 입주(5년차)", "dong": "신천동", "price": "3억 3,000", "date": "12.16", "rate": "91.7%", "isNew": false}, {"name": "대구 파라곤 프레스티지", "kind": "전세", "area": "84.9㎡", "floor": "4층", "year": "2023년 입주(4년차)", "dong": "율암동", "price": "3억", "date": "12.17", "rate": "93.8%", "isNew": false}], "url": "https://osil.kr/?r=27140", "apt": "27140|e편한세상동대구역센텀스퀘어", "lat": 35.876517, "lng": 128.627557}, "feeMax": 3000, "feeShort": "팀 3,000만", "mx": 68.0, "my": 54.0, "short": "센텀스퀘어", "stay": false, "mealOk": false, "highFee": true}, {"id": "553260", "img": "img/mixed-1.jpg", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "더샵 중앙로역 센터폴", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 600만", "일비 1만", "경력 6개월+"], "sub": "계약 수수료 600만 · 일비 1만원 · 경력 6개월 이상", "location": "대구 중구 사일동 (국채보상로 585)", "office": "중앙로역 센터폴 (모델하우스)", "fee": "직원 600만원 (아파트·오피스텔 동일)", "dayPay": "10,000원 (월 2회 지급)", "stayPay": "미제공", "meal": "간식", "career": "6개월 이상", "org": "대행 (주)감성 · 시공 포스코이앤씨 · 신탁 KB부동산신탁", "contactName": "김인현 팀장", "contactPhone": "010-4263-6667", "points": ["최대 22% 할인분양 · 일부 세대 주택수 미포함", "1호선 유일 지하철 직결 아파트 · 대구 최중심 입지", "수수료 월 2회 지급 (2차 계약금 입금일 기준)", "오피스텔 2주 만에 완판 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553260/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110", "apt": "27110|더샵중앙로역센터폴", "lat": 35.871319, "lng": 128.594514}, "feeMax": 600, "feeShort": "600만", "mx": 62.0, "my": 59.0, "short": "센터폴", "stay": false, "mealOk": false, "highFee": false}, {"id": "547326", "img": "img/apt-4.jpg", "region": "대구", "district": "중구", "districtFull": "대구 중구", "osilCode": "27110", "name": "동인힐스테이트 더 스카이", "type": "아파트·오피스텔", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["계약 수수료", "일비 1만", "경력무관"], "sub": "계약 수수료 · 일비 1만원 · 경력무관 (전세분양)", "location": "대구 중구 동인동1가 (태평로 240)", "office": "상가 153호 · 동인힐스테이트 더 스카이", "fee": "수수료 현장 문의 (계약 수수료)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 삼원알디에이 · 시행 동인동디엠 · 시공 현대엔지니어링 · 신탁 하나자산신탁", "contactName": "박팀장", "contactPhone": "010-5155-1292", "points": ["회사보유분 전세분양 — 주변 시세보다 1억 이상 저렴", "오피스텔 25평 1억 9,600~2억 3,900만원 · 대출 최대 70% · 이자지원 400", "아파트 35평 2억 5,500~3억 4,900만원 · 대출 최대 80% · 이자지원 600", "즉시 투입 · 사이드 환영"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/547326/", "osil": {"code": "27110", "district": "중구", "districtFull": "대구 중구", "count84": 1, "kpi": {"price": "3억 7,000", "rate": "97.4%", "name": "대봉서한포레스트", "kind": "전세", "isNew": true}, "rows": [{"name": "대봉서한포레스트", "kind": "전세", "area": "84.9㎡", "floor": "10층", "year": "2022년 입주(5년차)", "dong": "대봉동", "price": "3억 7,000", "date": "12.16", "rate": "97.4%", "isNew": true}, {"name": "남산롯데캐슬센트럴스카이", "kind": "전세", "area": "59.9㎡", "floor": "25층", "year": "2021년 입주(6년차)", "dong": "남산동", "price": "2억 9,000", "date": "12.17", "rate": "85.3%", "isNew": false}], "url": "https://osil.kr/?r=27110", "apt": "27110|힐스테이트동인더스카이", "lat": 35.872253, "lng": 128.603297}, "feeMax": 0, "feeShort": "수수료 협의", "mx": 64.0, "my": 63.5, "short": "동인힐스", "stay": false, "mealOk": false, "highFee": false}, {"id": "553708", "img": "img/apt-1.jpg", "region": "부산", "district": "사상구", "districtFull": "부산 사상구", "osilCode": "26530", "name": "엄궁역 트라비스 하늘채", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 960만", "일비 1만", "경력무관"], "sub": "계약 수수료 880~960만 · 일비 1만원 · 경력무관", "location": "부산 사상구 엄궁동 412 일원", "office": "견본주택 · 부산 사상구 괘법동 544-15", "fee": "판상형 팀 880만(270/610) · 타워형 팀 960만(320/640)", "dayPay": "10,000원 (한 달 2회)", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 진광 · 시공 코오롱글로벌 · 시행 엄궁1구역 재개발", "contactName": "노영진 본부장", "contactPhone": "010-5001-1382", "points": ["지하5층~지상36층 13개동 · 1,670세대(일반분양 1,061세대)", "2030년 3월 입주 예정 · 부산지하철 5호선 직통연결", "수수료 매월 15일 결제 · 일비 한 달 2회", "광고비 50% 지원 · 수수료 인상"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553708/", "osil": {"code": "26530", "district": "사상구", "districtFull": "부산 사상구", "count84": 2, "kpi": {"price": "1억 9,000", "rate": "92.7%", "name": "반도보라", "kind": "전세", "isNew": true}, "rows": [{"name": "반도보라", "kind": "전세", "area": "85㎡", "floor": "19층", "year": "1996년 입주(31년차)", "dong": "주례동", "price": "1억 9,000", "date": "12.16", "rate": "92.7%", "isNew": true}, {"name": "엄궁2차한신", "kind": "월세", "area": "84.9㎡", "floor": "1층", "year": "1999년 입주(28년차)", "dong": "엄궁동", "price": "65만원/월 · 보증 1,000만", "date": "12.15", "rate": "—", "isNew": false}], "url": "https://osil.kr/?r=26530", "apt": "26530|엄궁역 트라비스 하늘채", "lat": 35.127754, "lng": 128.971483}, "feeMax": 960, "feeShort": "880~960만", "mx": 73.0, "my": 77.0, "short": "트라비스", "stay": false, "mealOk": false, "highFee": false}, {"id": "552562", "img": "img/apt-4.jpg", "region": "부산", "district": "연제구", "districtFull": "부산 연제구", "osilCode": "26470", "name": "연제갤러리자이", "type": "아파트", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 550만", "일비 1만", "경력무관"], "sub": "계약 수수료 550만 · 일비 1만원 · 경력무관", "location": "부산 연제구 연산동 1122-2", "office": "모델하우스 · 부산 수영구 망미동 640-14", "fee": "팀원 380만원 · 팀장 170만원", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 엠비 · 시행·시공 GS건설", "contactName": "전준우 본부장", "contactPhone": "010-3067-9004", "points": ["연산역 7번출구 도보 4분 · 청약 가장 많이 나간 현장", "계약금 1,000만원(1차) · 중도금 무이자 · 옵션 대부분 무상", "광고비 50% 지원 · 즉시 투입", "모델하우스 문의 051-791-1000"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/552562/", "osil": {"code": "26470", "district": "연제구", "districtFull": "부산 연제구", "count84": 4, "kpi": {"price": "5억 5,000", "rate": "74.3%", "name": "레이카운티(2단지)", "kind": "전세", "isNew": false}, "rows": [{"name": "레이카운티(2단지)", "kind": "전세", "area": "84.8㎡", "floor": "19층", "year": "2023년 입주(4년차)", "dong": "거제동", "price": "5억 5,000", "date": "12.16", "rate": "74.3%", "isNew": false}, {"name": "더샵파크시티", "kind": "전세", "area": "85㎡", "floor": "12층", "year": "2015년 입주(12년차)", "dong": "연산동", "price": "4억 4,000", "date": "12.16", "rate": "98.9%", "isNew": false}], "url": "https://osil.kr/?r=26470", "lat": 35.19055, "lng": 129.08007, "z": 5}, "feeMax": 550, "feeShort": "550만", "mx": 81.0, "my": 74.0, "short": "갤러리자이", "stay": false, "mealOk": false, "highFee": false}, {"id": "551837", "img": "img/officetel-1.jpg", "region": "부산", "district": "부산진구", "districtFull": "부산 부산진구", "osilCode": "26230", "name": "아뜰리에933", "type": "오피스텔", "hot": true, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 2,000만", "숙소비 30만", "일비 1만"], "sub": "계약 수수료 2,000만 · 숙소비 30만 · 일비 1만원 · 경력무관", "location": "부산 부산진구 양정동 406-5", "office": "상가 홍보관 · 중앙대로 933 (양정동)", "fee": "팀 2,000만원 (팀장 700 / 직원 1,300 · 주 1회)", "dayPay": "10,000원", "stayPay": "300,000원 (타지역 거주자)", "meal": "미제공", "career": "경력무관", "org": "대행 하임그룹 · 시행·시공 대성문", "contactName": "김용성 본부장", "contactPhone": "010-9434-8333", "points": ["2025년 12월 준공 · 총 230세대 (아파트 72·오피스텔 158)", "전용 84㎡ 주거용 오피스텔", "분양가 2억 할인 · 잔금 30% 4년 유예 · 선납할인 약 5,600만원", "풀옵션 · 광고비 50% 선지원"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551837/", "osil": {"code": "26230", "district": "부산진구", "districtFull": "부산 부산진구", "count84": 8, "kpi": {"price": "3억 8,000", "rate": "65.5%", "name": "가야역롯데캐슬스카이엘", "kind": "전세", "isNew": false}, "rows": [{"name": "가야역롯데캐슬스카이엘", "kind": "전세", "area": "84.8㎡", "floor": "3층", "year": "2026년 입주(1년차)", "dong": "가야동", "price": "3억 8,000", "date": "12.17", "rate": "65.5%", "isNew": false}, {"name": "서면지원더뷰파크", "kind": "전세", "area": "84.3㎡", "floor": "7층", "year": "2021년 입주(6년차)", "dong": "부암동", "price": "3억 7,000", "date": "12.16", "rate": "88.1%", "isNew": false}], "url": "https://osil.kr/?r=26230", "apt": "26230|아틀리에933", "lat": 35.173544, "lng": 129.070686}, "feeMax": 2000, "feeShort": "팀 2,000만", "mx": 78.0, "my": 80.0, "short": "아뜰리에933", "stay": true, "mealOk": false, "highFee": true}, {"id": "553731", "img": "img/apt-2.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "와이즈 오르테가1642", "type": "아파트", "hot": false, "roles": ["팀장", "팀원"], "roleText": "팀장 · 팀원", "condChips": ["수수료 750만", "숙소비 20만", "일비 1만", "중식"], "sub": "팀 수수료 750만 · 숙소비 20만 · 일비 1만원 · 중식 제공", "location": "대전 중구 문창동 42-4 일원", "office": "홍보관 · 대전 유성구 용계동 669-9", "fee": "팀 750만원 (팀장 250 / 직원 500) · 한 달 두 번 결재", "dayPay": "10,000원", "stayPay": "200,000원", "meal": "중식 제공", "career": "경력무관", "org": "대행 와이앤제이 컴퍼니 · 시행 (주)와이즈클래스케이 · 시공 대우산업개발 · 신탁 코리아신탁", "contactName": "조국희 본부장", "contactPhone": "010-5691-7942", "points": ["1,642세대 · 12월 18일 그랜드 오픈 (계약서 발행 가능)", "10년 민간임대 — 26평 2억대 · 36평 3억대", "유보 없음 · 한 달 두 번 결재 · 초반 시상 추가수수료", "숙소비 20만원 · 일비 1만원 · 중식 제공 · 광고비 80억 책정"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553731/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "lat": 36.32106, "lng": 127.43265, "z": 5}, "feeMax": 750, "feeShort": "팀 750만", "mx": 40.5, "my": 51.0, "short": "와이즈", "stay": true, "mealOk": true, "highFee": false}, {"id": "551554", "img": "img/apt-1.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "서대전 성원상떼빌", "type": "아파트", "hot": true, "roles": ["본부장", "팀장"], "roleText": "본부장 · 팀장", "condChips": ["수수료 1,220만", "숙소비 30만", "일비 2만"], "sub": "본부 수수료 1,220만 · 숙소비 30만 · 일비 2만원", "location": "대전 중구 유천동 332-28", "office": "현장 및 홍보관 · 대전 중구 유천동 332-28", "fee": "본부 1,220만원 (팀장 170 / 팀장 350 / 직원 700)", "dayPay": "20,000원", "stayPay": "300,000원", "meal": "미제공", "career": "경력무관", "org": "대행 굿플랜파트너스 · 시행 베네치아홀딩스 · 시공 성원건설", "contactName": "관리자", "contactPhone": "010-9091-0720", "points": ["10년 장기 민간임대 · 508세대 · 사업승인 완료 · 토지 100%", "확정 임대가 — 보증금 7,900~1억 1천 / 월 28~49만원", "수수료 익일지급(유보없음) · 계약자 소개비 100% 지원", "대전도시철도 2호선 버드내네거리역 역세권 · 10년 후 시세 80% 매입"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/551554/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "lat": 36.31494, "lng": 127.3917, "z": 5}, "feeMax": 1220, "feeShort": "본부 1,220만", "mx": 45.0, "my": 59.0, "short": "성원상떼빌", "stay": true, "mealOk": false, "highFee": true}, {"id": "553388", "img": "img/apt-3.jpg", "region": "대전", "district": "중구", "districtFull": "대전 중구", "osilCode": "30140", "name": "오룡역 효성해링턴", "type": "아파트", "hot": false, "roles": ["팀원"], "roleText": "팀원", "condChips": ["수수료 530~800만", "일비 1만", "경력무관"], "sub": "계약 수수료 530~800만 · 일비 1만원 · 경력무관", "location": "대전 중구 용두동 722-1 일원", "office": "모델하우스 · 대전 중구 용두동 112-10 (오룡역 오룡약국 옆)", "fee": "530~800만원 (팀장 수수료는 개별 문의)", "dayPay": "10,000원", "stayPay": "미제공", "meal": "미제공", "career": "경력무관", "org": "대행 Clk · 시행 (주)와이지개발 · 시공 진흥기업 · 신탁 한국투자부동산신탁", "contactName": "이미경", "contactPhone": "010-9735-0521", "points": ["2029년 6월 준공 예정 · 총 427세대(84 타입) · 지하5층~지상26층 5개동", "계약금 500만원 정액제 · 계약자 축하금 2,000만원+@", "수수료 100% 익일지급 · 개인광고 50% 지원", "모델하우스 오룡역 앞 이전 — 현장이 바로 보임"], "posted": "2026-12-18", "link": "https://www.bunyangline.com/recruit/view/553388/", "osil": {"code": "30140", "district": "중구", "districtFull": "대전 중구", "count84": 1, "kpi": {"price": "6억 9,000", "rate": "71.1%", "name": "센트럴파크3단지", "kind": "매매", "isNew": false}, "rows": [{"name": "센트럴파크3단지", "kind": "매매", "area": "123.6㎡", "floor": "4층", "year": "2007년 입주(20년차)", "dong": "문화동", "price": "6억 9,000", "date": "12.16", "rate": "71.1%", "isNew": false}, {"name": "목동더샵리슈빌", "kind": "전세", "area": "60㎡", "floor": "15층", "year": "2022년 입주(5년차)", "dong": "목동", "price": "3억 5,000", "date": "12.17", "rate": "97.2%", "isNew": false}], "url": "https://osil.kr/?r=30140", "apt": "30140|해링턴플레이스 오룡역", "lat": 36.330608, "lng": 127.406402}, "feeMax": 800, "feeShort": "530~800만", "mx": 49.0, "my": 53.0, "short": "오룡역", "stay": false, "mealOk": false, "highFee": false}];
 
   var PARTNERS = [
     {
@@ -190,6 +190,7 @@
     tag: 'all',
     sort: 'hot',
     q: '',
+    mapQ: '',
     mapSel: null,
     selectedId: null,
     calc: { deals: 3, fee: 500, days: 22 },
@@ -468,6 +469,12 @@
     var listFav = document.getElementById('favToggleList');
     if (listFav) { listFav.classList.toggle('on', on); listFav.setAttribute('aria-pressed', String(on)); }
     $$('.fav-toggle .fav-count').forEach(function (c) { c.textContent = favCount; });
+    var mapBtn = document.getElementById('btnMapPc');
+    if (mapBtn) {
+      var mapOn = state.view === 'map';
+      mapBtn.classList.toggle('is-active', mapOn);
+      mapBtn.setAttribute('aria-pressed', String(mapOn));
+    }
     syncRegionNav();
   }
 
@@ -1262,65 +1269,252 @@
     syncSearchUI();
   }
 
-  /* ---------------- map ---------------- */
+  /* ---------------- map (전체화면 카카오지도 · osil.kr/map 스타일) ---------------- */
+
+  var KAKAO_APPKEY = '35a23b7ddfc23ccc1138c6d9f0ddc055';
+  var mapState = { maps: null, map: null, overlays: [], ready: false, loading: false, failed: false };
+  var kakaoLoadPromise = null;
+
+  function siteCoords(s) {
+    var o = s && s.osil;
+    if (o && typeof o.lat === 'number' && typeof o.lng === 'number') return { lat: o.lat, lng: o.lng };
+    return null;
+  }
 
   function mapPins() {
-    var list = allSites();
+    var list = allSites().filter(function (s) { return !!siteCoords(s); });
     if (state.region !== '전국') list = list.filter(function (s) { return regionMatches(s.region, state.region); });
+    var q = (state.mapQ || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter(function (s) {
+        return [s.name, s.region, s.district || '', s.districtFull || '', s.type || '', s.short || '', s.feeShort || ''].join(' ').toLowerCase().indexOf(q) > -1;
+      });
+    }
     return list;
   }
 
-  function renderMap() {
-    var pins = mapPins();
-    var all = allSites();
-    if (!pins.length) pins = all;
-    if (!state.mapSel || !findSite(state.mapSel)) state.mapSel = (state.selectedId && findSite(state.selectedId)) ? state.selectedId : pins[0].id;
-    var sel = findSite(state.mapSel);
-    if (state.region !== '전국' && !regionMatches(sel.region, state.region)) { sel = pins[0]; state.mapSel = sel.id; }
+  function loadKakaoSdk() {
+    if (window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function') {
+      return new Promise(function (resolve, reject) {
+        try { window.kakao.maps.load(function () { resolve(window.kakao.maps); }); }
+        catch (e) { reject(e); }
+      });
+    }
+    if (kakaoLoadPromise) return kakaoLoadPromise;
+    kakaoLoadPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KAKAO_APPKEY + '&autoload=false';
+      s.async = true;
+      s.onload = function () {
+        if (window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function') {
+          window.kakao.maps.load(function () { resolve(window.kakao.maps); });
+        } else { reject(new Error('kakao maps unavailable')); }
+      };
+      s.onerror = function () { reject(new Error('kakao sdk blocked')); };
+      document.head.appendChild(s);
+    });
+    kakaoLoadPromise.catch(function () { kakaoLoadPromise = null; });
+    return kakaoLoadPromise;
+  }
 
-    var regionHtml = REGIONS.map(function (r) {
-      return '<button class="rtab' + (state.region === r ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.region === r) + '" data-region="' + esc(r) + '">' +
-        esc(r) + '<span class="cnt">' + regionCount(r) + '</span></button>';
-    }).join('');
+  function initKakaoMap(maps) {
+    var el = document.getElementById('kakaoMap');
+    if (!el) return;
+    mapState.maps = maps;
+    if (mapState.map) {
+      try { mapState.map.relayout(); } catch (e) {}
+      mapState.ready = true;
+      return;
+    }
+    el.innerHTML = '';
+    mapState.map = new maps.Map(el, { center: new maps.LatLng(36.3, 127.8), level: 13, draggable: true, scrollwheel: true });
+    try { mapState.map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT); } catch (e) {}
+    mapState.ready = true;
+    mapState.failed = false;
+  }
 
-    content.innerHTML = '' +
-      '<div class="view">' +
-      '  <div class="map-layout">' +
-      '    <section class="map-panel">' +
-      '      <div class="section-head" style="margin-top:0"><h2 class="section-title">🗺️ 오실 실거래 연계 지도</h2><span class="section-sub">핀을 눌러 비교 · ' + pins.length + '곳</span></div>' +
-      '      <div class="region-tabs map-region-tabs" role="tablist" aria-label="지역 필터">' + regionHtml + '</div>' +
-      '      <div class="map-box" id="mapBox">' +
-      '        <svg class="map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '          <rect class="rgn" x="12" y="7" width="35" height="31" rx="13" />' +
-      '          <rect class="rgn" x="34" y="42" width="25" height="24" rx="11" />' +
-      '          <rect class="rgn" x="55" y="44" width="20" height="29" rx="10" />' +
-      '          <rect class="rgn" x="68" y="64" width="23" height="29" rx="12" />' +
-      '          <path class="river" d="M-2 40 Q18 34 28 42 T50 46 Q64 50 78 42 T102 48" />' +
-      '        </svg>' +
-      '        <span class="region-label" style="left:21%;top:11.5%">서울</span>' +
-      '        <span class="region-label" style="left:38%;top:45%">대전</span>' +
-      '        <span class="region-label" style="left:60%;top:47%">대구</span>' +
-      '        <span class="region-label" style="left:72%;top:67%">부산</span>' +
-               pins.map(function (s) {
-                 var on = s.id === sel.id;
-                 return '<button class="pin' + (on ? ' is-selected' : '') + '" style="left:' + s.mx + '%;top:' + s.my + '%" type="button" data-pin="' + esc(s.id) + '" aria-label="' + esc(s.name + ' ' + s.region + ' ' + (s.district || '')) + '" aria-pressed="' + on + '">' +
-                   '<span class="pin-dot"></span><span class="pin-label">' + esc(s.short || s.name.slice(0, 5)) + '</span></button>';
-               }).join('') +
-      '      </div>' +
-      '      <div class="map-legend">' +
-      '        <span><i class="legend-dot"></i>현장</span>' +
-      '        <span><i class="legend-dot gold"></i>선택한 현장</span>' +
-      '        <span>서울 ' + regionCount('서울') + ' · 대구 ' + regionCount('대구') + ' · 부산 ' + regionCount('부산') + ' · 대전 ' + regionCount('대전') + '</span>' +
-      '      </div>' +
-      '    </section>' +
-      '    <aside class="map-detail" aria-label="선택 현장 시세비교">' +
-      '      <div class="detail-body">' + detailHtml(sel) + '</div>' +
-      '      <div style="padding:0 16px 16px"><button class="btn-primary" type="button" data-open-site="' + esc(sel.id) + '">모집 조건 보기 · 지원하기 →</button></div>' +
-      '    </aside>' +
+  function clearMapOverlays() {
+    mapState.overlays.forEach(function (ov) { try { ov.setMap(null); } catch (e) {} });
+    mapState.overlays = [];
+  }
+
+  function updateMapOverlays(pins) {
+    clearMapOverlays();
+    if (!mapState.ready || !mapState.map || !mapState.maps) return;
+    var maps = mapState.maps;
+    pins.forEach(function (s) {
+      var c = siteCoords(s);
+      if (!c) return;
+      var on = s.id === state.mapSel;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kmap-pin-btn' + (on ? ' is-selected' : '');
+      btn.setAttribute('data-map-pin', s.id);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', s.name + ' ' + (s.feeShort || '') + ' 현장 요약 카드 열기');
+      btn.innerHTML = '<span class="kmap-pin-dot"></span><span class="kmap-pin-name">' + esc(s.short || s.name) + '</span><span class="kmap-pin-fee">' + esc(s.feeShort || '수수료 협의') + '</span>';
+      var overlay = new maps.CustomOverlay({
+        content: btn,
+        position: new maps.LatLng(c.lat, c.lng),
+        xAnchor: 0.5,
+        yAnchor: 1.12,
+        zIndex: on ? 12 : 5
+      });
+      overlay.setMap(mapState.map);
+      mapState.overlays.push(overlay);
+    });
+  }
+
+  function fitMapToPins(pins) {
+    if (!mapState.ready || !mapState.map || !mapState.maps) return;
+    var maps = mapState.maps;
+    if (!pins.length) {
+      mapState.map.setCenter(new maps.LatLng(36.3, 127.8));
+      mapState.map.setLevel(13);
+      return;
+    }
+    if (pins.length === 1) {
+      var c1 = siteCoords(pins[0]);
+      mapState.map.setCenter(new maps.LatLng(c1.lat, c1.lng));
+      mapState.map.setLevel(5);
+      return;
+    }
+    var bounds = new maps.LatLngBounds();
+    pins.forEach(function (s) { var c = siteCoords(s); if (c) bounds.extend(new maps.LatLng(c.lat, c.lng)); });
+    var card = document.getElementById('mapCard');
+    var padLeft = card && !card.hidden ? 420 : 70;
+    try { mapState.map.setBounds(bounds, 80, 70, 70, padLeft); } catch (e) {}
+  }
+
+  function mapCardHTML(s) {
+    return '' +
+      '<div class="kmap-card-head">' +
+      '  <button class="kmap-card-back" type="button" data-map-back="1">← 뒤로가기</button>' +
+      '  <span class="kmap-card-region">' + esc(s.region) + ' · ' + esc(s.district || '') + '</span>' +
+      '</div>' +
+      '<div class="kmap-card-photo"><img src="' + esc(sitePhoto(s)) + '" alt="' + esc(s.name) + ' 예시 사진" decoding="async" /></div>' +
+      '<div class="kmap-card-body">' +
+      '  <div class="kmap-card-badges">' +
+      '    <span class="bd bd-type">' + esc(s.type || '아파트') + '</span>' +
+           (s.hot ? '<span class="bd bd-hot">HOT 현장</span>' : '') +
       '  </div>' +
-         footerHTML() +
+      '  <h3 class="kmap-card-title">' + esc(s.name) + ' ' + esc(s.roleText) + ' 모집</h3>' +
+      '  <p class="kmap-card-loc">📍 ' + esc(s.location || s.districtFull || '') + '</p>' +
+      '  <div class="kmap-card-fee"><span>수수료</span><b>' + esc(s.feeShort || '수수료 협의') + '</b></div>' +
+      '  <p class="kmap-card-sub">' + esc(s.sub || '') + '</p>' +
+      '  <div class="kmap-card-btns">' +
+      '    <button class="btn-primary" type="button" data-map-detail="' + esc(s.id) + '">현장 상세 보기 →</button>' +
+      '    <a class="btn-gold" href="' + esc(osilMapUrl(s)) + '" target="_blank" rel="noopener">오실 실거래 지도로 보기 →</a>' +
+      '  </div>' +
       '</div>';
-    syncSearchUI();
+  }
+
+  function renderMapCard(s) {
+    var card = document.getElementById('mapCard');
+    if (!card) return;
+    if (!s) { card.hidden = true; card.innerHTML = ''; return; }
+    card.innerHTML = mapCardHTML(s);
+    card.hidden = false;
+    card.scrollTop = 0;
+  }
+
+  function showMapNotice(html) {
+    var n = document.getElementById('mapNotice');
+    if (!n) return;
+    if (!html) { n.hidden = true; n.innerHTML = ''; return; }
+    n.innerHTML = html;
+    n.hidden = false;
+  }
+
+  function kakaoFailHTML(pins) {
+    return '' +
+      '<h2>카카오지도를 불러오지 못했어요</h2>' +
+      '<p>현재 도메인 <code>' + esc(location.origin) + '</code>이(가) 카카오 디벨로퍼스 앱(오실)의 Web 플랫폼 도메인에 등록돼 있지 않아 지도 타일이 차단(401 domain mismatched)됐어요.</p>' +
+      '<p>카카오 디벨로퍼스 &gt; 내 애플리케이션 &gt; 앱 설정 &gt; 플랫폼 &gt; Web 사이트에 <code>https://asdf386666-commits.github.io</code>를 등록하면 이 화면이 바로 카카오지도로 열립니다.</p>' +
+      (pins.length ? '<div class="kmap-notice-list">' + pins.map(function (s) {
+        return '<button type="button" class="kmap-notice-site" data-map-detail="' + esc(s.id) + '">' + esc(s.name) + ' · ' + esc(s.feeShort || '수수료 협의') + '</button>';
+      }).join('') + '</div>' : '') +
+      '<button class="btn-secondary" type="button" data-map-home="1">← 현장 목록으로</button>';
+  }
+
+  function mapSelect(id) {
+    var s = findSite(id);
+    if (!s) return;
+    state.mapSel = id;
+    renderMapCard(s);
+    updateMapOverlays(mapPins());
+    var c = siteCoords(s);
+    if (c && mapState.ready && mapState.map && mapState.maps) {
+      try { mapState.map.panTo(new mapState.maps.LatLng(c.lat, c.lng)); } catch (e) {}
+    }
+  }
+
+  function mapBack() {
+    state.mapSel = null;
+    renderMapCard(null);
+    updateMapOverlays(mapPins());
+    fitMapToPins(mapPins());
+  }
+
+  function toggleMapView() {
+    if (state.view === 'map') setView('recruit');
+    else setView('map');
+  }
+
+  function renderMap() {
+    var screen = document.getElementById('mapScreen');
+    if (!screen) return;
+    screen.hidden = false;
+    document.body.classList.add('map-open');
+    var input = document.getElementById('mapSearchInput');
+    if (input && input.value !== state.mapQ) input.value = state.mapQ;
+    var clear = document.getElementById('mapSearchClear');
+    if (clear) clear.hidden = !state.mapQ;
+    syncRegionNav();
+
+    var pins = mapPins();
+    var countEl = document.getElementById('mapCount');
+    if (countEl) countEl.textContent = pins.length + '곳';
+
+    if (!state.mapSel || !pins.some(function (s) { return s.id === state.mapSel; })) {
+      var prefer = (state.selectedId && pins.some(function (s) { return s.id === state.selectedId; })) ? state.selectedId : (pins[0] ? pins[0].id : null);
+      state.mapSel = prefer;
+    }
+    renderMapCard(state.mapSel ? findSite(state.mapSel) : null);
+
+    if (!pins.length) {
+      showMapNotice('<h2>선택한 지역에 등록된 현장이 없어요</h2><p>다른 지역을 고르거나 전국으로 돌아가 보세요.</p><button class="btn-secondary" type="button" data-map-home="1">← 현장 목록으로</button>');
+      clearMapOverlays();
+      return;
+    }
+
+    if (mapState.ready && mapState.map) {
+      showMapNotice(null);
+      try { mapState.map.relayout(); } catch (e) {}
+      updateMapOverlays(pins);
+      fitMapToPins(pins);
+      return;
+    }
+
+    if (mapState.failed) {
+      showMapNotice(kakaoFailHTML(pins));
+      return;
+    }
+
+    showMapNotice('<p class="kmap-notice-loading">카카오지도를 불러오는 중…</p>');
+    if (!mapState.loading) {
+      mapState.loading = true;
+      loadKakaoSdk().then(function (maps) {
+        mapState.loading = false;
+        if (state.view !== 'map') return;
+        initKakaoMap(maps);
+        renderMap();
+      }, function () {
+        mapState.loading = false;
+        mapState.failed = true;
+        if (state.view === 'map') renderMap();
+      });
+    }
   }
 
   /* ---------------- tools ---------------- */
@@ -1442,12 +1636,8 @@
         if (detailOverlay && detailOverlay.classList.contains('is-open') && state.selectedId) fillDetailModal(state.selectedId);
       } else if (state.mobDetailId) renderMobDetail(state.mobDetailId);
     } else if (state.view === 'map') {
-      var m = content.querySelector('.map-detail');
-      var s = findSite(state.mapSel);
-      if (m && s) {
-        m.outerHTML = '<aside class="map-detail" aria-label="선택 현장 시세비교"><div class="detail-body">' + detailHtml(s) + '</div>' +
-          '<div style="padding:0 16px 16px"><button class="btn-primary" type="button" data-open-site="' + esc(s.id) + '">모집 조건 보기 · 지원하기 →</button></div></aside>';
-      }
+      var ms = findSite(state.mapSel);
+      if (ms) renderMapCard(ms);
     }
   }
 
@@ -1459,9 +1649,16 @@
     state.view = view;
     savePrefs();
     updateHeaderBits();
-    if (view === 'recruit') renderRecruit();
-    else if (view === 'map') renderMap();
-    else renderTools();
+    var mapScreen = document.getElementById('mapScreen');
+    if (view === 'map') {
+      if (mapScreen) mapScreen.hidden = false;
+      renderMap();
+    } else {
+      if (mapScreen) mapScreen.hidden = true;
+      document.body.classList.remove('map-open');
+      if (view === 'recruit') renderRecruit();
+      else renderTools();
+    }
     if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
   }
 
@@ -1705,6 +1902,20 @@
   var clearMob = document.getElementById('clearSearchMob');
   if (clearMob && searchMob) clearMob.addEventListener('click', function () { onSearchInput(''); searchMob.focus(); });
 
+  // 지도 화면 검색 (전체화면 카카오지도 마커 필터)
+  var mapSearch = document.getElementById('mapSearchInput');
+  if (mapSearch) mapSearch.addEventListener('input', function () {
+    state.mapQ = mapSearch.value || '';
+    if (state.view === 'map') renderMap();
+  });
+  var mapSearchClear = document.getElementById('mapSearchClear');
+  if (mapSearchClear && mapSearch) mapSearchClear.addEventListener('click', function () {
+    state.mapQ = '';
+    mapSearch.value = '';
+    if (state.view === 'map') renderMap();
+    mapSearch.focus();
+  });
+
   // 레이아웃 전환
   var btnLayoutPc = document.getElementById('btnLayoutPc');
   var btnLayoutMob = document.getElementById('btnLayoutMob');
@@ -1784,6 +1995,15 @@
       return;
     }
     if (!t.closest('.regionnav')) closeRegionNav();
+    if ((el = t.closest('[data-map-toggle]'))) { toggleMapView(); return; }
+    if ((el = t.closest('[data-map-home]'))) { setView('recruit'); return; }
+    if ((el = t.closest('[data-map-back]'))) { mapBack(); return; }
+    if ((el = t.closest('[data-map-pin]'))) { mapSelect(el.dataset.mapPin); return; }
+    if ((el = t.closest('[data-map-detail]'))) {
+      var mdid = el.dataset.mapDetail;
+      if (isPC()) openDetailModal(mdid); else openMobDetail(mdid);
+      return;
+    }
     if ((el = t.closest('[data-fav]'))) { e.preventDefault(); e.stopPropagation(); toggleSave(el.dataset.fav); return; }
     if ((el = t.closest('[data-fav-id]'))) { e.preventDefault(); toggleSave(el.dataset.favId); return; }
     if ((el = t.closest('[data-share-id]'))) { var sh = findSite(el.dataset.shareId); shareSite(sh); return; }
@@ -1810,11 +2030,7 @@
       }
       return;
     }
-    if ((el = t.closest('[data-pin]'))) {
-      state.mapSel = el.dataset.pin;
-      renderMap();
-      return;
-    }
+    if ((el = t.closest('[data-pin]'))) { mapSelect(el.dataset.pin); return; }
     if ((el = t.closest('[data-region]'))) {
       state.region = el.dataset.region;
       savePrefs();
@@ -1849,6 +2065,11 @@
       if (openNavPanel.length) { closeRegionNav(); return; }
       var openOvs = $$('.overlay.is-open');
       if (openOvs.length) { closeOverlay(openOvs[openOvs.length - 1]); return; }
+      if (state.view === 'map') {
+        var mc = document.getElementById('mapCard');
+        if (mc && !mc.hidden) { mapBack(); return; }
+        setView('recruit'); return;
+      }
       if (state.mobDetailId) { closeMobDetail(); return; }
       return;
     }
@@ -1886,6 +2107,7 @@
     resizeTimer = setTimeout(function () {
       applyAutoLayout();
       if (state.view === 'recruit') bestSyncOverflow();
+      else if (state.view === 'map' && mapState.ready && mapState.map) { try { mapState.map.relayout(); } catch (e) {} }
     }, 140);
   });
 

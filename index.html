@@ -92,6 +92,9 @@
         </button>
         <div class="regionnav-panel" id="regionNavPcPanel" role="listbox" aria-label="지역 선택" hidden></div>
       </div>
+      <button class="mapnav-btn" id="btnMapPc" type="button" data-map-toggle="1" aria-pressed="false" aria-label="지도로 보기" title="오실처럼 전체화면 카카오지도로 현장 보기">
+        <span class="mapnav-emoji" aria-hidden="true">🗺️</span><span>지도로 보기</span>
+      </button>
       <div class="pc-actions">
         <div class="pc-util-row" id="authAreaPc">
           <button class="util-link" id="btnLoginPc" type="button" data-auth-open="login">로그인</button>
@@ -150,6 +153,29 @@
   </header>
 
   <main class="content" id="content" tabindex="-1"></main>
+
+  <!-- ===================== 전체화면 카카오지도 (PC 헤더 🗺️ 지도로 보기 · osil.kr/map 스타일) ===================== -->
+  <div class="mapscreen" id="mapScreen" hidden aria-label="분양라운지 현장 지도">
+    <div class="kmap-canvas" id="kakaoMap" aria-label="카카오지도"></div>
+    <div class="kmap-top">
+      <button class="kmap-home" type="button" data-map-home="1" aria-label="현장 목록으로 돌아가기">🏠 분양라운지 홈</button>
+      <div class="regionnav kmap-regionnav" id="regionNavMap">
+        <button class="regionnav-btn" type="button" data-regionnav-toggle="1" aria-haspopup="listbox" aria-expanded="false" aria-controls="regionNavMapPanel">
+          <span class="regionnav-cta"><span class="regionnav-cta-full"><span class="regionnav-pin" aria-hidden="true">📍</span>지역 선택</span><span class="regionnav-cta-short">📍 지역 선택</span></span>
+          <span class="regionnav-cur"><span class="regionnav-label" data-region-label>전국</span><span class="regionnav-caret" aria-hidden="true">▾</span></span>
+        </button>
+        <div class="regionnav-panel" id="regionNavMapPanel" role="listbox" aria-label="지역 선택" hidden></div>
+      </div>
+      <div class="kmap-search">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="mapSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="현장명 · 지역 검색" aria-label="지도 현장 검색" />
+        <button class="icon-btn kmap-search-clear" id="mapSearchClear" type="button" aria-label="검색어 지우기" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <span class="kmap-count" id="mapCount" aria-live="polite"></span>
+    </div>
+    <aside class="kmap-card" id="mapCard" hidden aria-label="선택한 현장 요약"></aside>
+    <div class="kmap-notice" id="mapNotice" hidden aria-live="polite"></div>
+  </div>
 
   <!-- ===================== 모바일 상세 화면 ===================== -->
   <section class="mob-detail" id="mobDetail" hidden aria-label="현장 상세">
