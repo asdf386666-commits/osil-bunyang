@@ -982,12 +982,12 @@
         '<div class="info-row"><span class="info-k">모집 분야</span><span class="info-v">' + esc(s.roleText) + '</span></div>' +
         '<div class="info-row"><span class="info-k">근무 조건</span><span class="info-v">' + esc(s.fee) + '<small>일비 ' + esc(s.dayPay) + ' · 숙소비 ' + esc(s.stayPay) + ' · ' + esc(s.career) + '</small></span></div>' +
       '</div>' +
-      widgetHTML(s) +
       '<section class="points">' +
         '<h2>현장 특징</h2><ul>' + points + '</ul>' +
         '<p class="org-line">' + esc(s.org) + (s.posted ? ' · 공고 ' + esc(s.posted) : '') + '</p>' +
         (s.link ? '<a class="src-link" href="' + esc(s.link) + '" target="_blank" rel="noopener">분양라인 원문 공고 보기 ↗</a>' : '') +
       '</section>' +
+      widgetHTML(s) +
       (appliedNow ? '<div class="applied-note">✓ 지원 완료' + (who ? ' · ' + who : '') + (rec && rec.msg ? ' — ' + esc(rec.msg) : '') + '</div>' : '') +
       '<div class="panel-tools">' +
         '<button class="btn-line' + (saved ? ' on' : '') + '" type="button" data-fav-id="' + esc(s.id) + '" aria-pressed="' + saved + '">' + heartSvg() + '<span>' + (saved ? '관심 해제' : '관심 담기') + '</span></button>' +

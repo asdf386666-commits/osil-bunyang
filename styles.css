@@ -1264,21 +1264,21 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
 .btn-gold:active { transform: scale(0.98); }
 .w-note { margin: 9px 0 0; font-size: 11px; color: var(--quiet); line-height: 1.55; }
 
-.points { margin-top: 14px; }
-.points h2 { font-size: 13.5px; font-weight: 800; margin: 0 0 7px; }
+.points { margin-top: 16px; }
+.points h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 9px; }
 .points ul { list-style: none; margin: 0; padding: 0; }
-.points li { position: relative; padding-left: 13px; font-size: 12.5px; line-height: 1.6; margin-bottom: 4px; }
+.points li { position: relative; padding-left: 15px; font-size: 15px; line-height: 1.65; margin-bottom: 6px; }
 .points li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 7px;
-  width: 5px;
-  height: 5px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--gold2);
 }
-.org-line { margin-top: 9px; font-size: 11.5px; color: var(--quiet); line-height: 1.55; }
+.org-line { margin-top: 10px; font-size: 12.5px; color: var(--quiet); line-height: 1.6; }
 .src-link {
   display: inline-flex;
   align-items: center;
