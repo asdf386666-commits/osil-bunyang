@@ -794,16 +794,19 @@
   function heroHTML() {
     return '' +
       '<a class="hero mob-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" aria-label="오실 오늘의 실거래 — osil.kr 열기">' +
-      '  <div class="hero-t">오실 오늘의 실거래</div>' +
-      '  <div class="hero-s">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</div>' +
-      '  <div class="hero-s dim">내 현장 지역 실거래, 매일 아침 확인하세요<span class="hero-go">osil.kr →</span></div>' +
+      '  <img class="osil-logo" src="img/osil-mark.jpg?v=29" width="40" height="40" alt="오실" decoding="async" />' +
+      '  <span class="hero-body">' +
+      '    <span class="hero-t">오실 오늘의 실거래</span>' +
+      '    <span class="hero-s">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
+      '    <span class="hero-s dim">내 현장 지역 실거래, 매일 아침 확인하세요<span class="hero-go">osil.kr →</span></span>' +
+      '  </span>' +
       '</a>';
   }
 
   function bannerHTML() {
     return '' +
       '<a class="osil-banner pc-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" style="margin-bottom:12px">' +
-      '  <span class="osil-logo" aria-hidden="true">오실</span>' +
+      '  <img class="osil-logo" src="img/osil-mark.jpg?v=29" width="40" height="40" alt="오실" loading="lazy" decoding="async" />' +
       '  <span class="osil-banner-txt">' +
       '    <strong>오늘 실거래, 오실에서 확인</strong>' +
       '    <span>' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건 · ' + esc(NATIONAL.period) + ' 계약분</span>' +

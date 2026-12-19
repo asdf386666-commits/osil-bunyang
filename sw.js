@@ -31,7 +31,8 @@ var CORE = [
   'img/apt-3.jpg',
   'img/apt-4.jpg',
   'img/officetel-1.jpg',
-  'img/mixed-1.jpg'
+  'img/mixed-1.jpg',
+  'img/osil-mark.jpg'
 ];
 
 /* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=29 등)를 뺀 파일 이름으로 판단한다. */
