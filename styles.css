@@ -2184,163 +2184,341 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 }
 
 /* =========================================================
-   로그인 모달 — A안 화이트 카드형 + 골드 버튼 (v42 · 2026-12-19)
-   로고·제목 가운데 정렬, 큰 번호 입력칸, 골드 '시작하기' 버튼
+   로그인 모달 — 3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN (v43 · 2026-12-19)
+   딥 로열 블루(#0c2c5f→#153b79) · 옐로 골드(#e5be49) · 화이트 카드
    ========================================================= */
 .sheet.sheet-auth {
-  max-width: 420px;
+  max-width: 410px;
   border-radius: 22px;
   background: #fff;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 .auth-card {
   position: relative;
-  padding: 26px 24px 20px;
-  text-align: center;
+  padding: 22px 20px 18px;
   background: #fff;
+  text-align: left;
 }
 .auth-card .auth-close {
   position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #8b97a8;
-  font-size: 18px;
-}
-.auth-card .auth-close:hover {
-  background: #f1f4f8;
-  color: #0c2c5f;
-}
-.auth-brand {
-  display: flex;
+  right: 16px;
+  top: 16px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  color: var(--navy);
+  border: 0;
+  border-radius: 50%;
+  background: #f1f4f9;
+  color: #7c8a9e;
   font-size: 15px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  line-height: 1;
 }
-.auth-brand img {
+.auth-card .auth-close:hover { background: #e6ebf3; color: #0c2c5f; }
+
+.auth-head-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-right: 42px;
+  margin-bottom: 16px;
+}
+.auth-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
 }
+.auth-head-txt { min-width: 0; }
 .auth-card .auth-title {
-  margin: 14px 0 0;
-  color: var(--navy);
-  font-size: 22px;
+  margin: 0;
+  color: #0c2c5f;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1.3;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
 }
 .auth-sub {
-  margin: 6px 0 0;
-  color: #6d7a8e;
-  font-size: 12.5px;
+  margin: 3px 0 0;
+  color: #7a8799;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.auth-phone {
+
+/* 역할 탭 (분양상담사 / 대행사 · 본부장) */
+.auth-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  background: #f1f4f9;
+}
+.auth-role {
+  height: 38px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #64748b;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.auth-role:hover { color: #0c2c5f; }
+.auth-role.is-active {
+  background: #0c2c5f;
+  color: #fff;
+  font-weight: 900;
+  box-shadow: 0 4px 10px -5px rgba(12, 44, 95, 0.55);
+}
+
+/* 입력 */
+.auth-card .auth-field { margin-bottom: 14px; }
+.auth-card .auth-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.auth-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.auth-label-row .auth-label { margin-bottom: 0; }
+.auth-pin-hint {
+  color: #738196;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.auth-card .auth-phone {
   display: block;
   width: 100%;
-  height: 56px;
-  margin-top: 20px;
-  border: 1.5px solid #dbe2ee;
-  border-radius: 15px;
-  background: #f5f7fb;
-  color: var(--navy);
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #e1e6ef;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #0c2c5f;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  text-align: center;
+  letter-spacing: 0.01em;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
 }
-.auth-phone::placeholder {
-  color: #9aa7bb;
-  font-weight: 700;
-}
-.auth-phone:focus {
-  outline: none;
+.auth-card .auth-phone::placeholder { color: #a3aebf; font-weight: 600; }
+.auth-card .auth-phone:focus {
   border-color: #0c2c5f;
   background: #fff;
+  box-shadow: 0 0 0 3px rgba(12, 44, 95, 0.08);
 }
+
+/* 6자리 PIN 박스 */
+.pin-boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  border-radius: 13px;
+}
+.pin-box {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border: 1.5px solid #e1e6ef;
+  border-radius: 13px;
+  background: #f8fafc;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+.pin-box.is-filled {
+  border: 2px solid #17396b;
+  background: #fff;
+}
+.pin-box.is-filled::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #0c2c5f;
+}
+.pin-box.is-active {
+  border: 2px solid #e5be49;
+  background: #fffdf4;
+}
+.pin-box.is-active.is-focus::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 22px;
+  margin: -11px 0 0 -1px;
+  border-radius: 1px;
+  background: #6b7f9c;
+  animation: pinCaret 1.05s steps(1) infinite;
+}
+@keyframes pinCaret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.pin-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* iOS 입력 시 자동 확대 방지 */
+  opacity: 0;
+  cursor: text;
+}
+.pin-boxes.is-shake { animation: pinShake 0.38s ease; }
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+/* 보안 안내 */
+.auth-secure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 11px;
+  margin-top: 2px;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  background: #f7f9fc;
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.auth-secure-ico { flex: none; font-size: 12px; line-height: 1; }
+
+/* 오류 메시지 */
+.auth-card .form-err.auth-err {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 12px;
+}
+
+/* 기본 CTA */
 .auth-start {
   display: block;
   width: 100%;
-  height: 54px;
-  margin-top: 10px;
+  height: 50px;
+  margin-top: 12px;
   border: 0;
-  border-radius: 15px;
-  background: linear-gradient(180deg, #f0cf6a 0%, #e5be49 100%);
-  color: #0c2c5f;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0c2c5f 0%, #153b79 100%);
+  color: #f5d56e;
   font-family: inherit;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -0.02em;
-  box-shadow: 0 10px 20px -12px rgba(190, 150, 40, 0.8);
+  box-shadow: 0 10px 20px -12px rgba(12, 44, 95, 0.8);
   cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease;
 }
-.auth-start:active {
-  transform: scale(0.99);
-}
-.auth-note {
-  margin: 14px 0 0;
-  color: #8794a8;
-  font-size: 11.5px;
-  letter-spacing: -0.01em;
-}
-.auth-card .form-err {
-  margin-top: 8px;
-  text-align: left;
-}
+.auth-start:hover { filter: brightness(1.08); }
+.auth-start:active { transform: scale(0.99); }
 
-/* 좁은 화면(모바일 하단 시트)에서는 모서리만 하단 시트 모양으로 */
+/* 하단 비밀번호 초기화 */
+.auth-reset-row {
+  margin: 12px 0 0;
+  text-align: center;
+  color: #8794a8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.auth-reset {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0c2c5f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auth-reset:hover { color: #153b79; }
+
+/* 모바일 — 하단 시트 모양 유지 */
 html[data-layout="mobile"] .sheet.sheet-auth {
   max-width: 480px;
   border-radius: 20px 20px 0 0;
 }
 html[data-layout="mobile"] .auth-card {
-  padding: 24px 20px calc(18px + env(safe-area-inset-bottom));
+  padding: 20px 18px calc(16px + env(safe-area-inset-bottom));
+}
+html[data-layout="mobile"] .pin-boxes { gap: 6px; }
+@media (max-width: 380px) {
+  .auth-card { padding-left: 14px; padding-right: 14px; }
+  .pin-boxes { gap: 5px; }
+  .pin-box { border-radius: 11px; }
+  .auth-role { font-size: 12.5px; }
+  .auth-label-row { flex-wrap: wrap; }
+  .auth-pin-hint { font-size: 11px; }
 }
 
-/* 다크 모드 — 카드 바탕만 어둡게, 골드 버튼은 그대로 */
+/* 다크 모드 */
 @media (prefers-color-scheme: dark) {
   .sheet.sheet-auth,
-  .auth-card {
-    background: #12161c;
-  }
-  .auth-card .auth-title,
-  .auth-brand {
+  .auth-card { background: #12161c; }
+  .auth-card .auth-title { color: #ffffff; }
+  .auth-sub { color: #9fb0c7; }
+  .auth-card .auth-close { background: rgba(255, 255, 255, 0.08); color: #9fb0c7; }
+  .auth-card .auth-close:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+  .auth-roles { background: rgba(255, 255, 255, 0.07); }
+  .auth-role { color: #b6c3d6; }
+  .auth-role:hover { color: #ffffff; }
+  .auth-role.is-active { background: #153b79; color: #ffffff; }
+  .auth-card .auth-label { color: #e2e8f0; }
+  .auth-pin-hint { color: #9fb0c7; }
+  .auth-card .auth-phone {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
     color: #ffffff;
   }
-  .auth-sub {
-    color: #9fb0c7;
-  }
-  .auth-phone {
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.07);
-    color: #ffffff;
-  }
-  .auth-phone:focus {
-    border-color: #e5be49;
-    background: rgba(255, 255, 255, 0.1);
-  }
-  .auth-note {
-    color: #7f8ea3;
-  }
-  .auth-card .auth-close {
-    color: #9fb0c7;
-  }
-  .auth-card .auth-close:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-  }
+  .auth-card .auth-phone::placeholder { color: #7f8ea3; }
+  .auth-card .auth-phone:focus { border-color: #e5be49; background: rgba(255, 255, 255, 0.1); }
+  .pin-box { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+  .pin-box.is-filled { border-color: #8fb1ea; background: rgba(255, 255, 255, 0.08); }
+  .pin-box.is-filled::after { background: #dfe9ff; }
+  .pin-box.is-active { border-color: #e5be49; background: rgba(229, 190, 73, 0.1); }
+  .pin-box.is-active.is-focus::before { background: #c9d6ea; }
+  .auth-secure { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: #9fb0c7; }
+  .auth-reset-row { color: #7f8ea3; }
+  .auth-reset { color: #a9c8ff; }
 }
+
 
 /* =========================================================
    PC 헤더 🗺️ 지도로 보기 + 전체화면 카카오지도 (v29 · osil.kr/map 스타일)

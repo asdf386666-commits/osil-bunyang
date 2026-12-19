@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v42 · 로그인 모달 A안)
+   분양라운지 — app (v43 · 로그인 모달 3안 6자리 PIN)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -152,23 +152,109 @@
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
 
-  /* ---------------- auth (휴대폰 번호 간편 로그인 · 이 브라우저에 저장) ---------------- */
+  /* ---------------- auth (3안 · 역할 + 휴대폰 번호 + 6자리 PIN · 이 브라우저에 저장 · v43) ---------------- */
 
   var authStore = readJSON(KEY.auth, null);
   if (!authStore || typeof authStore !== 'object') authStore = {};
   if (!Array.isArray(authStore.users)) authStore.users = [];
   var session = (authStore.session && authStore.session.name) ? authStore.session : null;
 
+  var AUTH_ROLE_LABEL = { agent: '분양상담사', agency: '대행사 · 본부장' };
+  var AUTH_ROLE_CTA = { agent: '상담사로 시작하기', agency: '대행사 · 본부장으로 시작하기' };
+
   /** 숫자만 남김 — 휴대폰 번호 비교·저장은 숫자 기준 */
   function authNorm(v) { return String(v || '').replace(/[^\d]/g, ''); }
-  /** 01012345678 → 010-1234-5678 */
+  /** 01012345678 → 010-1234-5678 · 0111234567 → 011-123-4567 */
   function phoneFmt(v) {
     var d = authNorm(v);
     if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
     if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
     return d;
   }
+  /** 입력 중 자동 하이픈 — 010은 3-4-4, 그 밖의 01X는 3-3-4 */
+  function phoneLive(v) {
+    var d = authNorm(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    var mid = d.slice(0, 3) === '010' ? 4 : 3;
+    if (d.length <= 3 + mid) return d.slice(0, 3) + '-' + d.slice(3);
+    return d.slice(0, 3) + '-' + d.slice(3, 3 + mid) + '-' + d.slice(3 + mid);
+  }
   function saveAuth() { writeJSON(KEY.auth, { users: authStore.users, session: session }); }
+  function findAuthUser(phone) {
+    for (var i = 0; i < authStore.users.length; i++) {
+      if (authStore.users[i] && authStore.users[i].phone === phone) return authStore.users[i];
+    }
+    return null;
+  }
+
+  /* PIN 해시 — SHA-256(salt=휴대폰 숫자 + ':' + PIN). 평문 PIN은 어디에도 저장하지 않는다. */
+  function sha256Fallback(str) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 128) bytes.push(c);
+      else if (c < 2048) { bytes.push(192 | (c >> 6), 128 | (c & 63)); }
+      else { bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    var w = new Array(64);
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (var j = 0; j < 16; j++) {
+        w[j] = (bytes[off + j * 4] << 24) | (bytes[off + j * 4 + 1] << 16) | (bytes[off + j * 4 + 2] << 8) | bytes[off + j * 4 + 3];
+      }
+      for (j = 16; j < 64; j++) {
+        var s0 = rr(w[j - 15], 7) ^ rr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+        var s1 = rr(w[j - 2], 17) ^ rr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (j = 0; j < 64; j++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[j] + w[j]) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        var maj = (a & b) ^ (a & cc) ^ (b & cc);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = '';
+    for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  function authHashPin(phoneDigits, pin) {
+    var text = String(phoneDigits) + ':' + String(pin);
+    var subtle = typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest;
+    if (subtle && typeof TextEncoder !== 'undefined') {
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+          var arr = new Uint8Array(buf), hex = '';
+          for (var i = 0; i < arr.length; i++) hex += (arr[i] < 16 ? '0' : '') + arr[i].toString(16);
+          return hex;
+        }, function () { return sha256Fallback(text); });
+      } catch (e) { /* 아래 fallback */ }
+    }
+    return Promise.resolve(sha256Fallback(text));
+  }
 
   function isSaved(id) { return savedIds.indexOf(id) > -1; }
   function isApplied(id) { return Object.prototype.hasOwnProperty.call(applied, id); }
@@ -327,9 +413,16 @@
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (휴대폰 번호 간편 로그인 · v41) ---------------- */
+  /* ---------------- auth UI (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN · v43) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
+  var authRole = 'agent';
+  var authBusy = false;
+  var authPhoneInput = document.getElementById('loginPhone');
+  var authPinInput = document.getElementById('loginPin');
+  var authPinBoxes = document.getElementById('pinBoxes');
+  var authPinHint = document.getElementById('pinHint');
+  var authSubmit = document.getElementById('authSubmit');
 
   function showAuthErr(id, msg) {
     var el = document.getElementById(id);
@@ -337,14 +430,52 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
+  function updatePinBoxes() {
+    if (!authPinInput || !authPinBoxes) return;
+    var len = Math.min(authPinInput.value.length, 6);
+    var focused = document.activeElement === authPinInput;
+    var boxes = authPinBoxes.querySelectorAll('.pin-box');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].classList.toggle('is-filled', i < len);
+      boxes[i].classList.toggle('is-active', i === len && len < 6);
+      boxes[i].classList.toggle('is-focus', i === len && len < 6 && focused);
+    }
+  }
+  function setAuthRole(role) {
+    authRole = role === 'agency' ? 'agency' : 'agent';
+    $$('.auth-role').forEach(function (b) {
+      var on = b.getAttribute('data-auth-role') === authRole;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if (authSubmit) authSubmit.textContent = AUTH_ROLE_CTA[authRole];
+  }
+  /** 입력한 번호가 이미 PIN을 등록한 번호면 안내 문구·역할을 그 번호에 맞춘다 */
+  function refreshAuthPhoneState() {
+    if (!authPhoneInput || !authPinHint) return;
+    var digits = authNorm(authPhoneInput.value);
+    var phone = phoneFmt(digits);
+    var user = /^01[016789]\d{7,8}$/.test(digits) ? findAuthUser(phone) : null;
+    if (user && user.pinHash) {
+      authPinHint.textContent = '기존 번호 · 비밀번호 입력';
+      if (user.role && AUTH_ROLE_LABEL[user.role]) setAuthRole(user.role);
+    } else {
+      authPinHint.textContent = '처음이시면 자동 설정';
+    }
+  }
   function openAuthModal() {
     if (!authOverlay) return;
     closeRegionNav();
     showAuthErr('loginErr', '');
+    if (authPhoneInput) authPhoneInput.value = '';
+    if (authPinInput) authPinInput.value = '';
+    if (authPinHint) authPinHint.textContent = '처음이시면 자동 설정';
+    setAuthRole('agent');
+    updatePinBoxes();
     openOverlay(authOverlay);
     setTimeout(function () {
-      var first = authOverlay.querySelector('input[name="phone"]');
-      if (first) first.focus();
+      if (authPhoneInput) authPhoneInput.focus();
+      updatePinBoxes();
     }, 40);
   }
   function updateAuthUI() {
@@ -352,7 +483,7 @@
     $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
     $$('[data-auth-user]').forEach(function (el) {
       el.hidden = !logged;
-      el.title = logged ? '휴대폰 번호 로그인' : '';
+      el.title = logged ? '간편 로그인' : '';
     });
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
@@ -363,26 +494,91 @@
     if (authOverlay) closeOverlay(authOverlay);
     toast(msg);
   }
+  function failPinShake() {
+    if (!authPinInput || !authPinBoxes) return;
+    authPinInput.value = '';
+    updatePinBoxes();
+    authPinBoxes.classList.remove('is-shake');
+    void authPinBoxes.offsetWidth;
+    authPinBoxes.classList.add('is-shake');
+    setTimeout(function () { authPinBoxes.classList.remove('is-shake'); }, 420);
+    authPinInput.focus();
+  }
   function doPhoneLogin() {
-    var f = document.getElementById('phoneLoginForm');
-    if (!f) return;
-    var digits = authNorm(f.elements.phone.value);
-    if (!digits) { showAuthErr('loginErr', '휴대폰 번호를 입력해 주세요.'); return; }
+    if (!authPhoneInput || !authPinInput || authBusy) return;
+    showAuthErr('loginErr', '');
+    var digits = authNorm(authPhoneInput.value);
+    if (!digits) { showAuthErr('loginErr', '휴대폰 번호를 입력해 주세요.'); authPhoneInput.focus(); return; }
     if (!/^01[016789]\d{7,8}$/.test(digits)) {
-      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)'); return;
+      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)'); authPhoneInput.focus(); return;
+    }
+    var pin = authNorm(authPinInput.value);
+    if (pin.length !== 6) {
+      showAuthErr('loginErr', '간편 비밀번호 6자리를 입력해 주세요.'); authPinInput.focus(); return;
     }
     var phone = phoneFmt(digits);
-    var user = null;
-    for (var i = 0; i < authStore.users.length; i++) {
-      if (authStore.users[i].phone === phone) { user = authStore.users[i]; break; }
+    var user = findAuthUser(phone);
+    var registered = !!(user && user.pinHash);
+    authBusy = true;
+    authHashPin(digits, pin).then(function (hash) {
+      authBusy = false;
+      if (registered) {
+        if (hash !== user.pinHash) {
+          showAuthErr('loginErr', '비밀번호 6자리가 일치하지 않아요');
+          failPinShake();
+          return;
+        }
+        session = { name: user.name || phone, phone: user.phone, role: user.role || 'agent', method: 'phone', joinedAt: user.joinedAt || user.createdAt };
+      } else {
+        var now = new Date().toISOString();
+        if (!user) {
+          user = { name: phone, phone: phone, role: authRole, pinHash: hash, createdAt: now, joinedAt: now };
+          authStore.users.push(user);
+        } else {
+          // v41 이전 번호만 저장된 계정 — 이번에 처음 설정한 6자리 PIN을 붙인다
+          user.name = user.name || phone;
+          user.role = authRole;
+          user.pinHash = hash;
+          user.createdAt = user.createdAt || now;
+          user.joinedAt = user.joinedAt || now;
+        }
+        session = { name: user.name, phone: user.phone, role: user.role, method: 'phone', joinedAt: user.joinedAt };
+      }
+      authPhoneInput.value = '';
+      authPinInput.value = '';
+      updatePinBoxes();
+      finishLogin((session.name || phone) + '님, 어서 오세요!');
+    });
+  }
+  function resetAuthPin() {
+    if (!authPhoneInput) return;
+    showAuthErr('loginErr', '');
+    var digits = authNorm(authPhoneInput.value);
+    if (!digits) {
+      showAuthErr('loginErr', '초기화할 휴대폰 번호를 먼저 입력해 주세요.');
+      authPhoneInput.focus(); return;
     }
-    if (!user) {
-      user = { name: phone, phone: phone, joinedAt: new Date().toISOString() };
-      authStore.users.push(user);
+    if (!/^01[016789]\d{7,8}$/.test(digits)) {
+      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)');
+      authPhoneInput.focus(); return;
     }
-    session = { name: user.name, phone: user.phone, method: 'phone', joinedAt: user.joinedAt };
-    f.reset();
-    finishLogin(user.name + '님, 어서 오세요!');
+    var phone = phoneFmt(digits);
+    var user = findAuthUser(phone);
+    if (!user || !user.pinHash) {
+      showAuthErr('loginErr', '이 번호에는 저장된 비밀번호가 없어요. 새 6자리를 입력하면 바로 설정돼요.');
+      if (authPinInput) authPinInput.focus();
+      return;
+    }
+    var ok = true;
+    try { ok = window.confirm(phone + ' 번호에 저장된 비밀번호를 지울까요?\n지우면 새 6자리 비밀번호를 다시 설정할 수 있어요.'); } catch (e) { ok = true; }
+    if (!ok) return;
+    delete user.pinHash;
+    saveAuth();
+    if (authPinInput) authPinInput.value = '';
+    if (authPinHint) authPinHint.textContent = '처음이시면 자동 설정';
+    updatePinBoxes();
+    toast('비밀번호를 초기화했어요. 새 6자리를 설정해 주세요.');
+    if (authPinInput) authPinInput.focus();
   }
   function doLogout() {
     session = null;
@@ -1987,9 +2183,41 @@
   var btnPostPc = document.getElementById('btnPostPc');
   if (btnPostPc) btnPostPc.addEventListener('click', openPostOverlay);
 
-  // 로그인 (휴대폰 번호 간편 로그인)
+  // 로그인 (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN)
   var phoneLoginForm = document.getElementById('phoneLoginForm');
   if (phoneLoginForm) phoneLoginForm.addEventListener('submit', function (e) { e.preventDefault(); doPhoneLogin(); });
+  $$('.auth-role').forEach(function (b) {
+    b.addEventListener('click', function () { setAuthRole(b.getAttribute('data-auth-role')); });
+  });
+  if (authPhoneInput) {
+    authPhoneInput.addEventListener('input', function () {
+      var next = phoneLive(authPhoneInput.value);
+      if (next !== authPhoneInput.value) authPhoneInput.value = next;
+      showAuthErr('loginErr', '');
+      refreshAuthPhoneState();
+    });
+    authPhoneInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (authPinInput) authPinInput.focus(); }
+    });
+  }
+  if (authPinInput) {
+    authPinInput.addEventListener('input', function () {
+      var v = String(authPinInput.value || '').replace(/\D/g, '').slice(0, 6);
+      if (v !== authPinInput.value) authPinInput.value = v;
+      showAuthErr('loginErr', '');
+      updatePinBoxes();
+    });
+    authPinInput.addEventListener('focus', updatePinBoxes);
+    authPinInput.addEventListener('blur', function () { setTimeout(updatePinBoxes, 0); });
+    authPinInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doPhoneLogin(); }
+    });
+  }
+  if (authPinBoxes) {
+    authPinBoxes.addEventListener('click', function () { if (authPinInput) authPinInput.focus(); });
+  }
+  var authResetBtn = document.getElementById('authResetPin');
+  if (authResetBtn) authResetBtn.addEventListener('click', resetAuthPin);
 
   // 모바일 상세 화면 버튼
   var mobBack = document.getElementById('mobBack');
