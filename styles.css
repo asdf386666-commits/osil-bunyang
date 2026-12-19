@@ -2395,55 +2395,62 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 }
 .kmap-card-btns .btn-primary { border: 0; cursor: pointer; }
 
-/* 카카오맵 핀 — 오실 핀과 비슷한 네이비/골드 알약 마커 */
+/* 카카오맵 핀 — 오실 스타일 2줄 배지 (윗줄 현장명·수수료 / 아랫줄 실거래 대비 배지)
+   1안: 흰 바탕 · 로열 블루 테두리(일반) / 골드 테두리(HOT 현장) */
 .kmap-pin-btn {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px 7px 9px;
-  border-radius: 999px;
-  border: 1.5px solid #e5be49;
-  background: #0c2c5f;
-  color: #fff;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px 10px 7px;
+  border-radius: 12px;
+  border: 2px solid #1e40af;
+  background: #ffffff;
+  color: #0f172a;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 8px 18px -8px rgba(12, 44, 95, 0.8);
+  box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.55);
   position: relative;
-  transition: transform 0.12s ease, background 0.12s ease;
-}
-.kmap-pin-btn::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  background: #0c2c5f;
-  border-right: 1.5px solid #e5be49;
-  border-bottom: 1.5px solid #e5be49;
-  transform: rotate(45deg);
-  border-bottom-right-radius: 2px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .kmap-pin-btn:hover { transform: translateY(-2px); }
-.kmap-pin-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: #e5be49;
-  box-shadow: 0 0 0 3px rgba(229, 190, 73, 0.22);
+.kmap-pin-top {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
 }
-.kmap-pin-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
-.kmap-pin-fee { color: #e5be49; font-weight: 900; }
-.kmap-pin-btn.is-selected { background: #e5be49; color: #2a1d00; border-color: #0c2c5f; }
-.kmap-pin-btn.is-selected::after { background: #e5be49; border-color: #0c2c5f; }
-.kmap-pin-btn.is-selected .kmap-pin-dot { background: #0c2c5f; box-shadow: 0 0 0 3px rgba(12, 44, 95, 0.18); }
-.kmap-pin-btn.is-selected .kmap-pin-fee { color: #2a1d00; }
+.kmap-pin-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.kmap-pin-fee { font-weight: 800; color: #0f172a; }
+.kmap-pin-sub {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+/* HOT 현장 — 골드 테두리 · 연골드 배지 · 진한 앰버 글씨 */
+.kmap-pin-btn.is-hot { border-color: #d99b26; }
+.kmap-pin-btn.is-hot .kmap-pin-sub { background: #fef3c7; color: #92400e; }
+/* 선택된 현장 — 테두리 링과 그림자로 강조 */
+.kmap-pin-btn.is-selected {
+  z-index: 2;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.28), 0 14px 26px -10px rgba(15, 23, 42, 0.6);
+}
+.kmap-pin-btn.is-hot.is-selected {
+  box-shadow: 0 0 0 3px rgba(217, 155, 38, 0.32), 0 14px 26px -10px rgba(15, 23, 42, 0.6);
+}
 
 /* 안내 / 오류 (SDK 도메인 미등록 포함) */
 .kmap-notice {
@@ -2494,6 +2501,18 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 html[data-layout="pc"] body.map-open { overflow: hidden; }
 
 @media (max-width: 700px) {
-  .kmap-card { width: calc(100vw - 32px); top: 122px; max-height: calc(100vh - 140px); }
+  /* 모바일: 현장 요약 카드를 하단 시트로 — 위쪽 지도 영역에 선택한 현장 핀이 보이게 */
+  .kmap-card {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 46vh;
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .kmap-card-photo { height: 112px; }
   .kmap-search input { width: 140px; }
 }
