@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v40 · 모바일 상단 줄 네이비 바탕)
+   분양라운지 — app (v41 · 휴대폰 번호 로그인)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -152,19 +152,21 @@
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
 
-  /* ---------------- auth (localStorage 데모 계정) ---------------- */
+  /* ---------------- auth (휴대폰 번호 간편 로그인 · 이 브라우저에 저장) ---------------- */
 
   var authStore = readJSON(KEY.auth, null);
   if (!authStore || typeof authStore !== 'object') authStore = {};
   if (!Array.isArray(authStore.users)) authStore.users = [];
   var session = (authStore.session && authStore.session.name) ? authStore.session : null;
 
-  function authNorm(v) { return String(v || '').trim().toLowerCase().replace(/[\s-]/g, ''); }
-  function authHash(pw) {
-    var h = 2166136261;
-    var s = 'ob-auth:' + String(pw || '');
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return h.toString(16);
+  /** 숫자만 남김 — 휴대폰 번호 비교·저장은 숫자 기준 */
+  function authNorm(v) { return String(v || '').replace(/[^\d]/g, ''); }
+  /** 01012345678 → 010-1234-5678 */
+  function phoneFmt(v) {
+    var d = authNorm(v);
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d;
   }
   function saveAuth() { writeJSON(KEY.auth, { users: authStore.users, session: session }); }
 
@@ -325,10 +327,9 @@
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (로그인 / 회원가입) ---------------- */
+  /* ---------------- auth UI (휴대폰 번호 간편 로그인 · v41) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
-  var SNS_LABEL = { kakao: '카카오', naver: '네이버', google: '구글' };
 
   function showAuthErr(id, msg) {
     var el = document.getElementById(id);
@@ -336,28 +337,13 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
-  function setAuthTab(tab) {
-    tab = tab === 'signup' ? 'signup' : 'login';
-    $$('.auth-tab').forEach(function (b) {
-      var on = b.getAttribute('data-authtab') === tab;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    var lp = document.getElementById('authPaneLogin');
-    var sp = document.getElementById('authPaneSignup');
-    if (lp) lp.hidden = tab !== 'login';
-    if (sp) sp.hidden = tab !== 'signup';
-    showAuthErr('loginErr', '');
-    showAuthErr('signupErr', '');
-  }
-  function openAuthModal(tab) {
+  function openAuthModal() {
     if (!authOverlay) return;
     closeRegionNav();
-    setAuthTab(tab);
+    showAuthErr('loginErr', '');
     openOverlay(authOverlay);
     setTimeout(function () {
-      var pane = document.getElementById(tab === 'signup' ? 'authPaneSignup' : 'authPaneLogin');
-      var first = pane ? pane.querySelector('input') : null;
+      var first = authOverlay.querySelector('input[name="phone"]');
       if (first) first.focus();
     }, 40);
   }
@@ -366,7 +352,7 @@
     $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
     $$('[data-auth-user]').forEach(function (el) {
       el.hidden = !logged;
-      el.title = logged && session.method && session.method !== 'email' ? (SNS_LABEL[session.method] || session.method) + ' 간편 로그인' : '';
+      el.title = logged ? '휴대폰 번호 로그인' : '';
     });
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
@@ -377,50 +363,26 @@
     if (authOverlay) closeOverlay(authOverlay);
     toast(msg);
   }
-  function doLogin() {
-    var f = document.getElementById('loginForm');
+  function doPhoneLogin() {
+    var f = document.getElementById('phoneLoginForm');
     if (!f) return;
-    var id = (f.elements.id.value || '').trim();
-    var pw = f.elements.pw.value || '';
-    if (!id || !pw) { showAuthErr('loginErr', '이메일(또는 휴대폰)과 비밀번호를 입력해 주세요.'); return; }
-    var key = authNorm(id);
+    var digits = authNorm(f.elements.phone.value);
+    if (!digits) { showAuthErr('loginErr', '휴대폰 번호를 입력해 주세요.'); return; }
+    if (!/^01[016789]\d{7,8}$/.test(digits)) {
+      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)'); return;
+    }
+    var phone = phoneFmt(digits);
     var user = null;
     for (var i = 0; i < authStore.users.length; i++) {
-      if (authStore.users[i].contactNorm === key) { user = authStore.users[i]; break; }
+      if (authStore.users[i].phone === phone) { user = authStore.users[i]; break; }
     }
-    if (!user) { showAuthErr('loginErr', '가입된 계정을 찾을 수 없어요. 회원가입을 먼저 해 주세요.'); return; }
-    if (user.pw !== authHash(pw)) { showAuthErr('loginErr', '비밀번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
-    session = { name: user.name, contact: user.contact, method: user.method || 'email', joinedAt: user.joinedAt };
+    if (!user) {
+      user = { name: phone, phone: phone, joinedAt: new Date().toISOString() };
+      authStore.users.push(user);
+    }
+    session = { name: user.name, phone: user.phone, method: 'phone', joinedAt: user.joinedAt };
     f.reset();
     finishLogin(user.name + '님, 어서 오세요!');
-  }
-  function doSignup() {
-    var f = document.getElementById('signupForm');
-    if (!f) return;
-    var name = (f.elements.name.value || '').trim();
-    var contact = (f.elements.contact.value || '').trim();
-    var pw = f.elements.pw.value || '';
-    if (!name) { showAuthErr('signupErr', '이름 또는 닉네임을 입력해 주세요.'); return; }
-    if (!contact) { showAuthErr('signupErr', '휴대폰 번호 또는 이메일을 입력해 주세요.'); return; }
-    var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-    var isPhone = /^01[016789]\d{7,9}$/.test(authNorm(contact));
-    if (!isEmail && !isPhone) { showAuthErr('signupErr', '휴대폰 번호(010-0000-0000) 또는 올바른 이메일 주소를 입력해 주세요.'); return; }
-    if (pw.length < 4) { showAuthErr('signupErr', '비밀번호는 4자 이상으로 정해 주세요.'); return; }
-    var key = authNorm(contact);
-    if (authStore.users.some(function (u) { return u.contactNorm === key; })) {
-      showAuthErr('signupErr', '이미 가입된 연락처예요. 로그인 탭에서 로그인해 주세요.'); return;
-    }
-    var now = new Date().toISOString();
-    var user = { name: name, contact: contact, contactNorm: key, pw: authHash(pw), method: 'email', joinedAt: now };
-    authStore.users.push(user);
-    session = { name: name, contact: contact, method: 'email', joinedAt: now };
-    f.reset();
-    finishLogin(name + '님, 회원가입이 완료됐어요');
-  }
-  function doSnsLogin(provider) {
-    var label = SNS_LABEL[provider] || provider;
-    session = { name: label + ' 회원', contact: '', method: provider, joinedAt: new Date().toISOString() };
-    finishLogin(label + ' 간편 로그인(데모)으로 로그인됐어요');
   }
   function doLogout() {
     session = null;
@@ -1259,7 +1221,6 @@
       '    <a href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener">오실 실거래가</a>' +
       '    <a href="https://www.bunyangline.com" target="_blank" rel="noopener">분양라인 공고</a>' +
       '    <button type="button" data-info="1">이용안내</button>' +
-      '    <button type="button" data-info="1">데모 고지</button>' +
       '    <a href="https://github.com/asdf386666-commits/osil-bunyang" target="_blank" rel="noopener">소스</a>' +
       '  </div>' +
       '  <div class="footer-brand"><span class="dot"></span>분양라운지</div>' +
@@ -2026,11 +1987,9 @@
   var btnPostPc = document.getElementById('btnPostPc');
   if (btnPostPc) btnPostPc.addEventListener('click', openPostOverlay);
 
-  // 로그인 / 회원가입 (localStorage 데모 계정)
-  var loginForm = document.getElementById('loginForm');
-  if (loginForm) loginForm.addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
-  var signupForm = document.getElementById('signupForm');
-  if (signupForm) signupForm.addEventListener('submit', function (e) { e.preventDefault(); doSignup(); });
+  // 로그인 (휴대폰 번호 간편 로그인)
+  var phoneLoginForm = document.getElementById('phoneLoginForm');
+  if (phoneLoginForm) phoneLoginForm.addEventListener('submit', function (e) { e.preventDefault(); doPhoneLogin(); });
 
   // 모바일 상세 화면 버튼
   var mobBack = document.getElementById('mobBack');
@@ -2074,9 +2033,7 @@
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
-    if ((el = t.closest('[data-auth-open]'))) { openAuthModal(el.getAttribute('data-auth-open')); return; }
-    if ((el = t.closest('[data-authtab]'))) { setAuthTab(el.getAttribute('data-authtab')); return; }
-    if ((el = t.closest('[data-sns]'))) { doSnsLogin(el.getAttribute('data-sns')); return; }
+    if ((el = t.closest('[data-auth-open]'))) { openAuthModal(); return; }
     if ((el = t.closest('[data-logout]'))) { doLogout(); return; }
     if (t.closest('[data-regionnav-close]')) { closeRegionNav(); return; }
     if ((el = t.closest('[data-regionnav-toggle]'))) {
@@ -2150,7 +2107,7 @@
     if ((el = t.closest('[data-favtoggle]'))) { toggleFavOnly(); return; }
     if ((el = t.closest('[data-post]'))) { openPostOverlay(); return; }
     if ((el = t.closest('[data-layout-toggle]'))) { toggleLayout(); return; }
-    if ((el = t.closest('[data-inquiry]'))) { toast('데모 사이트예요 · 실제 문의는 접수되지 않아요'); return; }
+    if ((el = t.closest('[data-inquiry]'))) { toast('문의는 전화로 해 주세요 — 사이트에서는 접수하지 않아요'); return; }
     if ((el = t.closest('[data-info]'))) { openOverlay(infoOverlay); return; }
   });
 
