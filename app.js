@@ -223,9 +223,12 @@
     return state.sort === 'fee' ? '수수료 높은 순' : '인기순';
   }
   var OSIL_MAP_REGION = { '서울': 'seoul', '대구': 'daegu', '부산': 'busan', '대전': 'daejeon' };
+  /* osil.kr/map 은 ?r= 시군구 5자리 코드를 주면 그 구·군 단지가 모두 보이게 확대해 연다. 없으면 시·도 slug로. */
   function osilMapUrl(site) {
-    var code = site && OSIL_MAP_REGION[site.region];
-    return 'https://osil.kr/map' + (code ? '?r=' + code : '');
+    var gu = site && site.osil && site.osil.code ? String(site.osil.code) : '';
+    if (/^\d{5}$/.test(gu)) return 'https://osil.kr/map?r=' + gu;
+    var region = site && OSIL_MAP_REGION[site.region];
+    return 'https://osil.kr/map' + (region ? '?r=' + region : '');
   }
 
   /* ---------------- layout (PC / 모바일) ---------------- */
