@@ -475,14 +475,14 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
 .hbtn-layout:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* =========================================================
-   모바일 헤더 — 시안 목업의 화이트 상단바
+   모바일 헤더 — 네이비 상단 줄 + 화이트 지역·로그인 줄 (v40)
    ========================================================= */
 
 .mobhead {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--card);
+  background: linear-gradient(180deg, #0c2c5f 0%, #153b79 100%);
   border-bottom: 1px solid var(--border);
   padding-top: env(safe-area-inset-top);
 }
@@ -494,21 +494,12 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
   min-height: 50px;
   padding: 4px 12px 0;
 }
-/* 모바일 헤더는 화이트라 화이트 '분양'이 묻히지 않도록 로고에 네이비 배지를 둔다 */
-.brand-mob {
-  gap: 7px;
-  padding: 5px 11px 5px 6px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #0c2c5f 0%, #153b79 100%);
-  box-shadow: 0 3px 10px -4px rgba(12, 44, 95, 0.5);
-}
+/* 상단 줄이 네이비 바탕이라 아이콘·PC 버튼은 밝은 색으로 (v40) */
+.mobhead-row .icon-btn { color: #ffffff; }
+/* PC 헤더처럼 네이비 바탕 위에 아이콘 + 투톤 워드마크, 로고 배지·그림자는 두지 않는다 (v40) */
+.brand-mob { gap: 8px; padding: 0; background: transparent; box-shadow: none; }
 .brand-mob .brand-emblem { width: 34px; height: 34px; }
-.brand-mob .brand-title { font-size: 17px; }
-@media (prefers-color-scheme: dark) {
-  .brand-mob { background: transparent; box-shadow: none; padding: 0; gap: 9px; }
-  .brand-mob .brand-emblem { width: 34px; height: 34px; }
-  .brand-mob .brand-title { font-size: 19px; }
-}
+.brand-mob .brand-title { font-size: 19px; }
 .mobhead-spacer { flex: 1; }
 
 .icon-btn {
@@ -537,16 +528,16 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
   padding: 0 9px;
   margin-left: 2px;
   border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--fill);
-  color: var(--quiet);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #dbe6f8;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 .mob-layout-btn:active { transform: scale(0.95); }
 
-.mobsearch { padding: 0 14px 8px; }
+.mobsearch { padding: 0 14px 8px; background: var(--card); }
 .mobsearch-box {
   display: flex;
   align-items: center;
@@ -572,7 +563,7 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
 .mobsearch-box input::-webkit-search-cancel-button { display: none; }
 .mobsearch-clear { width: 34px; height: 34px; }
 
-.mobregion-row { padding: 2px 12px 8px; }
+.mobregion-row { padding: 2px 12px 8px; background: var(--card); }
 .regionnav-mob { display: inline-block; }
 .regionnav-mob .regionnav-btn { height: 36px; font-size: 12.5px; }
 .regionnav-mob .regionnav-cta { padding: 0 10px 0 12px; }
