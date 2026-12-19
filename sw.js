@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — 서비스 워커 (v36 · 인근 매매 시세 요약 배너(2안) · 분양가 vs 인근 매매 시세 · 새 버전 즉시 반영)
+   분양라운지 — 서비스 워커 (v37 · 비교 단지 실거래 대비(3안) · 분양가 vs 구 84㎡ 최고 실거래 비교 단지 · 새 버전 즉시 반영)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
    · 새 버전이 배포되면 새로고침 한 번으로 바로 최신 본이 뜨게 한다.
      - install: 캐시에 새 파일을 담은 뒤 self.skipWaiting() — 대기 없이 활성화
@@ -7,34 +7,34 @@
      - 핵심 앱 파일(index.html·app.js·styles.css·data.js·install.js·manifest 등): network-first
        — 네트워크가 실패할 때만 캐시로 폴백. 새 버전이 배포되면 늙은 캐시가 먼저 나오지 않는다.
      - 그 밖의 정적 자원(이미지·아이콘 등): 캐시 우선, 없으면 네트워크(성공 시 캐시 저장)
-   · CACHE_NAME / 자산 쿼리(?v=36)를 함께 올린다.
+   · CACHE_NAME / 자산 쿼리(?v=37)를 함께 올린다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v36';
+var CACHE = 'osil-bunyang-v37';
 var CACHE_PREFIX = 'osil-bunyang-';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=36',
-  'app.js?v=36',
-  'install.js?v=36',
+  'styles.css?v=37',
+  'app.js?v=37',
+  'install.js?v=37',
   'manifest.webmanifest',
-  'icon-192.png?v=36',
-  'icon-512.png?v=36',
-  'apple-touch-icon.png?v=36',
-  'favicon-32.png?v=36',
-  'favicon.ico?v=36',
+  'icon-192.png?v=37',
+  'icon-512.png?v=37',
+  'apple-touch-icon.png?v=37',
+  'favicon-32.png?v=37',
+  'favicon.ico?v=37',
   'img/apt-1.jpg',
   'img/apt-2.jpg',
   'img/apt-3.jpg',
   'img/apt-4.jpg',
   'img/officetel-1.jpg',
   'img/mixed-1.jpg',
-  'img/osil-mark.png?v=36'
+  'img/osil-mark.png?v=37'
 ];
 
-/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=36 등)를 뺀 파일 이름으로 판단한다. */
+/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=37 등)를 뺀 파일 이름으로 판단한다. */
 var NETWORK_FIRST = [
   'index.html',
   'app.js',
