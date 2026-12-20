@@ -215,7 +215,7 @@ html[data-layout="mobile"] .app {
   white-space: nowrap;
 }
 
-/* 지역 네비게이터 — osil.kr와 동일한 골드 알약 (📍 지역을 먼저 선택해 보세요 | 전국 ▾) */
+/* 지역 네비게이터 — 모바일·지도는 골드 알약, PC 헤더는 화이트 알약 (v55) */
 .regionnav { position: relative; flex: none; }
 .regionnav-btn {
   display: inline-flex;
@@ -238,6 +238,19 @@ html[data-layout="mobile"] .app {
 }
 .regionnav-btn:hover { filter: brightness(1.04); }
 .regionnav-btn:active { transform: scale(0.98); }
+
+/* PC 헤더 지역 선택 — 화이트 알약 (v55 · B안) */
+html[data-layout="pc"] #regionNavPc .regionnav-btn {
+  background: #fff;
+  border-color: #fff;
+  color: #0c2c5f;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+}
+html[data-layout="pc"] #regionNavPc .regionnav-btn:hover { filter: brightness(0.97); }
+html[data-layout="pc"] #regionNavPc .regionnav-cur {
+  border-left-color: rgba(12, 44, 95, 0.16);
+  background: rgba(12, 44, 95, 0.06);
+}
 .regionnav-cta {
   display: inline-flex;
   align-items: center;
