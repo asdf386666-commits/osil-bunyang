@@ -152,37 +152,28 @@
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
 
-  /* ---------------- auth (3안 · 역할 + 휴대폰 번호 + 6자리 PIN · 이 브라우저에 저장 · v44) ---------------- */
+  /* ---------------- auth (아이디 + 비밀번호 · 이 브라우저에 SHA-256 해시 저장 · v46) ---------------- */
 
   var authStore = readJSON(KEY.auth, null);
   if (!authStore || typeof authStore !== 'object') authStore = {};
   if (!Array.isArray(authStore.users)) authStore.users = [];
   var session = (authStore.session && authStore.session.name) ? authStore.session : null;
 
-  var AUTH_ROLE_LABEL = { agent: '분양상담사', agency: '대행사 · 본부장' };
-  var AUTH_ROLE_CTA = { agent: '상담사로 시작하기', agency: '대행사 · 본부장으로 시작하기' };
+  /** 아이디 규칙 — 영문 · 숫자 4~20자 */
+  var AUTH_ID_RE = /^[A-Za-z0-9]{4,20}$/;
 
-  /** 숫자만 남김 — 휴대폰 번호 비교·저장은 숫자 기준 */
+  /** 숫자만 남김 — v44 이전 휴대폰 번호(PIN) 계정 호환용 */
   function authNorm(v) { return String(v || '').replace(/[^\d]/g, ''); }
-  /** 01012345678 → 010-1234-5678 · 0111234567 → 011-123-4567 */
-  function phoneFmt(v) {
-    var d = authNorm(v);
-    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
-    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
-    return d;
-  }
-  /** 입력 중 자동 하이픈 — 010은 3-4-4, 그 밖의 01X는 3-3-4 */
-  function phoneLive(v) {
-    var d = authNorm(v).slice(0, 11);
-    if (d.length <= 3) return d;
-    var mid = d.slice(0, 3) === '010' ? 4 : 3;
-    if (d.length <= 3 + mid) return d.slice(0, 3) + '-' + d.slice(3);
-    return d.slice(0, 3) + '-' + d.slice(3, 3 + mid) + '-' + d.slice(3 + mid);
-  }
+  /** 아이디 비교·저장 키 — 대소문자 구분 없이 소문자로 */
+  function authIdKey(v) { return String(v || '').trim().toLowerCase(); }
   function saveAuth() { writeJSON(KEY.auth, { users: authStore.users, session: session }); }
-  function findAuthUser(phone) {
+  function findAuthUserById(idKey) {
     for (var i = 0; i < authStore.users.length; i++) {
-      if (authStore.users[i] && authStore.users[i].phone === phone) return authStore.users[i];
+      var u = authStore.users[i];
+      if (!u) continue;
+      if (u.userId && String(u.userId).toLowerCase() === idKey) return u;
+      /* v44 이전 휴대폰 번호 + PIN 계정 — 번호 숫자를 아이디처럼 입력하면 이어서 쓸 수 있다 */
+      if (!u.userId && u.phone && authNorm(u.phone) === idKey) return u;
     }
     return null;
   }
@@ -241,8 +232,8 @@
     for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
     return out;
   }
-  function authHashPin(phoneDigits, pin) {
-    var text = String(phoneDigits) + ':' + String(pin);
+  /* SHA-256(텍스트) — 평문 비밀번호는 어디에도 저장하지 않는다. */
+  function authSha256(text) {
     var subtle = typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest;
     if (subtle && typeof TextEncoder !== 'undefined') {
       try {
@@ -255,6 +246,10 @@
     }
     return Promise.resolve(sha256Fallback(text));
   }
+  /* v46 아이디 + 비밀번호 해시 — SHA-256('bunyang-id:' + 아이디 소문자 + ':' + 비밀번호) */
+  function authHashPw(idKey, pw) { return authSha256('bunyang-id:' + String(idKey) + ':' + String(pw)); }
+  /* v44 이전 휴대폰 번호 + 6자리 PIN 계정 호환용 해시 — SHA-256(휴대폰 숫자 + ':' + PIN) */
+  function authHashPin(phoneDigits, pin) { return authSha256(String(phoneDigits) + ':' + String(pin)); }
 
   function isSaved(id) { return savedIds.indexOf(id) > -1; }
   function isApplied(id) { return Object.prototype.hasOwnProperty.call(applied, id); }
@@ -387,11 +382,34 @@
   var detailModalCta = document.getElementById('detailModalCta');
   var detailLastFocus = null;
 
+  /* v46: 모달을 열고 닫을 때 세로 스크롤바가 사라지며 생기는 폭(PC 보통 15~17px)만큼
+     body 오른쪽에 패딩을 넣어 보정한다. 헤더·본문·가운데 프레임이 1px도 움직이지 않는다. */
+  var pageScrollPad = 0;
+  function lockPageScroll() {
+    var html = document.documentElement;
+    if (html.classList.contains('is-locked')) return;
+    var sbw = Math.max(0, window.innerWidth - html.clientWidth);
+    pageScrollPad = sbw;
+    if (sbw > 0) {
+      var cur = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = (cur + sbw) + 'px';
+    }
+    html.classList.add('is-locked');
+  }
+  function unlockPageScroll() {
+    var html = document.documentElement;
+    if (document.querySelector('.overlay.is-open') || state.mobDetailId) return;
+    html.classList.remove('is-locked');
+    if (pageScrollPad > 0 || document.body.style.paddingRight) {
+      document.body.style.paddingRight = '';
+      pageScrollPad = 0;
+    }
+  }
   function openOverlay(el) {
     if (!el) return;
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
-    document.documentElement.classList.add('is-locked');
+    lockPageScroll();
   }
   function closeOverlay(el) {
     if (!el) return;
@@ -407,21 +425,21 @@
       if (detailLastFocus && detailLastFocus.focus) { try { detailLastFocus.focus(); } catch (err) {} }
       detailLastFocus = null;
     }
-    if (!document.querySelector('.overlay.is-open')) document.documentElement.classList.remove('is-locked');
+    if (!document.querySelector('.overlay.is-open')) unlockPageScroll();
   }
   function closeAllOverlays() {
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN · v44) ---------------- */
+  /* ---------------- auth UI (역할 탭 없는 아이디 + 비밀번호 · v46) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
-  var authRole = 'agent';
   var authBusy = false;
-  var authPhoneInput = document.getElementById('loginPhone');
-  var authPinInput = document.getElementById('loginPin');
-  var authPinBoxes = document.getElementById('pinBoxes');
-  var authPinHint = document.getElementById('pinHint');
+  var authIdInput = document.getElementById('loginId');
+  var authPwInput = document.getElementById('loginPw');
+  var authPwWrap = document.getElementById('authPwWrap');
+  var authPwToggle = document.getElementById('authPwToggle');
+  var authPwHint = document.getElementById('pwHint');
   var authSubmit = document.getElementById('authSubmit');
 
   function showAuthErr(id, msg) {
@@ -430,57 +448,39 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
-  function updatePinBoxes() {
-    if (!authPinInput || !authPinBoxes) return;
-    var len = Math.min(authPinInput.value.length, 6);
-    var focused = document.activeElement === authPinInput;
-    // v44: 금색 활성 테두리·캐럿은 PIN 입력칸에 실제 포커스가 있을 때만 (휴대폰 번호 입력 중엔 6칸 모두 회색)
-    authPinBoxes.classList.toggle('is-focused', focused);
-    var boxes = authPinBoxes.querySelectorAll('.pin-box');
-    for (var i = 0; i < boxes.length; i++) {
-      boxes[i].classList.toggle('is-filled', i < len);
-      boxes[i].classList.toggle('is-active', focused && i === len && len < 6);
-      boxes[i].classList.toggle('is-focus', focused && i === len && len < 6);
+  /** 비밀번호 보기/숨기기 눈 아이콘 토글 */
+  function setPwVisible(on) {
+    if (authPwInput) authPwInput.type = on ? 'text' : 'password';
+    if (authPwToggle) {
+      authPwToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      authPwToggle.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 보기');
+      authPwToggle.setAttribute('title', on ? '비밀번호 숨기기' : '비밀번호 보기');
     }
   }
-  function setAuthRole(role) {
-    authRole = role === 'agency' ? 'agency' : 'agent';
-    $$('.auth-role').forEach(function (b) {
-      var on = b.getAttribute('data-auth-role') === authRole;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    if (authSubmit) authSubmit.textContent = AUTH_ROLE_CTA[authRole];
-  }
-  /** 입력한 번호가 이미 PIN을 등록한 번호면 안내 문구·역할을 그 번호에 맞춘다 */
-  function refreshAuthPhoneState() {
-    if (!authPhoneInput || !authPinHint) return;
-    var digits = authNorm(authPhoneInput.value);
-    var phone = phoneFmt(digits);
-    var user = /^01[016789]\d{7,8}$/.test(digits) ? findAuthUser(phone) : null;
-    if (user && user.pinHash) {
-      authPinHint.textContent = '기존 번호 · 비밀번호 입력';
-      if (user.role && AUTH_ROLE_LABEL[user.role]) setAuthRole(user.role);
+  /** 입력한 아이디가 이미 비밀번호를 등록한 아이디면 안내 문구를 바꾼다 */
+  function refreshAuthIdState() {
+    if (!authIdInput || !authPwHint) return;
+    var rawId = String(authIdInput.value || '').trim();
+    var user = AUTH_ID_RE.test(rawId) ? findAuthUserById(authIdKey(rawId)) : null;
+    if (user && (user.pwHash || user.pinHash)) {
+      authPwHint.textContent = '기존 아이디 · 비밀번호 입력';
     } else {
-      authPinHint.textContent = '처음이시면 자동 설정';
+      authPwHint.textContent = '처음이시면 자동 가입';
     }
   }
   function openAuthModal() {
     if (!authOverlay) return;
     closeRegionNav();
     showAuthErr('loginErr', '');
-    if (authPhoneInput) authPhoneInput.value = '';
-    if (authPinInput) authPinInput.value = '';
-    if (authPinHint) authPinHint.textContent = '처음이시면 자동 설정';
-    setAuthRole('agent');
-    updatePinBoxes();
+    if (authIdInput) authIdInput.value = '';
+    if (authPwInput) authPwInput.value = '';
+    setPwVisible(false);
+    if (authPwHint) authPwHint.textContent = '처음이시면 자동 가입';
     openOverlay(authOverlay);
-    // v44: 모달을 열면 커서·포커스 테두리가 휴대폰 번호 칸에 오도록 함 (PIN 칸 금색 테두리 없음)
-    if (authPhoneInput) { try { authPhoneInput.focus(); } catch (e) {} }
-    updatePinBoxes();
+    /* v46: 모달을 열면 초기 포커스는 아이디 칸 */
+    if (authIdInput) { try { authIdInput.focus(); } catch (e) {} }
     setTimeout(function () {
-      if (authPhoneInput && document.activeElement !== authPhoneInput) { try { authPhoneInput.focus(); } catch (e) {} }
-      updatePinBoxes();
+      if (authIdInput && document.activeElement !== authIdInput) { try { authIdInput.focus(); } catch (e) {} }
     }, 40);
   }
   function updateAuthUI() {
@@ -488,7 +488,7 @@
     $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
     $$('[data-auth-user]').forEach(function (el) {
       el.hidden = !logged;
-      el.title = logged ? '간편 로그인' : '';
+      el.title = logged ? '로그인됨' : '';
     });
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
@@ -499,91 +499,99 @@
     if (authOverlay) closeOverlay(authOverlay);
     toast(msg);
   }
-  function failPinShake() {
-    if (!authPinInput || !authPinBoxes) return;
-    authPinInput.value = '';
-    updatePinBoxes();
-    authPinBoxes.classList.remove('is-shake');
-    void authPinBoxes.offsetWidth;
-    authPinBoxes.classList.add('is-shake');
-    setTimeout(function () { authPinBoxes.classList.remove('is-shake'); }, 420);
-    authPinInput.focus();
+  function failPwShake() {
+    if (!authPwInput) return;
+    authPwInput.value = '';
+    if (authPwWrap) {
+      authPwWrap.classList.remove('is-shake');
+      void authPwWrap.offsetWidth;
+      authPwWrap.classList.add('is-shake');
+      setTimeout(function () { authPwWrap.classList.remove('is-shake'); }, 420);
+    }
+    authPwInput.focus();
   }
-  function doPhoneLogin() {
-    if (!authPhoneInput || !authPinInput || authBusy) return;
+  function doIdLogin() {
+    if (!authIdInput || !authPwInput || authBusy) return;
     showAuthErr('loginErr', '');
-    var digits = authNorm(authPhoneInput.value);
-    if (!digits) { showAuthErr('loginErr', '휴대폰 번호를 입력해 주세요.'); authPhoneInput.focus(); return; }
-    if (!/^01[016789]\d{7,8}$/.test(digits)) {
-      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)'); authPhoneInput.focus(); return;
+    var rawId = String(authIdInput.value || '').trim();
+    if (!rawId) { showAuthErr('loginErr', '아이디를 입력해 주세요.'); authIdInput.focus(); return; }
+    if (!AUTH_ID_RE.test(rawId)) {
+      showAuthErr('loginErr', '아이디는 영문·숫자 4~20자로 입력해 주세요.'); authIdInput.focus(); return;
     }
-    var pin = authNorm(authPinInput.value);
-    if (pin.length !== 6) {
-      showAuthErr('loginErr', '간편 비밀번호 6자리를 입력해 주세요.'); authPinInput.focus(); return;
+    var pw = String(authPwInput.value || '');
+    if (pw.length < 6) {
+      showAuthErr('loginErr', '비밀번호는 6자 이상 입력해 주세요.'); authPwInput.focus(); return;
     }
-    var phone = phoneFmt(digits);
-    var user = findAuthUser(phone);
-    var registered = !!(user && user.pinHash);
+    var idKey = authIdKey(rawId);
+    var user = findAuthUserById(idKey);
+    var hasPw = !!(user && user.pwHash);
+    var legacyPin = !!(user && !user.pwHash && user.pinHash);
     authBusy = true;
-    authHashPin(digits, pin).then(function (hash) {
+    /* v44 휴대폰 번호 + 6자리 PIN 계정은 아이디(번호 숫자) + PIN(6자리)이 맞으면 이어서 로그인 */
+    var hashJob = legacyPin ? authHashPin(authNorm(user.phone) || idKey, authNorm(pw)) : authHashPw(idKey, pw);
+    hashJob.then(function (hash) {
       authBusy = false;
-      if (registered) {
-        if (hash !== user.pinHash) {
-          showAuthErr('loginErr', '비밀번호 6자리가 일치하지 않아요');
-          failPinShake();
+      var now = new Date().toISOString();
+      if (hasPw) {
+        if (hash !== user.pwHash) {
+          showAuthErr('loginErr', '아이디 또는 비밀번호가 일치하지 않아요');
+          failPwShake();
           return;
         }
-        session = { name: user.name || phone, phone: user.phone, role: user.role || 'agent', method: 'phone', joinedAt: user.joinedAt || user.createdAt };
-      } else {
-        var now = new Date().toISOString();
-        if (!user) {
-          user = { name: phone, phone: phone, role: authRole, pinHash: hash, createdAt: now, joinedAt: now };
-          authStore.users.push(user);
-        } else {
-          // v41 이전 번호만 저장된 계정 — 이번에 처음 설정한 6자리 PIN을 붙인다
-          user.name = user.name || phone;
-          user.role = authRole;
-          user.pinHash = hash;
-          user.createdAt = user.createdAt || now;
-          user.joinedAt = user.joinedAt || now;
+      } else if (legacyPin) {
+        if (authNorm(pw).length !== 6 || hash !== user.pinHash) {
+          showAuthErr('loginErr', '비밀번호가 일치하지 않아요');
+          failPwShake();
+          return;
         }
-        session = { name: user.name, phone: user.phone, role: user.role, method: 'phone', joinedAt: user.joinedAt };
+        user.userId = user.userId || authNorm(user.phone) || rawId;
+        user.name = user.name || user.userId;
+      } else {
+        /* 처음 보는 아이디 — 자동 가입 (이 브라우저에만 저장) */
+        user = { userId: rawId, name: rawId, pwHash: hash, role: 'agent', method: 'idpw', createdAt: now, joinedAt: now };
+        authStore.users.push(user);
       }
-      authPhoneInput.value = '';
-      authPinInput.value = '';
-      updatePinBoxes();
-      finishLogin((session.name || phone) + '님, 어서 오세요!');
+      session = {
+        name: user.name || user.userId || rawId,
+        userId: user.userId || rawId,
+        phone: user.phone || '',
+        role: user.role || 'agent',
+        method: legacyPin ? 'phone' : 'idpw',
+        joinedAt: user.joinedAt || user.createdAt || now
+      };
+      authIdInput.value = '';
+      authPwInput.value = '';
+      setPwVisible(false);
+      finishLogin((session.name || rawId) + '님, 어서 오세요!');
     });
   }
-  function resetAuthPin() {
-    if (!authPhoneInput) return;
+  function resetAuthPw() {
+    if (!authIdInput) return;
     showAuthErr('loginErr', '');
-    var digits = authNorm(authPhoneInput.value);
-    if (!digits) {
-      showAuthErr('loginErr', '초기화할 휴대폰 번호를 먼저 입력해 주세요.');
-      authPhoneInput.focus(); return;
+    var rawId = String(authIdInput.value || '').trim();
+    if (!rawId) {
+      showAuthErr('loginErr', '초기화할 아이디를 먼저 입력해 주세요.');
+      authIdInput.focus(); return;
     }
-    if (!/^01[016789]\d{7,8}$/.test(digits)) {
-      showAuthErr('loginErr', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-0000-0000)');
-      authPhoneInput.focus(); return;
+    if (!AUTH_ID_RE.test(rawId)) {
+      showAuthErr('loginErr', '아이디는 영문·숫자 4~20자로 입력해 주세요.'); authIdInput.focus(); return;
     }
-    var phone = phoneFmt(digits);
-    var user = findAuthUser(phone);
-    if (!user || !user.pinHash) {
-      showAuthErr('loginErr', '이 번호에는 저장된 비밀번호가 없어요. 새 6자리를 입력하면 바로 설정돼요.');
-      if (authPinInput) authPinInput.focus();
+    var user = findAuthUserById(authIdKey(rawId));
+    if (!user || !(user.pwHash || user.pinHash)) {
+      showAuthErr('loginErr', '이 아이디에는 저장된 비밀번호가 없어요. 새 비밀번호를 입력하면 바로 가입돼요.');
+      if (authPwInput) authPwInput.focus();
       return;
     }
     var ok = true;
-    try { ok = window.confirm(phone + ' 번호에 저장된 비밀번호를 지울까요?\n지우면 새 6자리 비밀번호를 다시 설정할 수 있어요.'); } catch (e) { ok = true; }
+    try { ok = window.confirm(rawId + ' 아이디에 저장된 비밀번호를 지울까요?\n지우면 새 비밀번호를 다시 설정할 수 있어요.'); } catch (e) { ok = true; }
     if (!ok) return;
+    delete user.pwHash;
     delete user.pinHash;
     saveAuth();
-    if (authPinInput) authPinInput.value = '';
-    if (authPinHint) authPinHint.textContent = '처음이시면 자동 설정';
-    updatePinBoxes();
-    toast('비밀번호를 초기화했어요. 새 6자리를 설정해 주세요.');
-    if (authPinInput) authPinInput.focus();
+    if (authPwInput) authPwInput.value = '';
+    if (authPwHint) authPwHint.textContent = '처음이시면 자동 가입';
+    toast('비밀번호를 초기화했어요. 새 비밀번호를 설정해 주세요.');
+    if (authPwInput) authPwInput.focus();
   }
   function doLogout() {
     session = null;
@@ -719,6 +727,37 @@
     return (s.hot ? 40 : 0) + Math.min(s.feeMax || 0, 3000) / 100 + (s.stay ? 4 : 0) + (s.mealOk ? 4 : 0);
   }
 
+  /** '8억 3,500' → 83500(만원) · '43억' → 430000 · 숫자가 없으면 null */
+  function marketWonMan(v) {
+    var s = String(v || '').replace(/,/g, '');
+    var eok = s.match(/(\d+(?:\.\d+)?)\s*억/);
+    var rest = eok ? s.slice(eok.index + eok[0].length) : s;
+    var man = rest.match(/(\d+(?:\.\d+)?)/);
+    if (!eok && !man) return null;
+    return (eok ? Math.round(parseFloat(eok[1]) * 10000) : 0) + (man ? Math.round(parseFloat(man[1])) : 0);
+  }
+  /**
+   * 베스트 카드 오른쪽 배지 (v46) — HOT 자리.
+   * 현장의 분양가(market.price)와 비교 실거래가(market.nearby)가 모두 숫자로 있고
+   * 상세 배너가 '실거래 대비 저렴'(tone: low)으로 안내하는 현장만 실제 차이를 계산해
+   * '시세대비 -X.X억'으로 보여 준다. 계산할 수 없으면(임대·전세·현장 문의 등) 기존 HOT 등 태그를 그대로 둔다.
+   */
+  function bestTagHTML(s) {
+    var m = (s.osil && s.osil.market) || null;
+    if (m && m.tone === 'low') {
+      var p = marketWonMan(m.price), n = marketWonMan(m.nearby);
+      if (p !== null && n !== null && p > 0 && n > 0) {
+        var diffMan = p - n; // 음수 = 비교 실거래가보다 싸다
+        var abs = Math.round(Math.abs(diffMan) / 1000) / 10; // 억 단위 · 소수 1자리
+        if (abs >= 0.1) {
+          var sign = diffMan < 0 ? '-' : '+';
+          return '<span class="tag mkt' + (diffMan < 0 ? ' down' : ' up') + '">시세대비 <b>' + sign + abs.toFixed(1) + '억</b></span>';
+        }
+      }
+    }
+    return '<span class="tag' + (s.hot ? ' warm' : '') + '">' + (s.hot ? 'HOT' : s.stay ? '숙소비' : s.mealOk ? '중식' : esc(s.region)) + '</span>';
+  }
+
   function bestCardHTML(s, i, dup) {
     return '' +
       '<button class="best-card" type="button" data-open="' + esc(s.id) + '"' +
@@ -729,7 +768,7 @@
       '  <div class="best-meta">' + esc(s.type) + ' · ' + esc(s.sub) + '</div>' +
       '  <div class="best-foot">' +
       '    <span class="fee">' + esc(s.feeShort || '수수료 협의') + '</span>' +
-      '    <span class="tag' + (s.hot ? ' warm' : '') + '">' + (s.hot ? 'HOT' : s.stay ? '숙소비' : s.mealOk ? '중식' : esc(s.region)) + '</span>' +
+      '    ' + bestTagHTML(s) +
       '  </div>' +
       '</button>';
   }
@@ -957,10 +996,10 @@
   function heroHTML() {
     return '' +
       '<a class="hero mob-only" href="' + esc(NATIONAL.url) + '" target="_blank" rel="noopener" aria-label="오실 오늘의 실거래 — osil.kr 열기">' +
-      '  <img class="osil-logo" src="img/osil-mark.png?v=36" width="40" height="40" alt="오실" decoding="async" />' +
+      '  <img class="osil-logo" src="img/osil-mark.png?v=36" width="32" height="32" alt="오실" decoding="async" />' +
       '  <span class="hero-body">' +
       '    <span class="hero-t">오실 오늘의 실거래</span>' +
-      '    <span class="hero-s">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
+      '    <span class="hero-s hero-date">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
       '    <span class="hero-s dim">현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도 <span class="hero-go">오실로 바로가기 →</span></span>' +
       '  </span>' +
       '</a>';
@@ -972,6 +1011,7 @@
       '  <img class="osil-logo" src="img/osil-mark.png?v=36" width="40" height="40" alt="오실" loading="lazy" decoding="async" />' +
       '  <span class="osil-banner-txt">' +
       '    <strong>오늘 실거래, 오실에서 확인</strong>' +
+      '    <span class="osil-banner-date">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
       '    <span>현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도</span>' +
       '  </span>' +
       '  <span class="arrow">오실로 바로가기 →</span>' +
@@ -1281,7 +1321,7 @@
     renderMobDetail(id);
     var el = document.getElementById('mobDetail');
     if (el) { el.hidden = false; el.scrollTop = 0; }
-    document.documentElement.classList.add('is-locked');
+    lockPageScroll();
     var url = location.pathname + '?site=' + encodeURIComponent(id);
     try {
       if (opts.replace) { history.replaceState({ mobDetail: id }, '', url); state.mobDetailPushed = false; }
@@ -1291,11 +1331,12 @@
 
   function hideMobDetail() {
     var el = document.getElementById('mobDetail');
-    if (!el || el.hidden) { state.mobDetailId = null; document.documentElement.classList.remove('is-locked'); return; }
-    el.hidden = true;
     state.mobDetailId = null;
-    document.documentElement.classList.remove('is-locked');
-    window.scrollTo(0, state.mobListScroll || 0);
+    if (el && !el.hidden) {
+      el.hidden = true;
+      window.scrollTo(0, state.mobListScroll || 0);
+    }
+    unlockPageScroll();
   }
 
   function closeMobDetail() {
@@ -2188,47 +2229,29 @@
   var btnPostPc = document.getElementById('btnPostPc');
   if (btnPostPc) btnPostPc.addEventListener('click', openPostOverlay);
 
-  // 로그인 (3안 · 역할 탭 + 휴대폰 번호 + 6자리 PIN)
-  var phoneLoginForm = document.getElementById('phoneLoginForm');
-  if (phoneLoginForm) phoneLoginForm.addEventListener('submit', function (e) { e.preventDefault(); doPhoneLogin(); });
-  $$('.auth-role').forEach(function (b) {
-    b.addEventListener('click', function () { setAuthRole(b.getAttribute('data-auth-role')); });
-  });
-  if (authPhoneInput) {
-    authPhoneInput.addEventListener('input', function () {
-      var next = phoneLive(authPhoneInput.value);
-      if (next !== authPhoneInput.value) authPhoneInput.value = next;
-      showAuthErr('loginErr', '');
-      refreshAuthPhoneState();
-      // v44: 완전한 휴대폰 번호(010 11자리, 그 밖의 01X 10자리)를 다 치면 PIN 첫 칸으로 자동 이동
-      var digits = authNorm(authPhoneInput.value);
-      var complete = digits.length === 11 || (digits.length === 10 && digits.slice(0, 3) !== '010');
-      if (complete && authPinInput && document.activeElement === authPhoneInput) authPinInput.focus();
-    });
-    authPhoneInput.addEventListener('focus', updatePinBoxes);
-    authPhoneInput.addEventListener('blur', function () { setTimeout(updatePinBoxes, 0); });
-    authPhoneInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (authPinInput) authPinInput.focus(); }
+  // 로그인 (역할 탭 없는 아이디 + 비밀번호)
+  var idLoginForm = document.getElementById('idLoginForm');
+  if (idLoginForm) idLoginForm.addEventListener('submit', function (e) { e.preventDefault(); doIdLogin(); });
+  if (authIdInput) {
+    authIdInput.addEventListener('input', function () { showAuthErr('loginErr', ''); refreshAuthIdState(); });
+    authIdInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (authPwInput) authPwInput.focus(); }
     });
   }
-  if (authPinInput) {
-    authPinInput.addEventListener('input', function () {
-      var v = String(authPinInput.value || '').replace(/\D/g, '').slice(0, 6);
-      if (v !== authPinInput.value) authPinInput.value = v;
-      showAuthErr('loginErr', '');
-      updatePinBoxes();
-    });
-    authPinInput.addEventListener('focus', updatePinBoxes);
-    authPinInput.addEventListener('blur', function () { setTimeout(updatePinBoxes, 0); });
-    authPinInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); doPhoneLogin(); }
+  if (authPwInput) {
+    authPwInput.addEventListener('input', function () { showAuthErr('loginErr', ''); });
+    authPwInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doIdLogin(); }
     });
   }
-  if (authPinBoxes) {
-    authPinBoxes.addEventListener('click', function () { if (authPinInput) authPinInput.focus(); });
+  if (authPwToggle) {
+    authPwToggle.addEventListener('click', function () {
+      setPwVisible(!!(authPwInput && authPwInput.type === 'password'));
+      if (authPwInput) { try { authPwInput.focus(); } catch (e) {} }
+    });
   }
   var authResetBtn = document.getElementById('authResetPin');
-  if (authResetBtn) authResetBtn.addEventListener('click', resetAuthPin);
+  if (authResetBtn) authResetBtn.addEventListener('click', resetAuthPw);
 
   // 모바일 상세 화면 버튼
   var mobBack = document.getElementById('mobBack');
