@@ -927,19 +927,20 @@ html[data-layout="mobile"] .best-strip.is-static[data-best-count="2"] .best-card
 }
 .best-foot .fee { color: var(--blue); }
 @media (prefers-color-scheme: dark) { .best-foot .fee { color: #a9c8ff; } }
+.best-foot .fee, .best-foot .tag.mkt { flex: none; }
 .best-foot .tag { color: var(--good); font-size: 11px; font-weight: 800; }
 .best-foot .tag.warm { color: #a67c0a; }
 /* v46: HOT 자리 — 분양가 vs 비교 실거래가 시세대비 배지 (1안 · 에메랄드) */
 .best-foot .tag.mkt {
   display: inline-block;
-  padding: 2px 7px;
+  padding: 2px 5px;
   border-radius: 6px;
   border: 1px solid #a7f3d0;
   background: #ecfdf5;
   color: #047857;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -3663,4 +3664,321 @@ html[data-layout="mobile"] .admin-m-label {
     padding: 9px 11px 7px;
   }
   .kmap-supply-total strong { font-size: 16px; }
+}
+
+/* =========================================================
+   v62 · 구인글 등록 (현장 등록 모달 전체 틀) — 화이트 · 네이비 · 골드
+   ========================================================= */
+.sheet.sheet-post {
+  max-width: 980px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet-post .post-head {
+  flex: none;
+  margin: 0;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.post-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 18px;
+  scrollbar-width: thin;
+}
+.post-note { margin: 0 0 12px; }
+.post-sec { margin: 0 0 20px; }
+.post-sec:last-child { margin-bottom: 4px; }
+.post-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+@media (prefers-color-scheme: dark) { .post-sec-title { color: #dbe7ff; } }
+.post-sec-title::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.post-sec-note { margin: -4px 0 8px; }
+.post-table {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+.post-row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
+.post-row:first-child { border-top: 0; }
+.post-k {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 11px 13px;
+  background: var(--fill-2);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+@media (prefers-color-scheme: dark) { .post-k { color: #cddcf5; } }
+.post-k b { color: #b45309; font-weight: 900; }
+.post-k small { font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+.post-v { padding: 9px 12px; min-width: 0; }
+.post-v input[type="text"],
+.post-v input[type="url"],
+.post-v input[type="tel"],
+.post-v input[type="date"],
+.post-v select,
+.post-v textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--fill);
+  padding: 9px 12px;
+  font-size: 14px;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.post-v textarea { min-height: 114px; resize: vertical; line-height: 1.55; }
+.post-v select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 18px, calc(100% - 12px) 18px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+}
+.post-v input:focus,
+.post-v select:focus,
+.post-v textarea:focus { border-color: var(--blue); }
+.post-v input::placeholder,
+.post-v textarea::placeholder { color: var(--faint); }
+.post-v input[readonly] { color: var(--text); }
+.post-hint { margin: 5px 0 0; font-size: 11.5px; color: var(--quiet); line-height: 1.5; }
+.post-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.post-inline > input[type="text"] { flex: 1 1 220px; }
+.post-inline > input[type="date"] { flex: 0 1 170px; }
+.post-mini-btn {
+  flex: none;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1.5px solid var(--blue);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.post-mini-btn:hover { background: var(--sel-bg); }
+.post-mini-btn.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.post-two { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 8px; }
+.post-subf { display: block; min-width: 0; }
+.post-subf > span { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.post-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.post-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); }
+
+/* 현장 이미지 업로드 · 미리보기 */
+.post-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border: 1.5px dashed var(--border-2);
+  border-radius: 12px;
+  background: var(--fill);
+  text-align: center;
+}
+.post-upload-ico { font-size: 26px; line-height: 1; opacity: 0.85; }
+.post-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1.5px solid var(--navy);
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.post-upload-btn:hover { background: var(--blue-2); border-color: var(--blue-2); }
+.post-upload-note { margin: 0; font-size: 11.5px; color: var(--quiet); line-height: 1.45; }
+.post-img-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.post-img-empty { margin: 8px 0 0; font-size: 12px; color: var(--quiet); }
+.post-img-item {
+  position: relative;
+  width: 112px;
+  height: 76px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: var(--fill);
+}
+.post-img-item.is-primary { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+.post-img-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-img-primary {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(12, 44, 95, 0.86);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.post-img-item.is-primary .post-img-primary { background: var(--gold); color: var(--gold-ink); }
+.post-img-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(12, 44, 95, 0.82);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+.post-url-row { margin-top: 9px; }
+
+/* 사업자 정보 2열 */
+.post-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.post-grid-cell {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+.post-grid-cell .post-k { border: 0; }
+.post-grid-cell .post-v { padding: 8px 10px; }
+
+/* 선택형 칩 */
+.post-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.post-chip {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  background: var(--fill);
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+@media (prefers-color-scheme: dark) { .post-chip { color: #d3dbe8; } }
+.post-chip:hover { border-color: var(--blue); }
+.post-chip.is-on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  box-shadow: 0 2px 8px -2px rgba(12, 44, 95, 0.4);
+}
+.post-extra { max-width: 260px; margin-top: 8px; }
+
+/* 필수 항목 오류 표시 */
+.post-form .is-err { border-color: #d92d20 !important; box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12); }
+.post-chips.is-err { outline: 2px solid #d92d20; outline-offset: 3px; border-radius: 12px; }
+
+/* 하단 고정 버튼 */
+.post-foot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+.post-btn-draft,
+.post-btn-submit {
+  min-width: 132px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.post-btn-draft { background: #64748b; color: #fff; }
+.post-btn-draft:hover { background: #526074; }
+.post-btn-submit { background: var(--navy); color: #fff; }
+.post-btn-submit:hover { background: var(--blue-2); }
+
+/* 현장 상세: 구인글 제목 · 추가 이미지 갤러리 */
+.d-headline { margin: 2px 0 4px; font-size: 13.5px; font-weight: 800; color: var(--blue); }
+.d-gallery { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; scrollbar-width: thin; }
+.d-gallery img { flex: none; width: 78px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--fill); }
+
+/* 모바일 (390px 등) — 라벨은 칸 위, 입력은 전체 폭 */
+@media (max-width: 700px) {
+  .sheet.sheet-post {
+    max-width: 480px;
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  html[data-layout="mobile"] .sheet.sheet-post {
+    max-width: 480px;
+    padding: 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .sheet-post .post-head { padding: 13px 16px 10px; }
+  .post-body { padding: 12px 14px 16px; }
+  .post-row { grid-template-columns: 1fr; }
+  .post-k { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 6px; padding: 8px 12px 4px; }
+  .post-k small { display: inline; }
+  .post-v { padding: 4px 12px 11px; }
+  .post-grid2 { grid-template-columns: 1fr; }
+  .post-grid-cell { grid-template-columns: 1fr; }
+  .post-grid-cell .post-k { padding: 8px 12px 4px; }
+  .post-grid-cell .post-v { padding: 4px 12px 10px; }
+  .post-inline > input[type="text"] { flex: 1 1 100%; }
+  .post-check { padding-top: 2px; }
+  .post-foot { padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .post-btn-draft, .post-btn-submit { flex: 1 1 0; min-width: 0; min-height: 48px; }
+}
+@media (max-width: 360px) {
+  .post-two { grid-template-columns: 1fr; }
 }

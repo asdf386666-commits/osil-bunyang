@@ -1339,7 +1339,7 @@ var POST_DISTRICTS = {
   function bestTagHTML(s) {
     var d = siteMarketDiff(s);
     if (d) {
-      return '<span class="tag mkt' + (d.up ? ' up' : ' down') + '">시세대비 <b>' + d.sign + d.eok + '억</b></span>';
+      return '<span class="tag mkt' + (d.up ? ' up' : ' down') + '">시세대비 <b>' + d.eok + '억 ' + (d.up ? '높습니다' : '저렴합니다') + '</b></span>';
     }
     return '<span class="tag' + (s.hot ? ' warm' : '') + '">' + (s.hot ? 'HOT' : s.stay ? '숙소비' : s.mealOk ? '중식' : esc(s.region)) + '</span>';
   }
@@ -1348,7 +1348,7 @@ var POST_DISTRICTS = {
     var d = siteMarketDiff(s);
     if (d) {
       return '<div class="c-point is-deal' + (d.up ? ' is-up' : '') + '">' +
-        '<span class="cp-badge">시세대비 ' + d.sign + d.eok + '억</span> ' +
+        '<span class="cp-badge">시세대비 ' + d.eok + '억</span> ' +
         '<span class="cp-txt">' + (d.up ? '높습니다' : '저렴합니다') + '</span>' +
         '<span class="cp-go">보기 →</span>' +
         '</div>';
@@ -1688,8 +1688,8 @@ var POST_DISTRICTS = {
       if (state.tag === 'meal' && !s.mealOk) return false;
       if (state.tag === 'hot' && !s.hot) return false;
       if (q) {
-        var hay = [s.name, s.region, s.district, s.districtFull, s.type, s.roleText, (s.roles || []).join(' '),
-          (s.condChips || []).join(' '), s.location, (s.points || []).join(' '), s.sub].join(' ').toLowerCase();
+        var hay = [s.name, s.title || '', s.region, s.district, s.districtFull, s.type, s.roleText, (s.roles || []).join(' '),
+          (s.condChips || []).join(' '), s.location, s.office || '', (s.points || []).join(' '), s.sub].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -1833,8 +1833,15 @@ var POST_DISTRICTS = {
     }
     var points = (s.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
     var saved = isSaved(s.id);
+    var gallery = '';
+    if (s.images && s.images.length > 1) {
+      gallery = '<div class="d-gallery" aria-label="현장 이미지 더보기">' + s.images.slice(0, 5).map(function (src, i) {
+        return '<img src="' + esc(src) + '" alt="' + esc(s.name) + ' 현장 이미지 ' + (i + 1) + '" loading="lazy" decoding="async" />';
+      }).join('') + '</div>';
+    }
     return '' +
       '<div class="d-hero"><img src="' + esc(sitePhoto(s)) + '" alt="' + esc(s.name) + ' 예시 사진" decoding="async" /></div>' +
+      gallery +
       '<div class="badges">' +
         (s.hot ? '<span class="bd bd-hot">HOT 현장</span>' : '') +
         '<span class="bd bd-type">' + esc(s.type || '아파트') + '</span>' +
@@ -1842,6 +1849,7 @@ var POST_DISTRICTS = {
         (appliedNow ? '<span class="bd bd-good">지원 완료</span>' : '') +
       '</div>' +
       '<h2 class="d-title" id="' + esc(opts.titleId || 'detailTitle') + '">' + esc(s.name) + '<br>' + esc(s.roleText) + ' 모집</h2>' +
+      (s.title ? '<p class="d-headline">' + esc(s.title) + '</p>' : '') +
       '<p class="d-sub">' + esc(s.sub) + '</p>' +
       '<div class="info-box">' +
         '<div class="info-row"><span class="info-k">현장 위치</span><span class="info-v">' + esc(s.location) + '<small>' + esc(s.office || '') + '</small></span></div>' +
@@ -3182,16 +3190,96 @@ var POST_DISTRICTS = {
     if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
   }
 
-  /* ---------------- post (현장 등록) ---------------- */
+  /* ---------------- post (현장 등록 · v62 구인글 등록 전체 틀) ---------------- */
 
-  var postImage = '';
   var postForm = document.getElementById('postForm');
   var postFileInput = document.getElementById('postImageFile');
   var postUrlInput = document.getElementById('postImageUrl');
-  var postPreviewImg = document.getElementById('postPreviewImg');
-  var postPreviewNote = document.getElementById('postPreviewNote');
+  var postImgList = document.getElementById('postImgList');
   var postAreaSel = document.getElementById('postArea');
   var postDistrictSel = document.getElementById('postDistrict');
+  var postSameAddr = document.getElementById('postSameAddr');
+  var postStartDate = document.getElementById('postStartDate');
+  var postDatePick = document.getElementById('postDatePick');
+  var postAgeCustom = document.getElementById('postAgeCustom');
+  var postDailyCustom = document.getElementById('postDailyCustom');
+
+  var POST_MAX_IMAGES = 5;
+  var postImages = []; /* [{ src, url }] — postPrimary 위치의 이미지가 대표 이미지 */
+  var postPrimary = 0;
+
+  /* 기본요강·급여·근무후생 선택지 — 스크린샷의 구인글 등록 틀 그대로 */
+  var POST_CHIPS = {
+    industries: ['아파트', '오피스텔', '도시형 생활주택', '호텔', '레지던스', '상가/쇼핑몰', '오피스', '지식산업센터', '토지', '빌라', '타운하우스', '펜션/풀빌라', '전원주택', '콘도/리조트', '기타'],
+    job: ['시행/업무대행', '건설사', '분양대행', '본부장', '본부/팀장', '팀장/팀원', '팀장', '팀원', '정규직', '데스크', 'TM상담사', '홍보관 도우미', '상황 도우미', '거점/호객 알바', '전단/직투 알바', '현수막 알바', '기타'],
+    gender: ['무관', '남자', '여자'],
+    age: ['무관', '40세 미만', '50세 미만', '60세 미만', '직접입력'],
+    career: ['경력무관', '1개월이상', '3개월이상', '6개월이상', '12개월이상', '24개월이상'],
+    count: ['0명', '00명', '1명', '2명', '3명', '4명', '5명', '7명'],
+    payType: ['계약 수수료', '기본급', '기본급+인센', '시급', '일급', '24개월 주급 이상'],
+    meals: ['조식', '중식', '석식', '간식'],
+    stay: ['미제공', '제공', '숙소비 지원'],
+    daypay: ['미제공', '5,000원', '10,000원', '15,000원', '20,000원', '직접입력'],
+    travel: ['미제공', '제공'],
+    biz: ['미제공', '제공']
+  };
+  var POST_MULTI = { industries: true, meals: true };
+  var POST_MAX_INDUSTRIES = 3;
+  function postEmptyPick() {
+    return { industries: [], job: '', gender: '', age: '', career: '', count: '', payType: '', meals: [], stay: '', daypay: '', travel: '', biz: '' };
+  }
+  var postPick = postEmptyPick();
+
+  function renderPostChips() {
+    Object.keys(POST_CHIPS).forEach(function (group) {
+      var holder = document.getElementById('chip_' + group);
+      if (!holder) return;
+      holder.innerHTML = POST_CHIPS[group].map(function (label) {
+        return '<button type="button" class="post-chip" data-chip-group="' + group + '" data-chip-value="' + esc(label) + '" aria-pressed="false">' + esc(label) + '</button>';
+      }).join('');
+    });
+  }
+  function syncPostChips() {
+    $$('.post-chip').forEach(function (btn) {
+      var g = btn.getAttribute('data-chip-group');
+      var v = btn.getAttribute('data-chip-value');
+      var on = POST_MULTI[g] ? (postPick[g] || []).indexOf(v) > -1 : postPick[g] === v;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    if (postAgeCustom) {
+      var showAge = postPick.age === '직접입력';
+      postAgeCustom.hidden = !showAge;
+      if (!showAge) postAgeCustom.value = '';
+    }
+    if (postDailyCustom) {
+      var showDay = postPick.daypay === '직접입력';
+      postDailyCustom.hidden = !showDay;
+      if (!showDay) postDailyCustom.value = '';
+    }
+  }
+  function clearPostErr() {
+    if (!postForm) return;
+    $$('.is-err', postForm).forEach(function (el) { el.classList.remove('is-err'); });
+  }
+  function togglePostChip(group, value) {
+    if (!POST_CHIPS[group]) return;
+    if (group === 'industries') {
+      var arr = postPick.industries;
+      var at = arr.indexOf(value);
+      if (at > -1) arr.splice(at, 1);
+      else if (arr.length >= POST_MAX_INDUSTRIES) { toast('업종은 최대 3개까지 선택할 수 있어요'); return; }
+      else arr.push(value);
+    } else if (POST_MULTI[group]) {
+      var list = postPick[group];
+      var idx = list.indexOf(value);
+      if (idx > -1) list.splice(idx, 1); else list.push(value);
+    } else {
+      postPick[group] = value;
+    }
+    clearPostErr();
+    syncPostChips();
+  }
 
   /* v61: 지역(시·도)을 고르면 그 시·도의 시·군·구 목록으로 '구 / 군 / 시' 드롭다운을 다시 채운다. */
   function fillPostDistricts(region, selected) {
@@ -3216,20 +3304,23 @@ var POST_DISTRICTS = {
     }
   }
 
-  function postDefaultPreview() {
-    var nameEl = postForm ? postForm.querySelector('[name="name"]') : null;
-    var areaEl = postForm ? postForm.querySelector('[name="area"]') : null;
-    return makeDefaultImage(nameEl ? nameEl.value.trim() : '', areaEl ? areaEl.value : '서울');
-  }
-  function paintPostPreview() {
-    if (!postPreviewImg) return;
-    if (postImage) {
-      postPreviewImg.src = postImage;
-      if (postPreviewNote) postPreviewNote.textContent = '첨부한 이미지가 카드 · 상세에 표시돼요.';
-    } else {
-      postPreviewImg.src = postDefaultPreview();
-      if (postPreviewNote) postPreviewNote.textContent = '이미지를 넣지 않으면 기본 조감도가 자동 적용돼요.';
+  /* ---------------- 현장 이미지 (여러 장 · 대표 이미지 지정) ---------------- */
+
+  function paintPostImages() {
+    if (!postImgList) return;
+    if (!postImages.length) {
+      postImgList.innerHTML = '<p class="post-img-empty">이미지를 넣지 않으면 기본 조감도가 자동 적용돼요.</p>';
+      return;
     }
+    if (postPrimary >= postImages.length) postPrimary = 0;
+    postImgList.innerHTML = postImages.map(function (im, i) {
+      var primary = i === postPrimary;
+      return '<div class="post-img-item' + (primary ? ' is-primary' : '') + '">' +
+        '<img src="' + esc(im.src) + '" alt="현장 이미지 ' + (i + 1) + ' 미리보기" />' +
+        '<button class="post-img-primary" type="button" data-post-primary="' + i + '" aria-pressed="' + primary + '">' + (primary ? '대표' : '대표 지정') + '</button>' +
+        '<button class="post-img-remove" type="button" data-post-remove="' + i + '" aria-label="이미지 ' + (i + 1) + ' 삭제">✕</button>' +
+        '</div>';
+    }).join('');
   }
   function resizePostImage(dataUrl, fileType, cb) {
     if (fileType === 'image/svg+xml' || fileType === 'image/gif') { cb(dataUrl); return; }
@@ -3255,117 +3346,305 @@ var POST_DISTRICTS = {
     img.onerror = function () { cb(dataUrl); };
     img.src = dataUrl;
   }
-  function openPostOverlay() {
-    paintPostPreview();
-    openOverlay(postOverlay);
-  }
-
   if (postFileInput) {
     postFileInput.addEventListener('change', function () {
-      var file = postFileInput.files && postFileInput.files[0];
-      if (!file) return;
-      if (!/^image\//.test(file.type)) {
-        toast('이미지 파일만 첨부할 수 있어요');
-        postFileInput.value = '';
-        return;
+      var files = Array.prototype.slice.call(postFileInput.files || []);
+      postFileInput.value = '';
+      if (!files.length) return;
+      /* URL로만 채운 미리보기 항목은 파일을 새로 고르면 정리한다 */
+      if (postImages.length && postImages[0].url) {
+        postImages = []; postPrimary = 0;
+        if (postUrlInput) postUrlInput.value = '';
       }
-      var reader = new FileReader();
-      reader.onload = function () {
-        resizePostImage(String(reader.result), file.type, function (dataUrl) {
-          postImage = dataUrl;
-          if (postUrlInput) postUrlInput.value = '';
-          paintPostPreview();
-        });
-      };
-      reader.onerror = function () { toast('이미지를 읽지 못했어요'); };
-      reader.readAsDataURL(file);
+      var room = POST_MAX_IMAGES - postImages.length;
+      if (room <= 0) { toast('이미지는 최대 5장까지 업로드할 수 있어요'); return; }
+      if (files.length > room) toast('이미지는 최대 5장까지 업로드할 수 있어요');
+      var queue = files.slice(0, room);
+      (function next() {
+        if (!queue.length) { paintPostImages(); return; }
+        var file = queue.shift();
+        if (!/^image\//.test(file.type)) { toast('이미지 파일만 첨부할 수 있어요'); next(); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          resizePostImage(String(reader.result), file.type, function (dataUrl) {
+            postImages.push({ src: dataUrl, url: false });
+            if (postImages.length === 1) postPrimary = 0;
+            next();
+          });
+        };
+        reader.onerror = function () { toast('이미지를 읽지 못했어요'); next(); };
+        reader.readAsDataURL(file);
+      })();
     });
   }
-
   var postUrlTimer = null;
   if (postUrlInput) {
     postUrlInput.addEventListener('input', function () {
       var v = postUrlInput.value.trim();
       clearTimeout(postUrlTimer);
       if (!v) {
-        if (postImage && !/^data:/.test(postImage)) postImage = '';
-        paintPostPreview();
+        if (postImages.length && postImages[0].url) { postImages = []; postPrimary = 0; paintPostImages(); }
         return;
       }
-      if (postFileInput && postFileInput.value) postFileInput.value = '';
       postUrlTimer = setTimeout(function () {
         var probe = new Image();
         probe.onload = function () {
           if (postUrlInput.value.trim() !== v) return;
-          postImage = v;
-          paintPostPreview();
+          postImages = [{ src: v, url: true }];
+          postPrimary = 0;
+          paintPostImages();
         };
         probe.onerror = function () {
           if (postUrlInput.value.trim() !== v) return;
-          postImage = '';
-          paintPostPreview();
-          if (postPreviewNote) postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+          if (postImages.length && postImages[0].url) { postImages = []; paintPostImages(); }
+          toast('이미지를 불러올 수 없어요');
         };
         probe.src = v;
       }, 500);
     });
   }
-  if (postPreviewImg) {
-    postPreviewImg.addEventListener('error', function () {
-      if (!postImage || !/^data:/.test(postImage)) return;
-      postImage = '';
-      if (postFileInput && postFileInput.value) postFileInput.value = '';
-      paintPostPreview();
-      if (postPreviewNote) postPreviewNote.textContent = '이미지를 불러올 수 없어 기본 조감도로 대체돼요.';
+
+  /* ---------------- 투입일 · 근무지 주소와 동일 ---------------- */
+
+  function setPostStartDate(text, pick) {
+    if (postStartDate) postStartDate.value = text || '';
+    if (postDatePick && pick !== undefined) postDatePick.value = pick || '';
+    $$('.post-mini-btn[data-post-date]').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-post-date') === 'daily' && text === '즉시 투입');
     });
   }
-  if (postForm) {
-    postForm.addEventListener('input', function (e) {
-      if (postImage || e.target === postUrlInput) return;
-      if (e.target.name === 'name' || e.target.name === 'area') paintPostPreview();
+  if (postDatePick) {
+    postDatePick.addEventListener('change', function () {
+      if (!postDatePick.value) return;
+      var parts = postDatePick.value.split('-');
+      setPostStartDate(parts[0] + '.' + parts[1] + '.' + parts[2]);
+      clearPostErr();
     });
+  }
+  function handlePostDateClick(btn) {
+    if (btn.getAttribute('data-post-date') === 'daily') {
+      if (postDatePick) postDatePick.hidden = true;
+      setPostStartDate('즉시 투입');
+      clearPostErr();
+      return;
+    }
+    if (!postDatePick) return;
+    postDatePick.hidden = false;
+    try { if (postDatePick.showPicker) postDatePick.showPicker(); } catch (e) {}
+    try { postDatePick.focus(); } catch (e) {}
+  }
+  function syncPostSameAddr() {
+    if (!postForm || !postSameAddr || !postSameAddr.checked) return;
+    function val(name) { var el = postForm.querySelector('[name="' + name + '"]'); return el ? el.value : ''; }
+    var sa = postForm.querySelector('[name="siteAddr"]');
+    var sd = postForm.querySelector('[name="siteAddrDetail"]');
+    if (sa) sa.value = val('workAddr');
+    if (sd) sd.value = val('workAddrDetail');
+  }
+
+  function openPostOverlay() {
+    if (!$$('.post-chip').length) renderPostChips();
+    if (postAreaSel && !postAreaSel.options.length) initPostRegionSelect();
+    paintPostImages();
+    syncPostChips();
+    openOverlay(postOverlay);
+  }
+
+  /* ---------------- 임시저장 (localStorage) ---------------- */
+
+  var POST_DRAFT_KEY = 'ob.postdraft.v1';
+  function collectPostDraft() {
+    var fd = postForm ? new FormData(postForm) : null;
+    function g(k) { return fd ? String(fd.get(k) || '') : ''; }
+    return {
+      title: g('title'), tagline: g('tagline'),
+      startDate: postStartDate ? postStartDate.value : '', datePick: postDatePick ? postDatePick.value : '',
+      images: postImages.slice(0, POST_MAX_IMAGES), primary: postPrimary, imageUrl: postUrlInput ? postUrlInput.value : '',
+      area: postAreaSel ? postAreaSel.value : '서울', district: postDistrictSel ? postDistrictSel.value : '',
+      workAddr: g('workAddr'), workAddrDetail: g('workAddrDetail'),
+      name: g('name'), siteAddr: g('siteAddr'), siteAddrDetail: g('siteAddrDetail'),
+      sameAddr: !!(postSameAddr && postSameAddr.checked),
+      developer: g('developer'), builder: g('builder'), trustee: g('trustee'), agency: g('agency'),
+      pick: JSON.parse(JSON.stringify(postPick)),
+      ageCustom: postAgeCustom ? postAgeCustom.value : '', dailyCustom: postDailyCustom ? postDailyCustom.value : '',
+      payInfo: g('payInfo'), detail: g('detail'), siteUrl: g('siteUrl'), youtubeUrl: g('youtubeUrl'),
+      contactName: g('contactName'), contactPhone: g('contactPhone')
+    };
+  }
+  function applyPostDraft(d) {
+    if (!d || !postForm) return;
+    function sv(name, v) { var el = postForm.querySelector('[name="' + name + '"]'); if (el) el.value = v == null ? '' : v; }
+    sv('title', d.title); sv('tagline', d.tagline);
+    if (postStartDate) postStartDate.value = d.startDate || '';
+    if (postDatePick) { postDatePick.value = d.datePick || ''; postDatePick.hidden = !d.datePick; }
+    if (d.area && REGIONS.indexOf(d.area) > 0 && postAreaSel) {
+      postAreaSel.value = d.area;
+      fillPostDistricts(d.area, d.district);
+    } else if (postDistrictSel && d.district) {
+      postDistrictSel.value = d.district;
+    }
+    postImages = Array.isArray(d.images) ? d.images.slice(0, POST_MAX_IMAGES).map(function (x) {
+      return typeof x === 'string' ? { src: x, url: /^https?:/.test(x) } : x;
+    }) : [];
+    postPrimary = d.primary || 0;
+    if (postUrlInput && d.imageUrl) postUrlInput.value = d.imageUrl;
+    sv('workAddr', d.workAddr); sv('workAddrDetail', d.workAddrDetail);
+    sv('name', d.name); sv('siteAddr', d.siteAddr); sv('siteAddrDetail', d.siteAddrDetail);
+    if (postSameAddr) postSameAddr.checked = !!d.sameAddr;
+    sv('developer', d.developer); sv('builder', d.builder); sv('trustee', d.trustee); sv('agency', d.agency);
+    postPick = postEmptyPick();
+    if (d.pick) {
+      Object.keys(postPick).forEach(function (k) {
+        if (d.pick[k] != null) postPick[k] = Array.isArray(postPick[k]) ? d.pick[k].slice() : d.pick[k];
+      });
+    }
+    if (postAgeCustom) postAgeCustom.value = d.ageCustom || '';
+    if (postDailyCustom) postDailyCustom.value = d.dailyCustom || '';
+    sv('payInfo', d.payInfo); sv('detail', d.detail); sv('siteUrl', d.siteUrl); sv('youtubeUrl', d.youtubeUrl);
+    sv('contactName', d.contactName); sv('contactPhone', d.contactPhone);
+    syncPostChips();
+    paintPostImages();
+  }
+
+  /* ---------------- 등록하기 (검증 → 현장 데이터로 저장) ---------------- */
+
+  function parsePostFeeMax(txt) {
+    var s = String(txt || '').replace(/,/g, '');
+    var m = s.match(/(\d+(?:\.\d+)?)\s*억/);
+    if (m) return Math.round(parseFloat(m[1]) * 10000);
+    m = s.match(/(\d+(?:\.\d+)?)\s*만/);
+    if (m) return Math.round(parseFloat(m[1]));
+    m = s.match(/(\d{2,})/);
+    if (m) { var n = parseInt(m[1], 10); return n >= 100 ? n : 0; }
+    return 0;
+  }
+  function validatePostForm() {
+    clearPostErr();
+    if (!postForm) return null;
+    var fd = new FormData(postForm);
+    function val(k) { return String(fd.get(k) || '').trim(); }
+    var firstBad = null;
+    function need(cond, target) {
+      if (cond) return true;
+      if (!firstBad) firstBad = (typeof target === 'string') ? postForm.querySelector(target) : target;
+      return false;
+    }
+    need(val('title'), '[name="title"]');
+    need(val('tagline'), '[name="tagline"]');
+    var area = val('area');
+    if (REGIONS.indexOf(area) < 1) area = '';
+    need(!!area, '#postArea');
+    var districtName = val('district');
+    var dist = (area && districtName) ? findPostDistrict(area, districtName) : null;
+    need(!!dist, '#postDistrict');
+    need(val('name'), '[name="name"]');
+    need(val('siteAddr'), '[name="siteAddr"]');
+    need(val('siteAddrDetail'), '[name="siteAddrDetail"]');
+    need(val('developer'), '[name="developer"]');
+    need(val('agency'), '[name="agency"]');
+    need(postPick.industries.length > 0, '#chip_industries');
+    need(!!postPick.job, '#chip_job');
+    need(!!postPick.gender, '#chip_gender');
+    var ageVal = postPick.age;
+    if (ageVal === '직접입력') ageVal = postAgeCustom ? postAgeCustom.value.trim() : '';
+    need(!!ageVal, postPick.age === '직접입력' ? postAgeCustom : '#chip_age');
+    need(!!postPick.career, '#chip_career');
+    need(!!postPick.count, '#chip_count');
+    need(!!postPick.payType, '#chip_payType');
+    need(val('payInfo'), '[name="payInfo"]');
+    if (firstBad) {
+      firstBad.classList.add('is-err');
+      try { firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      try { if (firstBad.focus) firstBad.focus({ preventScroll: true }); } catch (e) {}
+      toast('필수 항목을 확인해 주세요');
+      return null;
+    }
+    return { fd: fd, val: val, area: area, districtName: districtName, dist: dist, ageVal: ageVal };
+  }
+
+  if (postForm) {
     postForm.addEventListener('change', function (e) {
-      if (e.target.name === 'area' && postAreaSel) {
-        fillPostDistricts(postAreaSel.value);
-      }
-      if (postImage) return;
-      if (e.target.name === 'area') paintPostPreview();
+      if (!e.target) return;
+      if (e.target === postSameAddr) syncPostSameAddr();
+      if (e.target === postAreaSel) fillPostDistricts(postAreaSel.value);
+    });
+    postForm.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.classList) t.classList.remove('is-err');
+      if (t.name === 'workAddr' || t.name === 'workAddrDetail') syncPostSameAddr();
     });
     postForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var fd = new FormData(e.target);
-      var feeNum = parseInt(fd.get('feeNum'), 10) || 0;
-      var name = String(fd.get('name') || '').trim();
-      var area = String(fd.get('area') || '서울');
-      if (REGIONS.indexOf(area) < 1) area = '서울';
-      var districtName = String(fd.get('district') || '').trim();
-      var dist = findPostDistrict(area, districtName);
-      if (!dist) {
-        toast('구 / 군 / 시를 선택해 주세요');
-        if (postDistrictSel) postDistrictSel.focus();
-        return;
-      }
-      var scaleText = String(fd.get('scale') || '').trim();
-      var roleStr = String(fd.get('role') || '팀장 / 팀원');
-      var perk = String(fd.get('perk') || '').trim();
-      var rawChips = String(fd.get('chips') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
-      // "수수료 1,000만" 처럼 숫자에 들어간 쉼표는 앞 조각과 다시 합친다.
-      var mergedChips = [];
-      rawChips.forEach(function (part) {
-        if (mergedChips.length && /^\d{3}/.test(part)) mergedChips[mergedChips.length - 1] += ',' + part;
-        else mergedChips.push(part);
-      });
-      var chipsRaw = mergedChips.slice(0, 3);
-      if (!name) return;
-      var imageUrl = String(fd.get('imageUrl') || '').trim();
-      var sitePic = postImage || imageUrl || makeDefaultImage(name, area);
-      var roles = roleStr.split('/').map(function (x) { return x.trim(); }).filter(function (x) { return ['본부장', '팀장', '팀원'].indexOf(x) > -1; });
-      if (!roles.length) roles = ['팀원'];
-      var roleText = roleStr.replace(/\s*\/\s*/g, ' · ');
-      var today = new Date();
-      var posted = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var v = validatePostForm();
+      if (!v) return;
+      var val = v.val;
+      var area = v.area, districtName = v.districtName, dist = v.dist;
       var districtFull = area + ' ' + districtName;
       var center = postDistrictCenter(area, districtName);
+      var title = val('title'), tagline = val('tagline');
+      var name = val('name');
+      var startDate = postStartDate ? postStartDate.value.trim() : '';
+      var workAddr = val('workAddr'), workAddrDetail = val('workAddrDetail');
+      var sameAddr = !!(postSameAddr && postSameAddr.checked);
+      var siteAddr = sameAddr ? workAddr : val('siteAddr');
+      var siteAddrDetail = sameAddr ? workAddrDetail : val('siteAddrDetail');
+      var developer = val('developer'), builder = val('builder'), trustee = val('trustee'), agency = val('agency');
+      var industries = postPick.industries.slice(0, POST_MAX_INDUSTRIES);
+      var industryStr = industries.join(' · ') || '아파트';
+      var job = postPick.job || '팀원';
+      var roles = job.split('/').map(function (x) { return x.trim(); }).filter(function (x) { return ['본부장', '팀장', '팀원'].indexOf(x) > -1; });
+      if (!roles.length) roles = ['팀원'];
+      var gender = postPick.gender;
+      var ageVal = v.ageVal;
+      var career = postPick.career;
+      var count = postPick.count;
+      var payType = postPick.payType;
+      var payInfo = val('payInfo');
+      var meals = postPick.meals.slice();
+      var mealText = meals.length ? meals.join(' · ') : '미제공';
+      var stayVal = postPick.stay || '미제공';
+      var daypayVal = postPick.daypay === '직접입력'
+        ? ((postDailyCustom && postDailyCustom.value.trim()) || '직접입력')
+        : (postPick.daypay || '미제공');
+      var travelVal = postPick.travel || '미제공';
+      var bizVal = postPick.biz || '미제공';
+      var detailText = val('detail');
+      var siteUrl = val('siteUrl');
+      var youtubeUrl = val('youtubeUrl');
+      var contactName = val('contactName');
+      var contactPhone = val('contactPhone');
+      var today = new Date();
+      var posted = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var imgSrcs = postImages.map(function (im) { return im.src; });
+      var sitePic = imgSrcs.length ? imgSrcs[Math.min(postPrimary, imgSrcs.length - 1)] : makeDefaultImage(name, area);
+      var workLoc = workAddr ? (workAddr + (workAddrDetail ? ' ' + workAddrDetail : '')) : districtFull;
+      var siteLoc = siteAddr + (siteAddrDetail ? ' ' + siteAddrDetail : '');
+      var orgParts = [];
+      if (developer) orgParts.push('시행 ' + developer);
+      if (builder) orgParts.push('시공 ' + builder);
+      if (trustee) orgParts.push('신탁 ' + trustee);
+      if (agency) orgParts.push('대행 ' + agency);
+      var points = [];
+      if (startDate) points.push('투입일 · ' + startDate);
+      points.push('업종 · ' + industryStr + ' / 직종 · ' + job + ' / 인원 · ' + count);
+      points.push('지원 조건 · ' + gender + ' · ' + ageVal + ' · ' + career);
+      points.push('근무 후생 · 식사 ' + mealText + ' · 숙소 ' + stayVal + ' · 일비 ' + daypayVal + ' · 교통비 ' + travelVal + ' · 영업비 ' + bizVal);
+      if (detailText) {
+        detailText.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12).forEach(function (line) { points.push(line); });
+      }
+      if (siteUrl) points.push('사이트 · ' + siteUrl);
+      if (youtubeUrl) points.push('유튜브 · ' + youtubeUrl);
+      if (contactName || contactPhone) points.push('담당자 · ' + [contactName, contactPhone].filter(Boolean).join(' '));
+      var feeMax = parsePostFeeMax(payInfo);
+      var feeShort = payInfo.length > 20 ? payInfo.slice(0, 19) + '…' : payInfo;
+      var chipsArr = [];
+      if (feeShort) chipsArr.push(feeShort);
+      if (stayVal !== '미제공') chipsArr.push('숙소 ' + stayVal);
+      if (meals.indexOf('중식') > -1) chipsArr.push('중식 제공');
+      if (daypayVal !== '미제공') chipsArr.push('일비 ' + daypayVal);
+      if (!chipsArr.length) chipsArr.push(career || '조건 협의');
+      chipsArr = chipsArr.slice(0, 3);
       var site = {
         id: 'custom-' + Date.now(),
         custom: true,
@@ -3373,31 +3652,42 @@ var POST_DISTRICTS = {
         district: districtName,
         districtFull: districtFull,
         osilCode: dist[1] || '',
+        title: title,
+        tagline: tagline,
         name: name,
-        type: '아파트',
+        type: industryStr,
         hot: true,
         roles: roles,
-        roleText: roleText,
-        condChips: chipsRaw.length ? chipsRaw : [perk.slice(0, 14) || '조건 협의'],
-        sub: perk,
-        location: districtFull + (scaleText ? ' · ' + scaleText : ''),
-        office: '홍보관 · 직접 등록',
-        fee: '팀 ' + feeNum.toLocaleString('ko-KR') + '만원',
-        dayPay: perk.indexOf('일비') > -1 ? '공고 참고' : '미제공',
-        stayPay: perk.indexOf('숙소') > -1 ? '공고 참고' : '미제공',
-        meal: perk.indexOf('중식') > -1 ? '중식 제공' : '미제공',
-        career: perk.indexOf('경력') > -1 ? '공고 참고' : '경력무관',
-        org: '직접 등록한 현장',
-        contactName: '',
-        contactPhone: '',
-        points: [perk],
+        roleText: job,
+        condChips: chipsArr,
+        sub: tagline,
+        location: workLoc,
+        office: '사업지 · ' + siteLoc,
+        fee: payType + ' · ' + payInfo,
+        dayPay: daypayVal,
+        stayPay: stayVal,
+        meal: mealText,
+        career: career,
+        org: orgParts.join(' · ') || '직접 등록한 현장',
+        contactName: contactName,
+        contactPhone: contactPhone,
+        points: points,
         posted: posted,
-        link: '',
-        feeMax: feeNum,
-        feeShort: feeNum > 0 ? ('팀 ' + feeNum.toLocaleString('ko-KR') + '만') : '수수료 협의',
-        stay: perk.indexOf('숙소') > -1,
-        mealOk: perk.indexOf('중식') > -1,
-        highFee: feeNum >= 1000,
+        link: siteUrl,
+        youtube: youtubeUrl,
+        detail: detailText,
+        startDate: startDate,
+        gender: gender,
+        age: ageVal,
+        headcount: count,
+        payType: payType,
+        payInfo: payInfo,
+        images: imgSrcs,
+        feeMax: feeMax,
+        feeShort: feeShort,
+        stay: stayVal !== '미제공',
+        mealOk: meals.indexOf('중식') > -1,
+        highFee: feeMax >= 1000,
         lat: center.lat,
         lng: center.lng,
         short: name.slice(0, 5),
@@ -3406,16 +3696,57 @@ var POST_DISTRICTS = {
       };
       customSites.unshift(site);
       writeJSON(KEY.custom, customSites);
-      e.target.reset();
+      try { localStorage.removeItem(POST_DRAFT_KEY); } catch (err) {}
+      postForm.reset();
+      postPick = postEmptyPick();
+      postImages = [];
+      postPrimary = 0;
+      if (postSameAddr) postSameAddr.checked = false;
+      if (postDatePick) { postDatePick.hidden = true; postDatePick.value = ''; }
+      setPostStartDate('');
       initPostRegionSelect();
-      postImage = '';
-      paintPostPreview();
+      syncPostChips();
+      paintPostImages();
       closeOverlay(postOverlay);
-      toast('새 현장을 등록했어요 (내 브라우저에 저장)');
+      toast('구인글을 등록했어요 (내 브라우저에 저장)');
       state.selectedId = site.id;
       if (state.view !== 'recruit') setView('recruit');
       else { renderRecruit(); }
       if (isPC()) selectSite(site.id, true);
+    });
+  }
+
+  if (postOverlay) {
+    postOverlay.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var chip = t.closest('[data-chip-group]');
+      if (chip) { togglePostChip(chip.getAttribute('data-chip-group'), chip.getAttribute('data-chip-value')); return; }
+      var dbtn = t.closest('[data-post-date]');
+      if (dbtn) { handlePostDateClick(dbtn); return; }
+      var pbtn = t.closest('[data-post-primary]');
+      if (pbtn) {
+        postPrimary = parseInt(pbtn.getAttribute('data-post-primary'), 10) || 0;
+        paintPostImages();
+        return;
+      }
+      var rbtn = t.closest('[data-post-remove]');
+      if (rbtn) {
+        var idx = parseInt(rbtn.getAttribute('data-post-remove'), 10) || 0;
+        postImages.splice(idx, 1);
+        if (postPrimary >= postImages.length) postPrimary = Math.max(0, postImages.length - 1);
+        else if (idx < postPrimary) postPrimary--;
+        paintPostImages();
+        return;
+      }
+    });
+  }
+  var btnPostDraft = document.getElementById('btnPostDraft');
+  if (btnPostDraft) {
+    btnPostDraft.addEventListener('click', function () {
+      var saved = false;
+      try { localStorage.setItem(POST_DRAFT_KEY, JSON.stringify(collectPostDraft())); saved = true; } catch (err) { saved = false; }
+      toast(saved ? '구인글을 임시저장했어요' : '임시저장 공간이 부족해 저장하지 못했어요');
     });
   }
 
@@ -3781,6 +4112,10 @@ var POST_DISTRICTS = {
   updateAuthUI();
   syncSearchUI();
   initPostRegionSelect();
+  renderPostChips();
+  applyPostDraft(readJSON(POST_DRAFT_KEY, null));
+  syncPostChips();
+  paintPostImages();
 
   // 레이아웃 확정이 늦게 적용되는 환경(iframe·임베드)을 위한 재확인
   setTimeout(applyAutoLayout, 60);
