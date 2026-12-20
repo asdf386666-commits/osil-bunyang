@@ -1776,7 +1776,7 @@ var POST_DISTRICTS = {
         '<section class="widget" aria-label="오실 현장 주변 실거래">' +
         '  <div class="w-head"><div class="w-title">오실 현장 주변 실거래</div><div class="w-date">' + esc(NATIONAL.date) + ' 새벽 공개</div></div>' +
         '  <div class="w-body">' +
-        '    <p class="w-empty">직접 등록한 현장은 행정구역 코드가 없어 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
+        '    <p class="w-empty">직접 등록한 현장은 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
         '    <a class="btn-gold" href="' + esc(osilMapUrl(s)) + '" target="_blank" rel="noopener">오실 실거래 지도로 보기 →</a>' +
         '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr).</p>' +
         '  </div>' +
