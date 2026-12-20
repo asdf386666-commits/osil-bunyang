@@ -1491,7 +1491,7 @@ a.w-row:hover .w-go, a.w-row:focus-visible .w-go { color: var(--blue); transform
 .mob-detail {
   position: fixed;
   inset: 0;
-  z-index: 45;
+  z-index: 80; /* v57: 지도 화면(z 70) 위에서 열려야 핀에서 바로 상세가 보인다. 모달 overlay(z 90) 아래 */
   background: var(--bg);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2733,19 +2733,30 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
   left: 16px;
   top: 70px;
   z-index: 25;
-  width: 340px;
+  width: 392px;
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 92px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #fff;
   border: 1px solid rgba(12, 44, 95, 0.08);
   border-radius: 18px;
   box-shadow: 0 20px 50px -14px rgba(12, 44, 95, 0.5);
-  padding: 14px;
+  padding: 0;
   scrollbar-width: thin;
 }
 .kmap-card[hidden] { display: none !important; }
-.kmap-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kmap-card-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
 .kmap-card-back {
   display: inline-flex;
   align-items: center;
@@ -2763,104 +2774,135 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 }
 .kmap-card-back:hover { color: #0c2c5f; background: #f1f4f9; }
 .kmap-card-region { font-size: 12px; font-weight: 800; color: #5a6a84; white-space: nowrap; }
-.kmap-card-photo {
-  height: 150px;
-  margin-top: 8px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--fill);
+/* v57: 지도 현장 카드가 현장 상세 내용을 그대로 담는다 — 카드 안에서 스크롤, CTA는 아래 고정 */
+.kmap-card-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px 8px;
+  scrollbar-width: thin;
 }
-.kmap-card-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.kmap-card-body { padding: 12px 4px 2px; }
-.kmap-card-badges { display: flex; flex-wrap: wrap; gap: 5px; }
-.kmap-card-title { margin: 8px 0 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.35; color: #0c2c5f; }
-.kmap-card-loc { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: #5a6a84; }
-.kmap-card-fee {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f5f8fd;
-  border: 1px solid #e2e9f4;
+.kmap-card-scroll .d-hero { height: 168px; margin-bottom: 11px; border-radius: 12px; }
+.kmap-card-scroll .d-title { font-size: 21px; }
+.kmap-card-cta {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border);
+  background: #fff;
 }
-.kmap-card-fee span { font-size: 12px; font-weight: 800; color: #5a6a84; }
-.kmap-card-fee b { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; color: #153b79; }
-.kmap-card-sub { margin: 10px 0 0; font-size: 12.5px; line-height: 1.55; color: #3c4a61; }
-.kmap-card-btns { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
-.kmap-card-btns .btn-primary,
-.kmap-card-btns .btn-gold {
-  width: 100%;
-  min-height: 42px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.kmap-card-btns .btn-primary { border: 0; cursor: pointer; }
+.kmap-card-cta .btn-call,
+.kmap-card-cta .btn-apply { min-height: 44px; font-size: 14px; }
 
-/* 카카오맵 핀 — 오실 스타일 2줄 배지 (윗줄 현장명·수수료 / 아랫줄 실거래 대비 배지)
-   1안: 흰 바탕 · 로열 블루 테두리(일반) / 골드 테두리(HOT 현장) */
-.kmap-pin-btn {
+/* 카카오맵 핀 (v57) — 크게 키운 3줄 배지
+   윗줄 현장 전체 이름 / 가운데 '수수료' 배지 + 금액 / 아랫줄 실거래 대비 배지
+   아래 꼬리가 정확한 좌표를 가리킨다. 흰 바탕 · 로열 블루 테두리(일반) / 골드 테두리(HOT 현장) */
+.kmap-pin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 3px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 12px rgba(15, 23, 42, 0.4));
+  transition: transform 0.12s ease, filter 0.12s ease;
+  --pin-border: #1e40af;
+  --pin-tag-bg: #1e40af;
+  --pin-sub-bg: #eff6ff;
+  --pin-sub-fg: #1e40af;
+}
+.kmap-pin:hover { transform: translateY(-2px); }
+.kmap-pin:focus-visible .kmap-pin-card { outline: 3px solid #f5b93b; outline-offset: 3px; }
+.kmap-pin-card {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 7px 10px 7px;
-  border-radius: 12px;
-  border: 2px solid #1e40af;
+  gap: 5px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 3px solid var(--pin-border);
   background: #ffffff;
   color: #0f172a;
-  font-family: inherit;
-  letter-spacing: -0.02em;
   white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.55);
-  position: relative;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.kmap-pin-btn:hover { transform: translateY(-2px); }
-.kmap-pin-top {
+.kmap-pin-name {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  color: #0c2c5f;
+}
+.kmap-pin-mid {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 800;
   line-height: 1.2;
+}
+.kmap-pin-fee-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pin-tag-bg);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.kmap-pin-fee {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.035em;
   color: #0f172a;
 }
-.kmap-pin-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-.kmap-pin-fee { font-weight: 800; color: #0f172a; }
 .kmap-pin-sub {
   display: inline-block;
   max-width: 100%;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #1e40af;
-  font-size: 11.5px;
+  background: var(--pin-sub-bg);
+  color: var(--pin-sub-fg);
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
+.kmap-pin-tail {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-top: -10px;
+  border-radius: 0 0 4px 0;
+  background: #ffffff;
+  border-right: 3px solid var(--pin-border);
+  border-bottom: 3px solid var(--pin-border);
+  transform: rotate(45deg);
+}
 /* HOT 현장 — 골드 테두리 · 연골드 배지 · 진한 앰버 글씨 */
-.kmap-pin-btn.is-hot { border-color: #d99b26; }
-.kmap-pin-btn.is-hot .kmap-pin-sub { background: #fef3c7; color: #92400e; }
+.kmap-pin.is-hot { --pin-border: #d99b26; --pin-tag-bg: #b45309; --pin-sub-bg: #fef3c7; --pin-sub-fg: #92400e; }
 /* 선택된 현장 — 테두리 링과 그림자로 강조 */
-.kmap-pin-btn.is-selected {
+.kmap-pin.is-selected {
   z-index: 2;
   transform: translateY(-2px);
-  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.28), 0 14px 26px -10px rgba(15, 23, 42, 0.6);
+  filter: drop-shadow(0 0 4px rgba(30, 64, 175, 0.6)) drop-shadow(0 12px 14px rgba(15, 23, 42, 0.42));
 }
-.kmap-pin-btn.is-hot.is-selected {
-  box-shadow: 0 0 0 3px rgba(217, 155, 38, 0.32), 0 14px 26px -10px rgba(15, 23, 42, 0.6);
+.kmap-pin.is-hot.is-selected {
+  filter: drop-shadow(0 0 4px rgba(217, 155, 38, 0.65)) drop-shadow(0 12px 14px rgba(15, 23, 42, 0.42));
+}
+@media (max-width: 700px) {
+  .kmap-pin-card { padding: 9px 12px; border-radius: 14px; gap: 4px; }
+  .kmap-pin-name { font-size: 15px; }
+  .kmap-pin-fee { font-size: 15px; }
+  .kmap-pin-fee-tag { font-size: 11px; padding: 2px 6px; }
+  .kmap-pin-sub { font-size: 12px; padding: 2px 8px; }
 }
 
 /* 안내 / 오류 (SDK 도메인 미등록 포함) */
@@ -2912,19 +2954,26 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 html[data-layout="pc"] body.map-open { overflow: hidden; }
 
 @media (max-width: 700px) {
-  /* 모바일: 현장 요약 카드를 하단 시트로 — 위쪽 지도 영역에 선택한 현장 핀이 보이게 */
+  /* 모바일: 현장 상세 카드를 하단 시트로 — 위쪽 지도 영역에 선택한 현장 핀이 보이고,
+     시트 안에서 상세 내용을 스크롤하며 전화 문의·지원하기는 아래에 고정된다. */
   .kmap-card {
-    left: 12px;
-    right: 12px;
+    left: 10px;
+    right: 10px;
     top: auto;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
-    max-height: 46vh;
-    padding: 12px;
+    max-height: 60vh;
+    max-height: 60dvh;
     border-radius: 16px;
   }
-  .kmap-card-photo { height: 112px; }
+  .kmap-card-head { padding: 8px 12px; }
+  .kmap-card-scroll { padding: 10px 12px 6px; }
+  .kmap-card-scroll .d-hero { height: 128px; margin-bottom: 9px; }
+  .kmap-card-scroll .d-title { font-size: 19px; }
+  .kmap-card-cta { padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
+  .kmap-card-cta .btn-call,
+  .kmap-card-cta .btn-apply { min-height: 42px; font-size: 13.5px; }
   .kmap-search input { width: 140px; }
 }
 
