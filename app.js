@@ -742,20 +742,35 @@
    * 상세 배너가 '실거래 대비 저렴'(tone: low)으로 안내하는 현장만 실제 차이를 계산해
    * '시세대비 -X.X억'으로 보여 준다. 계산할 수 없으면(임대·전세·현장 문의 등) 기존 HOT 등 태그를 그대로 둔다.
    */
+  /** 분양가 - 비교 실거래가(만원). 실제 두 값이 숫자이고 상세 배너가 '실거래 대비 저렴'(tone: low)로 안내하는 현장만 계산한다. */
+  function siteMarketDiff(s) {
+    var m = (s && s.osil && s.osil.market) || null;
+    if (!m || m.tone !== 'low') return null;
+    var p = marketWonMan(m.price), n = marketWonMan(m.nearby);
+    if (p === null || n === null || p <= 0 || n <= 0) return null;
+    var diffMan = p - n; // 음수 = 비교 실거래가보다 싸다
+    var eok = Math.round(Math.abs(diffMan) / 1000) / 10; // 억 단위 · 소수 1자리
+    if (eok < 0.1) return null;
+    return { sign: diffMan < 0 ? '-' : '+', eok: eok.toFixed(1), up: diffMan > 0 };
+  }
   function bestTagHTML(s) {
-    var m = (s.osil && s.osil.market) || null;
-    if (m && m.tone === 'low') {
-      var p = marketWonMan(m.price), n = marketWonMan(m.nearby);
-      if (p !== null && n !== null && p > 0 && n > 0) {
-        var diffMan = p - n; // 음수 = 비교 실거래가보다 싸다
-        var abs = Math.round(Math.abs(diffMan) / 1000) / 10; // 억 단위 · 소수 1자리
-        if (abs >= 0.1) {
-          var sign = diffMan < 0 ? '-' : '+';
-          return '<span class="tag mkt' + (diffMan < 0 ? ' down' : ' up') + '">시세대비 <b>' + sign + abs.toFixed(1) + '억</b></span>';
-        }
-      }
+    var d = siteMarketDiff(s);
+    if (d) {
+      return '<span class="tag mkt' + (d.up ? ' up' : ' down') + '">시세대비 <b>' + d.sign + d.eok + '억</b></span>';
     }
     return '<span class="tag' + (s.hot ? ' warm' : '') + '">' + (s.hot ? 'HOT' : s.stay ? '숙소비' : s.mealOk ? '중식' : esc(s.region)) + '</span>';
+  }
+  /** 일반 현장 카드 하단 1줄 안내 (v47) — 시세 차이가 계산되는 현장만 '시세대비 -X.X억 저렴합니다 · 보기 →' 슬림형, 아니면 기존 안내 문구 그대로 */
+  function cPointHTML(s) {
+    var d = siteMarketDiff(s);
+    if (d) {
+      return '<div class="c-point is-deal' + (d.up ? ' is-up' : '') + '">' +
+        '<span class="cp-badge">시세대비 ' + d.sign + d.eok + '억</span> ' +
+        '<span class="cp-txt">' + (d.up ? '높습니다' : '저렴합니다') + '</span>' +
+        '<span class="cp-go">보기 →</span>' +
+        '</div>';
+    }
+    return '<div class="c-point">오실 지역 실거래 · ' + esc(s.district || s.region) + ' 84㎡ 최고 실거래 비교 단지와 최근 거래를 확인하세요 <span class="go">→</span></div>';
   }
 
   function bestCardHTML(s, i, dup) {
@@ -1051,7 +1066,7 @@
       '    <button class="heart-btn' + (fav ? ' on' : '') + '" type="button" data-fav="' + esc(s.id) + '" aria-label="관심현장 ' + (fav ? '빼기' : '담기') + '" aria-pressed="' + fav + '">' + heartSvg() + '</button>' +
       '  </div>' +
       '  <div class="chips">' + chips + '</div>' +
-      '  <div class="c-point">오실 지역 실거래 · ' + esc(s.district || s.region) + ' 84㎡ 최고 실거래 비교 단지와 최근 거래를 확인하세요 <span class="go">→</span></div>' +
+      '  ' + cPointHTML(s) +
       '</article>';
   }
 
