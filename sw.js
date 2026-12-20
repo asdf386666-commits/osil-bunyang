@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — 서비스 워커 (v60 · 지도 오른쪽 도구 막대 (거리·면적·지적편집도·숨김·입주물량))
+   분양라운지 — 서비스 워커 (v61 · 현장 등록 지역·구 연동 드롭다운)
    목적: 앱 설치 요건 충족 + 오프라인에서도 마지막 화면이 뜨게
    · 새 버전이 배포되면 새로고침 한 번으로 바로 최신 본이 뜨게 한다.
      - install: 캐시에 새 파일을 담은 뒤 self.skipWaiting() — 대기 없이 활성화
@@ -7,38 +7,38 @@
      - 핵심 앱 파일(index.html·app.js·styles.css·data.js·install.js·manifest 등): network-first
        — 네트워크가 실패할 때만 캐시로 폴백. 새 버전이 배포되면 늙은 캐시가 먼저 나오지 않는다.
      - 그 밖의 정적 자원(이미지·아이콘 등): 캐시 우선, 없으면 네트워크(성공 시 캐시 저장)
-   · CACHE_NAME / 자산 쿼리(?v=60)를 함께 올린다.
+   · CACHE_NAME / 자산 쿼리(?v=61)를 함께 올린다.
    ========================================================= */
 'use strict';
 
-var CACHE = 'osil-bunyang-v60';
+var CACHE = 'osil-bunyang-v61';
 var CACHE_PREFIX = 'osil-bunyang-';
 var CORE = [
   './',
   'index.html',
-  'styles.css?v=60',
-  'app.js?v=60',
-  'install.js?v=60',
+  'styles.css?v=61',
+  'app.js?v=61',
+  'install.js?v=61',
   'manifest.webmanifest',
-  'icon-192.png?v=60',
-  'icon-512.png?v=60',
-  'icon-maskable-192.png?v=60',
-  'icon-maskable-512.png?v=60',
-  'apple-touch-icon.png?v=60',
-  'favicon-32.png?v=60',
-  'favicon-48.png?v=60',
-  'favicon-96.png?v=60',
-  'favicon.ico?v=60',
+  'icon-192.png?v=61',
+  'icon-512.png?v=61',
+  'icon-maskable-192.png?v=61',
+  'icon-maskable-512.png?v=61',
+  'apple-touch-icon.png?v=61',
+  'favicon-32.png?v=61',
+  'favicon-48.png?v=61',
+  'favicon-96.png?v=61',
+  'favicon.ico?v=61',
   'img/apt-1.jpg',
   'img/apt-2.jpg',
   'img/apt-3.jpg',
   'img/apt-4.jpg',
   'img/officetel-1.jpg',
   'img/mixed-1.jpg',
-  'img/osil-mark.png?v=60'
+  'img/osil-mark.png?v=61'
 ];
 
-/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=60 등)를 뺀 파일 이름으로 판단한다. */
+/* network-first 로 다룰 핵심 앱 파일 — 쿼리(?v=61 등)를 뺀 파일 이름으로 판단한다. */
 var NETWORK_FIRST = [
   'index.html',
   'app.js',

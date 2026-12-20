@@ -1940,6 +1940,12 @@ html[data-layout="mobile"] .sheet {
 .field input::placeholder, .field textarea::placeholder { color: var(--faint); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 @media (max-width: 360px) { .field-row { grid-template-columns: 1fr; gap: 0; } }
+/* v61: 현장 등록 — 지역(시·도) + 구/군/시 연동 드롭다운. 구/군/시 이름이 길어도 잘리지 않게 오른쪽 칸에 폭을 더 준다. */
+.post-form .field-row.post-region-row { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+.post-form .field-row.post-region-row select { text-overflow: ellipsis; }
+@media (max-width: 360px) {
+  .post-form .field-row.post-region-row { grid-template-columns: 1fr; gap: 0; }
+}
 
 .form-err {
   font-size: 12.5px;
