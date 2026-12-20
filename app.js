@@ -2866,7 +2866,7 @@
     }
     if (!pick) pick = { kind: 'nation' };
 
-    var stat = zero();
+    var stat = S.nation || zero();
     var title = '전국 입주 예정';
     var href = 'https://osil.kr/supply';
     var demand = S.demand.nation || 0;
