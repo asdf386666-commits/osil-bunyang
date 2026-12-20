@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v52 · 회원가입 1안 이름·휴대폰·아이디·비번·확인 · 오실 지도 딥링크)
+   분양라운지 — app (v53 · Supabase 회원가입·로그인 실연동 · 아이디 전용)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -265,6 +265,134 @@
   /* v44 이전 휴대폰 번호 + 6자리 PIN 계정 호환용 해시 — SHA-256(휴대폰 숫자 + ':' + PIN) */
   function authHashPin(phoneDigits, pin) { return authSha256(String(phoneDigits) + ':' + String(pin)); }
 
+  /* ---------------- Supabase Auth (v53 — 아이디 전용 로그인 · 순수 fetch REST) ----------------
+     · 아이디(영문·숫자 4~20자) → 내부 가상 이메일 {아이디 소문자}@bunyanglounge.com
+     · 회원가입: POST /auth/v1/signup  → 가입 즉시 access_token 이 오면 profiles 저장 + 로그인
+     · 로그인:   POST /auth/v1/token?grant_type=password → profiles(또는 user_metadata) 이름 표시
+     · profiles 테이블이 아직 없어도(404/PGRST205) user_metadata 로 회원가입·로그인이 깨지지 않는다. */
+  var SB_URL = 'https://ovjqoxxufqnawjijukcs.supabase.co';
+  var SB_KEY = 'sb_publishable_itUa_1cQMfrgcSZaIUSrQA_fCW7g1bO';
+  var SB_EMAIL_DOMAIN = 'bunyanglounge.com';
+  function sbEmail(idKey) { return authIdKey(idKey) + '@' + SB_EMAIL_DOMAIN; }
+  function sbHeaders(token) {
+    var h = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return h;
+  }
+  function sbReadJson(res) {
+    return res.text().then(function (t) {
+      try { return t ? JSON.parse(t) : {}; } catch (e) { return {}; }
+    });
+  }
+  function sbErrText(data) {
+    if (!data) return '';
+    return [data.error_code, data.code, data.msg, data.message, data.error_description, data.error].filter(function (x) { return typeof x === 'string' && x; }).join(' ');
+  }
+  /** profiles 테이블에서 내 프로필 읽기 — 실패(테이블 없음·RLS 등) 시 null */
+  function sbLoadProfile(accessToken, uid) {
+    if (!uid) return Promise.resolve(null);
+    var url = SB_URL + '/rest/v1/profiles?id=eq.' + encodeURIComponent(uid) + '&select=user_id,name,phone';
+    return fetch(url, { headers: sbHeaders(accessToken) }).then(function (res) {
+      if (!res.ok) return null;
+      return sbReadJson(res).then(function (rows) {
+        if (Array.isArray(rows) && rows.length) return rows[0];
+        if (rows && typeof rows === 'object' && !Array.isArray(rows) && rows.name) return rows;
+        return null;
+      });
+    }).catch(function () { return null; });
+  }
+  /** profiles 테이블에 내 프로필 저장 — 실패해도 가입·로그인은 계속(메타데이터에 남음) */
+  function sbSaveProfile(accessToken, profile) {
+    if (!profile || !profile.uid) return Promise.resolve(false);
+    return fetch(SB_URL + '/rest/v1/profiles', {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ id: profile.uid, user_id: profile.userId, name: profile.name, phone: profile.phone })
+    }).then(function (res) {
+      if (!res.ok) {
+        return sbReadJson(res).then(function (d) {
+          try { console.warn('[bunyanglounge] profiles 저장 건너뜀:', res.status, (d && (d.code || d.message)) || ''); } catch (e) {}
+          return false;
+        });
+      }
+      return true;
+    }).catch(function () { return false; });
+  }
+  /** 회원가입 — Confirm email 이 켜져 있어 세션이 없으면 { kind: 'confirm' } 로 거절 */
+  function sbSignup(rawId, pw, rawName, rawPhone) {
+    var phone = formatAuthPhone(rawPhone);
+    return fetch(SB_URL + '/auth/v1/signup', {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({
+        email: sbEmail(rawId),
+        password: pw,
+        data: { user_id: rawId, name: rawName, phone: phone }
+      })
+    }).then(function (res) {
+      return sbReadJson(res).then(function (data) {
+        if (!res.ok) {
+          var txt = sbErrText(data);
+          if (res.status === 422 || /already|exists/i.test(txt)) return Promise.reject({ kind: 'exists' });
+          if (res.status === 429 || /rate|limit/i.test(txt)) return Promise.reject({ kind: 'rate' });
+          return Promise.reject({ kind: 'server', detail: txt });
+        }
+        var sess = (data && data.access_token) ? data : ((data && data.session && data.session.access_token) ? data.session : null);
+        if (!sess) return Promise.reject({ kind: 'confirm' });
+        var u = sess.user || data.user || {};
+        var meta = u.user_metadata || {};
+        var profile = {
+          uid: u.id || '',
+          userId: meta.user_id || rawId,
+          name: meta.name || rawName,
+          phone: meta.phone || phone
+        };
+        return sbSaveProfile(sess.access_token, profile).then(function () {
+          return { signup: true, session: sess, user: u, profile: profile };
+        });
+      });
+    }).catch(function (e) {
+      if (e && e.kind) throw e;
+      throw { kind: 'network' };
+    });
+  }
+  /** 로그인 — profiles → user_metadata 순서로 이름·휴대폰 확보 */
+  function sbLogin(rawId, pw) {
+    return fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ email: sbEmail(rawId), password: pw })
+    }).then(function (res) {
+      return sbReadJson(res).then(function (data) {
+        if (!res.ok || !data || !data.access_token) {
+          var txt = sbErrText(data);
+          if (/email_not_confirmed|email not confirmed/i.test(txt)) return Promise.reject({ kind: 'confirm' });
+          if (res.status === 400 || res.status === 401 || res.status === 422 || /invalid_credentials/i.test(txt)) return Promise.reject({ kind: 'invalid' });
+          if (res.status === 429 || /rate|limit/i.test(txt)) return Promise.reject({ kind: 'rate' });
+          return Promise.reject({ kind: 'server', detail: txt });
+        }
+        var u = data.user || {};
+        var meta = u.user_metadata || {};
+        return sbLoadProfile(data.access_token, u.id).then(function (row) {
+          return {
+            signup: false,
+            session: data,
+            user: u,
+            profile: {
+              uid: u.id || '',
+              userId: (row && row.user_id) || meta.user_id || rawId,
+              name: (row && row.name) || meta.name || rawId,
+              phone: (row && row.phone) || meta.phone || ''
+            }
+          };
+        });
+      });
+    }).catch(function (e) {
+      if (e && e.kind) throw e;
+      throw { kind: 'network' };
+    });
+  }
+
   function isSaved(id) { return savedIds.indexOf(id) > -1; }
   function isApplied(id) { return Object.prototype.hasOwnProperty.call(applied, id); }
   function getApplied(id) { return applied[id]; }
@@ -492,7 +620,7 @@
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (로그인: 아이디 + 비밀번호 · 회원가입 1안: 이름·휴대폰·아이디·비밀번호·확인 · v52) ---------------- */
+  /* ---------------- auth UI (로그인: 아이디 + 비밀번호 · 회원가입 1안: 이름·휴대폰·아이디·비밀번호·확인 · v53 Supabase 실연동) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
   var authSheet = authOverlay ? authOverlay.querySelector('.sheet-auth') : null;
@@ -540,7 +668,7 @@
       authPwToggle.setAttribute('title', on ? '비밀번호 숨기기' : '비밀번호 보기');
     }
   }
-  /** 로그인 / 회원가입 모드에 맞춰 탭·버튼·필드·안내 문구를 바꾼다 (v52 — 회원가입 1안 5개 필드) */
+  /** 로그인 / 회원가입 모드에 맞춰 탭·버튼·필드·안내 문구를 바꾼다 (v53 — 가입 여부는 Supabase가 판단) */
   function setAuthMode(mode) {
     authMode = mode === 'signup' ? 'signup' : 'login';
     var signup = authMode === 'signup';
@@ -561,23 +689,18 @@
     if (authResetRow) authResetRow.hidden = signup;
     refreshAuthIdState();
   }
-  /** 입력한 아이디가 이미 비밀번호를 등록한 아이디면 안내 문구를 바꾼다 */
+  /** 입력한 아이디 힌트 — v53부터 실제 가입 여부는 Supabase Auth가 판단한다 */
   function refreshAuthIdState() {
-    if (!authIdInput || !authPwHint) return;
-    var rawId = String(authIdInput.value || '').trim();
-    var user = AUTH_ID_RE.test(rawId) ? findAuthUserById(authIdKey(rawId)) : null;
-    var hasPassword = !!(user && (user.pwHash || user.pinHash));
-    if (authMode === 'signup') {
-      if (authIdHint) {
-        authIdHint.textContent = hasPassword ? '이미 가입된 아이디' : '필수';
+    if (authIdHint) {
+      if (authMode === 'signup') {
+        authIdHint.textContent = '필수';
         authIdHint.hidden = false;
-        authIdHint.classList.toggle('is-bad', hasPassword);
+        authIdHint.classList.remove('is-bad');
+      } else {
+        authIdHint.hidden = true;
       }
-      authPwHint.textContent = '6자 이상';
-      return;
     }
-    if (authIdHint) authIdHint.hidden = true;
-    authPwHint.textContent = hasPassword ? '기존 아이디 · 비밀번호 입력' : '처음이시면 자동 가입';
+    if (authPwHint) authPwHint.textContent = '6자 이상';
   }
   function focusAuthFirst() {
     var first = authMode === 'signup' && authNameInput ? authNameInput : authIdInput;
@@ -631,6 +754,66 @@
     }
     authPwInput.focus();
   }
+  /** v53 — Supabase 세션을 localStorage(ob.auth.v1.session)에 캐시해 새로고침해도 로그인 유지 */
+  function applySupabaseSession(out, rawId, rawName) {
+    var sess = out.session || {};
+    var u = out.user || {};
+    var profile = out.profile || {};
+    var now = new Date().toISOString();
+    session = {
+      name: profile.name || rawName || rawId,
+      userId: profile.userId || rawId,
+      phone: profile.phone || '',
+      role: 'agent',
+      method: 'supabase',
+      uid: profile.uid || u.id || '',
+      email: u.email || sbEmail(rawId),
+      accessToken: sess.access_token || '',
+      refreshToken: sess.refresh_token || '',
+      expiresAt: sess.expires_at || 0,
+      joinedAt: u.created_at || now
+    };
+    /* v52 이전 이 브라우저에만 있던 사용자 목록은 이름·휴대폰 캐시로만 맞춰 둔다 */
+    var local = findAuthUserById(authIdKey(rawId));
+    if (local) {
+      local.userId = session.userId;
+      local.name = session.name;
+      local.phone = session.phone;
+      local.method = 'supabase';
+      delete local.pwHash;
+      delete local.pinHash;
+    } else {
+      authStore.users.push({ userId: session.userId, name: session.name, phone: session.phone, role: 'agent', method: 'supabase', createdAt: now, joinedAt: session.joinedAt });
+    }
+    if (authIdInput) authIdInput.value = '';
+    if (authPwInput) authPwInput.value = '';
+    clearSignupFields();
+    clearAuthInvalid();
+    setPwVisible(false);
+    var welcome = out.signup
+      ? ((session.name || rawId) + '님, 회원가입 완료!')
+      : ((session.name || rawId) + '님, 어서 오세요!');
+    finishLogin(welcome);
+  }
+  function handleAuthErr(err, signupMode) {
+    authBusy = false;
+    var kind = err && err.kind;
+    if (kind === 'exists') {
+      showAuthErr('loginErr', '이미 가입된 아이디예요. 로그인 탭에서 로그인해 주세요.');
+      markAuthInvalid(authIdInput, true); if (authIdInput) authIdInput.focus();
+    } else if (kind === 'confirm') {
+      showAuthErr('loginErr', signupMode
+        ? '이메일 확인 설정을 꺼야 바로 가입돼요 — Supabase Auth 설정 확인 필요'
+        : '이메일 확인 설정이 켜져 있어 로그인할 수 없어요 — Supabase Auth 설정 확인 필요');
+    } else if (kind === 'invalid') {
+      showAuthErr('loginErr', '아이디 또는 비밀번호가 일치하지 않아요');
+      failPwShake();
+    } else if (kind === 'rate') {
+      showAuthErr('loginErr', '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.');
+    } else {
+      showAuthErr('loginErr', '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    }
+  }
   function doIdLogin() {
     if (!authIdInput || !authPwInput || authBusy) return;
     showAuthErr('loginErr', '');
@@ -665,71 +848,35 @@
         showAuthErr('loginErr', '비밀번호가 일치하지 않아요. 다시 확인해 주세요.'); markAuthInvalid(authPwConfirmInput, true); if (authPwConfirmInput) authPwConfirmInput.focus(); return;
       }
     }
-    var idKey = authIdKey(rawId);
-    var user = findAuthUserById(idKey);
-    var hasPw = !!(user && user.pwHash);
-    var legacyPin = !!(user && !user.pwHash && user.pinHash);
-    /* v51: 회원가입 모드에서는 이미 가입된 아이디를 새로 덮어쓰지 않는다 */
-    if (signupMode && (hasPw || legacyPin)) {
-      showAuthErr('loginErr', '이미 가입된 아이디예요. 로그인 탭에서 로그인해 주세요.');
-      markAuthInvalid(authIdInput, true); authIdInput.focus();
-      return;
-    }
     authBusy = true;
-    /* v44 휴대폰 번호 + 6자리 PIN 계정은 아이디(번호 숫자) + PIN(6자리)이 맞으면 이어서 로그인 */
-    var hashJob = legacyPin ? authHashPin(authNorm(user.phone) || idKey, authNorm(pw)) : authHashPw(idKey, pw);
-    hashJob.then(function (hash) {
+    var idKey = authIdKey(rawId);
+    var job = signupMode ? sbSignup(rawId, pw, rawName, rawPhone) : sbLogin(rawId, pw);
+    job.then(function (out) {
       authBusy = false;
-      var now = new Date().toISOString();
-      if (hasPw) {
-        if (hash !== user.pwHash) {
-          showAuthErr('loginErr', '아이디 또는 비밀번호가 일치하지 않아요');
-          failPwShake();
+      applySupabaseSession(out, rawId, rawName);
+    }, function (err) {
+      /* v53: v52 이전 이 브라우저 전용 계정(같은 아이디·비밀번호)은 Supabase 계정으로 자동 이관 */
+      if (!signupMode && err && err.kind === 'invalid') {
+        var local = findAuthUserById(idKey);
+        if (local && local.pwHash) {
+          authHashPw(idKey, pw).then(function (hash) {
+            if (hash === local.pwHash) {
+              authBusy = true;
+              sbSignup(rawId, pw, local.name || rawId, local.phone || '').then(function (out) {
+                authBusy = false;
+                applySupabaseSession(out, rawId, local.name || rawId);
+              }, function (e2) {
+                if (e2 && e2.kind === 'exists') e2 = { kind: 'invalid' };
+                handleAuthErr(e2, false);
+              });
+            } else {
+              handleAuthErr(err, signupMode);
+            }
+          });
           return;
         }
-      } else if (legacyPin) {
-        if (authNorm(pw).length !== 6 || hash !== user.pinHash) {
-          showAuthErr('loginErr', '비밀번호가 일치하지 않아요');
-          failPwShake();
-          return;
-        }
-        user.userId = user.userId || authNorm(user.phone) || rawId;
-        user.name = user.name || user.userId;
-      } else if (signupMode) {
-        /* v52 회원가입 1안 — 이름 · 휴대폰 번호 · 아이디 · 비밀번호(SHA-256 해시)를 이 브라우저에 저장 */
-        user = {
-          userId: rawId,
-          name: rawName,
-          phone: formatAuthPhone(rawPhone),
-          pwHash: hash,
-          role: 'agent',
-          method: 'idpw',
-          createdAt: now,
-          joinedAt: now
-        };
-        authStore.users.push(user);
-      } else {
-        /* 처음 보는 아이디 — 자동 가입 (이 브라우저에만 저장) */
-        user = { userId: rawId, name: rawId, pwHash: hash, role: 'agent', method: 'idpw', createdAt: now, joinedAt: now };
-        authStore.users.push(user);
       }
-      session = {
-        name: user.name || user.userId || rawId,
-        userId: user.userId || rawId,
-        phone: user.phone || '',
-        role: user.role || 'agent',
-        method: legacyPin ? 'phone' : 'idpw',
-        joinedAt: user.joinedAt || user.createdAt || now
-      };
-      authIdInput.value = '';
-      authPwInput.value = '';
-      clearSignupFields();
-      clearAuthInvalid();
-      setPwVisible(false);
-      var welcome = signupMode
-        ? ((session.name || rawId) + '님, 회원가입 완료!')
-        : ((session.name || rawId) + '님, 어서 오세요!');
-      finishLogin(welcome);
+      handleAuthErr(err, signupMode);
     });
   }
   function resetAuthPw() {
@@ -743,21 +890,8 @@
     if (!AUTH_ID_RE.test(rawId)) {
       showAuthErr('loginErr', '아이디는 영문·숫자 4~20자로 입력해 주세요.'); authIdInput.focus(); return;
     }
-    var user = findAuthUserById(authIdKey(rawId));
-    if (!user || !(user.pwHash || user.pinHash)) {
-      showAuthErr('loginErr', '이 아이디에는 저장된 비밀번호가 없어요. 새 비밀번호를 입력하면 바로 가입돼요.');
-      if (authPwInput) authPwInput.focus();
-      return;
-    }
-    var ok = true;
-    try { ok = window.confirm(rawId + ' 아이디에 저장된 비밀번호를 지울까요?\n지우면 새 비밀번호를 다시 설정할 수 있어요.'); } catch (e) { ok = true; }
-    if (!ok) return;
-    delete user.pwHash;
-    delete user.pinHash;
-    saveAuth();
-    if (authPwInput) authPwInput.value = '';
-    refreshAuthIdState();
-    toast('비밀번호를 초기화했어요. 새 비밀번호를 설정해 주세요.');
+    /* v53: 비밀번호는 Supabase Auth가 관리하므로 이 브라우저에서 초기화할 수 없다 */
+    showAuthErr('loginErr', '비밀번호 찾기는 준비 중이에요. 회원가입 탭에서 새 아이디로 가입해 주세요.');
     if (authPwInput) authPwInput.focus();
   }
   function doLogout() {
