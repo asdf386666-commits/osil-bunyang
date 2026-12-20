@@ -2193,7 +2193,7 @@
       if (bottomLimit < top + 80) bottomLimit = Math.min(H, top + 120);
       return { x: Math.round((W - rightPad) / 2), y: Math.round((top + bottomLimit) / 2) };
     }
-    if (cr && cr.width < W * 0.5 && cr.right > W * 0.15) {
+    if (cr && cr.width < W * 0.6 && cr.right > W * 0.15) { /* v59: 카드 450px 기준(좁은 PC 폭에서도 핀 가림 방지) */
       var leftLimit = Math.round(cr.right) + 12;
       if (leftLimit > W - rightPad - 120) leftLimit = Math.round(W * 0.3);
       return { x: Math.round((leftLimit + (W - rightPad)) / 2), y: Math.round((top + H) / 2) };
@@ -2255,7 +2255,7 @@
     var padLeft = 48, padRight = 56, padBottom = 44;
     if (cr && mapIsNarrow()) {
       padBottom = Math.min(Math.round(H - cr.top + 12), Math.round(H * 0.55));
-    } else if (cr && cr.width < W * 0.5) {
+    } else if (cr && cr.width < W * 0.6) {
       padLeft = Math.min(Math.round(cr.right) + 12, Math.round(W * 0.45));
     }
     // 패딩 합이 화면보다 커지면(모바일에서 이전 420px 고정값처럼) setBounds가 깨지므로 안전 범위로 묶는다.
