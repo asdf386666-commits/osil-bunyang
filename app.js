@@ -736,6 +736,7 @@
     });
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
+    updateAdminUI();
   }
   function finishLogin(msg) {
     saveAuth();
@@ -899,6 +900,195 @@
     saveAuth();
     updateAuthUI();
     toast('로그아웃됐어요');
+  }
+
+  /* ---------------- 관리자 회원 목록 (v56 — asdf3866 전용 · Supabase profiles) ---------------- */
+
+  var ADMIN_USER_ID = 'asdf3866';
+  var adminOverlay = document.getElementById('adminMembersOverlay');
+  var adminCountEl = document.getElementById('adminMembersCount');
+  var adminListEl = document.getElementById('adminMembersList');
+  var adminNoticeEl = document.getElementById('adminMembersNotice');
+  var adminSearchEl = document.getElementById('adminMembersSearch');
+  var adminRefreshBtn = document.getElementById('adminMembersRefresh');
+  var adminCsvBtn = document.getElementById('adminMembersCsv');
+  var adminState = { rows: [], loaded: false, loading: false, error: '', q: '', reqId: 0 };
+
+  /** 관리자 판별 — 로그인 세션 아이디가 asdf3866이고 Supabase access_token이 있을 때만 */
+  function isAdminSession() {
+    return !!(session && authIdKey(session.userId) === ADMIN_USER_ID && session.accessToken);
+  }
+  function updateAdminUI() {
+    var admin = isAdminSession();
+    $$('[data-admin-only]').forEach(function (el) { el.hidden = !admin; });
+    if (!admin && adminOverlay && adminOverlay.classList.contains('is-open')) closeOverlay(adminOverlay);
+  }
+  /** 가입일 표시 — 한국 시간(UTC+9) 기준 YYYY-MM-DD HH:mm */
+  function adminFmtDate(v) {
+    if (!v) return '-';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    var k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return k.getUTCFullYear() + '-' + p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate()) + ' ' + p(k.getUTCHours()) + ':' + p(k.getUTCMinutes());
+  }
+  function adminPhoneDigits(v) { return String(v || '').replace(/[^\d+]/g, ''); }
+  function adminSetNotice(text) {
+    if (!adminNoticeEl) return;
+    adminNoticeEl.textContent = text || '';
+    adminNoticeEl.hidden = !text;
+  }
+  function adminFilteredRows() {
+    var q = String(adminState.q || '').trim().toLowerCase();
+    if (!q) return adminState.rows;
+    var qDigits = q.replace(/[^\d]/g, '');
+    return adminState.rows.filter(function (r) {
+      var name = String(r.name || '').toLowerCase();
+      var uid = String(r.user_id || '').toLowerCase();
+      var phone = String(r.phone || '').toLowerCase();
+      if (name.indexOf(q) > -1 || uid.indexOf(q) > -1 || phone.indexOf(q) > -1) return true;
+      if (qDigits && phone.replace(/[^\d]/g, '').indexOf(qDigits) > -1) return true;
+      return false;
+    });
+  }
+  function adminRowHTML(r) {
+    var name = esc(r.name || '(이름 없음)');
+    var uid = esc(r.user_id || '—');
+    var phoneRaw = String(r.phone || '').trim();
+    var phoneCell = phoneRaw
+      ? '<a class="admin-phone" href="tel:' + esc(adminPhoneDigits(phoneRaw)) + '">' + esc(phoneRaw) + '</a>' +
+        '<button class="admin-copy" type="button" data-admin-copy="' + esc(phoneRaw) + '" aria-label="연락처 복사" title="연락처 복사">📋</button>'
+      : '<span class="admin-muted">—</span>';
+    return '<div class="admin-row">' +
+      '<div class="admin-cell admin-cell-name"><span class="admin-m-label">이름</span><span class="admin-name">' + name + '</span></div>' +
+      '<div class="admin-cell admin-cell-id"><span class="admin-m-label">아이디</span><span class="admin-id">' + uid + '</span></div>' +
+      '<div class="admin-cell admin-cell-phone"><span class="admin-m-label">연락처</span><span class="admin-phone-wrap">' + phoneCell + '</span></div>' +
+      '<div class="admin-cell admin-cell-date"><span class="admin-m-label">가입일</span><span class="admin-date">' + esc(adminFmtDate(r.created_at)) + '</span></div>' +
+    '</div>';
+  }
+  function renderAdminMembers() {
+    if (!adminListEl) return;
+    if (adminCountEl) adminCountEl.textContent = '총 ' + adminState.rows.length + '명';
+    if (adminState.loading && !adminState.rows.length) {
+      adminListEl.innerHTML = '<div class="admin-empty">회원 목록을 불러오는 중…</div>';
+      return;
+    }
+    if (adminState.error && !adminState.rows.length) {
+      adminListEl.innerHTML = '<div class="admin-empty admin-empty-err">회원 목록을 불러오지 못했어요.<br>' + esc(adminState.error) + '</div>';
+      return;
+    }
+    if (!adminState.rows.length) {
+      adminListEl.innerHTML = '<div class="admin-empty">아직 조회된 회원이 없어요.</div>';
+      return;
+    }
+    var rows = adminFilteredRows();
+    if (!rows.length) {
+      adminListEl.innerHTML = '<div class="admin-empty">검색 결과가 없어요.</div>';
+      return;
+    }
+    adminListEl.innerHTML =
+      '<div class="admin-head-row" aria-hidden="true">' +
+        '<div class="admin-cell admin-cell-name">이름</div>' +
+        '<div class="admin-cell admin-cell-id">아이디</div>' +
+        '<div class="admin-cell admin-cell-phone">연락처</div>' +
+        '<div class="admin-cell admin-cell-date">가입일</div>' +
+      '</div>' +
+      rows.map(adminRowHTML).join('');
+  }
+  function loadAdminMembers() {
+    if (!isAdminSession()) return;
+    var reqId = ++adminState.reqId;
+    adminState.loading = true;
+    adminState.error = '';
+    adminSetNotice('');
+    renderAdminMembers();
+    var url = SB_URL + '/rest/v1/profiles?select=user_id,name,phone,created_at&order=created_at.desc';
+    fetch(url, { headers: sbHeaders(session.accessToken) }).then(function (res) {
+      return sbReadJson(res).then(function (data) {
+        if (reqId !== adminState.reqId) return;
+        adminState.loading = false;
+        if (!res.ok || !Array.isArray(data)) {
+          var detail = sbErrText(data) || ('HTTP ' + res.status);
+          adminState.rows = [];
+          if (res.status === 401) {
+            adminState.error = '로그인 세션이 만료됐을 수 있어요. 로그아웃 후 다시 로그인해 주세요.';
+          } else if (res.status === 403 || /permission|policy|row-level|42501/i.test(detail)) {
+            adminState.error = '회원 목록을 조회할 권한이 아직 없어요.';
+            adminSetNotice('Supabase 관리자 조회 SQL 정책(profiles_admin_read)이 아직 적용되지 않았을 수 있어요. 정책을 적용하면 모든 회원이 여기에 표시돼요.');
+          } else {
+            adminState.error = '불러오기 오류 (' + detail + ')';
+          }
+          renderAdminMembers();
+          return;
+        }
+        adminState.rows = data;
+        adminState.loaded = true;
+        if (data.length <= 1) {
+          adminSetNotice('지금은 ' + (data.length === 1 ? '본인 계정 1명만' : '회원 0명만') + ' 조회됐어요. Supabase 관리자 조회 SQL 정책(profiles_admin_read)이 아직 적용되지 않았을 수 있어요. 정책을 적용하면 모든 회원이 여기에 표시돼요.');
+        }
+        renderAdminMembers();
+      });
+    }).catch(function () {
+      if (reqId !== adminState.reqId) return;
+      adminState.loading = false;
+      adminState.rows = [];
+      adminState.error = '서버에 연결할 수 없어요. 잠시 후 새로고침해 주세요.';
+      renderAdminMembers();
+    });
+  }
+  function openAdminMembers() {
+    if (!isAdminSession() || !adminOverlay) return;
+    closeRegionNav();
+    adminState.q = '';
+    if (adminSearchEl) adminSearchEl.value = '';
+    openOverlay(adminOverlay);
+    renderAdminMembers();
+    loadAdminMembers();
+    setTimeout(function () { if (adminSearchEl && document.activeElement !== adminSearchEl) { try { adminSearchEl.focus(); } catch (e) {} } }, 40);
+  }
+  function adminCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function downloadAdminCsv() {
+    if (!adminState.rows.length) { toast('다운로드할 회원이 없어요'); return; }
+    var lines = [['이름', '아이디', '연락처', '가입일'].join(',')];
+    adminState.rows.forEach(function (r) {
+      lines.push([
+        adminCsvCell(r.name), adminCsvCell(r.user_id), adminCsvCell(r.phone), adminCsvCell(adminFmtDate(r.created_at))
+      ].join(','));
+    });
+    /* 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM(\uFEFF) 포함 */
+    var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var now = new Date();
+    var k = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    var stamp = k.getUTCFullYear() + '-' + p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate());
+    var a = document.createElement('a');
+    var objUrl = URL.createObjectURL(blob);
+    a.href = objUrl;
+    a.download = '분양라운지-회원목록-' + stamp + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 1000);
+    toast('CSV 파일을 내려받았어요');
+  }
+  function copyAdminPhone(v) {
+    var text = String(v || '').trim();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('연락처를 복사했어요'); }, function () { toast(text); });
+      return;
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast('연락처를 복사했어요');
+    } catch (e) { toast(text); }
   }
 
   /* ---------------- actions ---------------- */
@@ -2679,8 +2869,13 @@
     toast('지원을 취소했어요');
   });
 
+  // 관리자 회원 목록 이벤트 (v56)
+  if (adminSearchEl) adminSearchEl.addEventListener('input', function () { adminState.q = adminSearchEl.value; renderAdminMembers(); });
+  if (adminRefreshBtn) adminRefreshBtn.addEventListener('click', function () { loadAdminMembers(); });
+  if (adminCsvBtn) adminCsvBtn.addEventListener('click', downloadAdminCsv);
+
   // 오버레이 닫기 (배경 클릭 · [data-close] · ESC)
-  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay'), detailOverlay, authOverlay].forEach(function (ov) {
+  [applyOverlay, postOverlay, infoOverlay, document.getElementById('installOverlay'), detailOverlay, authOverlay, adminOverlay].forEach(function (ov) {
     if (!ov) return;
     ov.addEventListener('click', function (e) {
       var closer = e.target.closest ? e.target.closest('[data-close]') : null;
@@ -2702,6 +2897,8 @@
       return;
     }
     if ((el = t.closest('[data-auth-open]'))) { openAuthModal(el.dataset.authOpen); return; }
+    if ((el = t.closest('[data-admin-members]'))) { openAdminMembers(); return; }
+    if ((el = t.closest('[data-admin-copy]'))) { e.preventDefault(); copyAdminPhone(el.dataset.adminCopy); return; }
     if ((el = t.closest('[data-logout]'))) { doLogout(); return; }
     if (t.closest('[data-regionnav-close]')) { closeRegionNav(); return; }
     if ((el = t.closest('[data-regionnav-toggle]'))) {
