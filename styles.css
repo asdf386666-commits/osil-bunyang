@@ -401,21 +401,22 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
-  height: 18px;
+  gap: 0;
+  min-height: 20px;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1;
   color: #c8d6ec;
 }
-/* 로그인 · 회원가입 — 박스 없는 텍스트 링크 (hover 시 골드 + 밑줄) */
+.pc-auth-guest { display: inline-flex; align-items: center; gap: 0; }
+/* 로그인 · 회원가입 — 13.5px 텍스트 링크 (v51 · hover 시 골드 + 밑줄) */
 .util-link {
-  padding: 1px 1px;
+  padding: 3px 6px;
   border: 0;
   background: transparent;
-  color: #cfdcf2;
+  color: #ffffff;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -425,7 +426,10 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
 }
 .util-link:hover { color: #f2d36e; text-decoration: underline; }
 .util-link:active { color: #ffffff; }
-.util-sep { color: rgba(255, 255, 255, 0.24); font-size: 10px; user-select: none; }
+.util-link-join { color: #e5be49; }
+.util-link-join:hover { color: #f7dc7f; }
+.util-sep { margin: 0 5px; color: rgba(255, 255, 255, 0.45); font-size: 12px; user-select: none; }
+.pc-auth-guest .util-sep { margin: 0 2px; }
 .pc-user {
   display: inline-flex;
   align-items: center;
@@ -2071,27 +2075,32 @@ html[data-layout="mobile"] .toast { bottom: calc(86px + env(safe-area-inset-bott
 /* 모바일 헤더 지역 줄 오른쪽 */
 .mobregion-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mob-auth { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
-.mob-auth-btn {
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: var(--blue);
-  color: #fff;
+.mob-auth-guest { display: inline-flex; align-items: center; white-space: nowrap; }
+.mob-auth-link {
+  padding: 7px 4px;
+  color: #0c2c5f;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1;
   white-space: nowrap;
-  transition: filter 0.12s ease, transform 0.12s ease;
+  cursor: pointer;
+  transition: color 0.12s ease;
 }
-.mob-auth-btn:hover { filter: brightness(1.1); }
-.mob-auth-btn:active { transform: scale(0.97); }
-.mob-auth-btn.is-ghost {
-  background: transparent;
-  color: var(--blue);
-  padding: 0 8px;
+.mob-auth-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mob-auth-link:active { color: var(--blue); }
+.mob-auth-join { color: #9a6b00; }
+.mob-auth-sep { padding: 0 2px; color: rgba(12, 44, 95, 0.32); font-size: 11.5px; user-select: none; }
+@media (prefers-color-scheme: dark) {
+  .mob-auth-link { color: #a9c8ff; }
+  .mob-auth-join { color: #f2d36e; }
+  .mob-auth-sep { color: rgba(255, 255, 255, 0.35); }
 }
-.mob-auth-btn.is-ghost:hover { filter: none; background: var(--fill); }
+@media (max-width: 359px) {
+  .mob-auth-link { padding: 7px 3px; font-size: 12px; }
+  .mob-auth-sep { padding: 0 1px; }
+}
 .mob-auth-user {
   display: inline-flex;
   align-items: center;
@@ -2336,6 +2345,7 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 }
 
 /* 입력 */
+.auth-card .auth-tabs { margin-bottom: 16px; }
 .auth-card .auth-field { margin-bottom: 14px; }
 .auth-card .auth-label {
   display: block;

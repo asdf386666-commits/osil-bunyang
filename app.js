@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v44 · 로그인 모달 초기 포커스 휴대폰 칸)
+   분양라운지 — app (v51 · 헤더 로그인 | 회원가입 · 회원가입 모드)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -441,6 +441,9 @@
   var authPwToggle = document.getElementById('authPwToggle');
   var authPwHint = document.getElementById('pwHint');
   var authSubmit = document.getElementById('authSubmit');
+  var authSub = document.getElementById('authSub');
+  var authResetRow = document.getElementById('authResetRow');
+  var authMode = 'login';
 
   function showAuthErr(id, msg) {
     var el = document.getElementById(id);
@@ -457,25 +460,44 @@
       authPwToggle.setAttribute('title', on ? '비밀번호 숨기기' : '비밀번호 보기');
     }
   }
+  /** 로그인 / 회원가입 모드에 맞춰 탭·버튼·안내 문구를 바꾼다 (v51) */
+  function setAuthMode(mode) {
+    authMode = mode === 'signup' ? 'signup' : 'login';
+    var signup = authMode === 'signup';
+    $$('[data-auth-mode]').forEach(function (b) {
+      var on = b.dataset.authMode === authMode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (authSubmit) authSubmit.textContent = signup ? '회원가입' : '시작하기';
+    if (authPwInput) {
+      authPwInput.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+      authPwInput.setAttribute('placeholder', signup ? '사용할 비밀번호 (6자 이상)' : '비밀번호 입력 (6자 이상)');
+    }
+    if (authSub) authSub.textContent = signup ? '새 아이디로 간편하게 가입해요' : '오실 실거래 연동 상담사 라운지';
+    if (authResetRow) authResetRow.hidden = signup;
+    refreshAuthIdState();
+  }
   /** 입력한 아이디가 이미 비밀번호를 등록한 아이디면 안내 문구를 바꾼다 */
   function refreshAuthIdState() {
     if (!authIdInput || !authPwHint) return;
     var rawId = String(authIdInput.value || '').trim();
     var user = AUTH_ID_RE.test(rawId) ? findAuthUserById(authIdKey(rawId)) : null;
-    if (user && (user.pwHash || user.pinHash)) {
-      authPwHint.textContent = '기존 아이디 · 비밀번호 입력';
-    } else {
-      authPwHint.textContent = '처음이시면 자동 가입';
+    var hasPassword = !!(user && (user.pwHash || user.pinHash));
+    if (authMode === 'signup') {
+      authPwHint.textContent = hasPassword ? '이미 가입된 아이디' : '비밀번호 6자 이상';
+      return;
     }
+    authPwHint.textContent = hasPassword ? '기존 아이디 · 비밀번호 입력' : '처음이시면 자동 가입';
   }
-  function openAuthModal() {
+  function openAuthModal(mode) {
     if (!authOverlay) return;
     closeRegionNav();
     showAuthErr('loginErr', '');
     if (authIdInput) authIdInput.value = '';
     if (authPwInput) authPwInput.value = '';
     setPwVisible(false);
-    if (authPwHint) authPwHint.textContent = '처음이시면 자동 가입';
+    setAuthMode(mode === 'signup' ? 'signup' : 'login');
     openOverlay(authOverlay);
     /* v46: 모달을 열면 초기 포커스는 아이디 칸 */
     if (authIdInput) { try { authIdInput.focus(); } catch (e) {} }
@@ -485,6 +507,7 @@
   }
   function updateAuthUI() {
     var logged = !!(session && session.name);
+    $$('[data-auth-guest]').forEach(function (el) { el.hidden = logged; });
     $$('[data-auth-open]').forEach(function (b) { b.hidden = logged; });
     $$('[data-auth-user]').forEach(function (el) {
       el.hidden = !logged;
@@ -526,6 +549,12 @@
     var user = findAuthUserById(idKey);
     var hasPw = !!(user && user.pwHash);
     var legacyPin = !!(user && !user.pwHash && user.pinHash);
+    var signupMode = authMode === 'signup';
+    /* v51: 회원가입 모드에서는 이미 가입된 아이디를 새로 덮어쓰지 않는다 */
+    if (signupMode && (hasPw || legacyPin)) {
+      showAuthErr('loginErr', '이미 가입된 아이디예요. 로그인 탭에서 로그인해 주세요.');
+      return;
+    }
     authBusy = true;
     /* v44 휴대폰 번호 + 6자리 PIN 계정은 아이디(번호 숫자) + PIN(6자리)이 맞으면 이어서 로그인 */
     var hashJob = legacyPin ? authHashPin(authNorm(user.phone) || idKey, authNorm(pw)) : authHashPw(idKey, pw);
@@ -562,7 +591,10 @@
       authIdInput.value = '';
       authPwInput.value = '';
       setPwVisible(false);
-      finishLogin((session.name || rawId) + '님, 어서 오세요!');
+      var welcome = signupMode
+        ? ((session.name || rawId) + '님, 회원가입 완료!')
+        : ((session.name || rawId) + '님, 어서 오세요!');
+      finishLogin(welcome);
     });
   }
   function resetAuthPw() {
@@ -2366,7 +2398,13 @@
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
-    if ((el = t.closest('[data-auth-open]'))) { openAuthModal(); return; }
+    if ((el = t.closest('[data-auth-mode]'))) {
+      setAuthMode(el.dataset.authMode);
+      showAuthErr('loginErr', '');
+      if (authIdInput) { try { authIdInput.focus(); } catch (err) {} }
+      return;
+    }
+    if ((el = t.closest('[data-auth-open]'))) { openAuthModal(el.dataset.authOpen); return; }
     if ((el = t.closest('[data-logout]'))) { doLogout(); return; }
     if (t.closest('[data-regionnav-close]')) { closeRegionNav(); return; }
     if ((el = t.closest('[data-regionnav-toggle]'))) {
