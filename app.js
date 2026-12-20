@@ -3628,8 +3628,8 @@ var POST_DISTRICTS = {
       var points = [];
       if (startDate) points.push('투입일 · ' + startDate);
       points.push('업종 · ' + industryStr + ' / 직종 · ' + job + ' / 인원 · ' + count);
-      points.push('지원 조건 · ' + gender + ' · ' + ageVal + ' · ' + career);
-      points.push('근무 후생 · 식사 ' + mealText + ' · 숙소 ' + stayVal + ' · 일비 ' + daypayVal + ' · 교통비 ' + travelVal + ' · 영업비 ' + bizVal);
+      points.push('지원 조건 · 성별 ' + gender + ' · 나이 ' + ageVal + ' · ' + career);
+      points.push('근무 후생 · 식사 ' + mealText + ' · ' + stayPhrase + ' · 일비 ' + daypayVal + ' · 교통비 ' + travelVal + ' · 영업비 ' + bizVal);
       if (detailText) {
         detailText.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12).forEach(function (line) { points.push(line); });
       }
@@ -3637,10 +3637,13 @@ var POST_DISTRICTS = {
       if (youtubeUrl) points.push('유튜브 · ' + youtubeUrl);
       if (contactName || contactPhone) points.push('담당자 · ' + [contactName, contactPhone].filter(Boolean).join(' '));
       var feeMax = parsePostFeeMax(payInfo);
-      var feeShort = payInfo.length > 20 ? payInfo.slice(0, 19) + '…' : payInfo;
+      var feeShortSrc = payInfo.replace(/\(.*$/, '').trim() || payInfo;
+      var feeShort = feeShortSrc.length > 18 ? feeShortSrc.slice(0, 17) + '…' : feeShortSrc;
+      var stayPayText = stayVal === '숙소비 지원' ? '지원' : stayVal;
+      var stayPhrase = stayVal === '숙소비 지원' ? '숙소비 지원' : ('숙소 ' + stayVal);
       var chipsArr = [];
       if (feeShort) chipsArr.push(feeShort);
-      if (stayVal !== '미제공') chipsArr.push('숙소 ' + stayVal);
+      if (stayVal !== '미제공') chipsArr.push(stayPhrase);
       if (meals.indexOf('중식') > -1) chipsArr.push('중식 제공');
       if (daypayVal !== '미제공') chipsArr.push('일비 ' + daypayVal);
       if (!chipsArr.length) chipsArr.push(career || '조건 협의');
@@ -3665,7 +3668,7 @@ var POST_DISTRICTS = {
         office: '사업지 · ' + siteLoc,
         fee: payType + ' · ' + payInfo,
         dayPay: daypayVal,
-        stayPay: stayVal,
+        stayPay: stayPayText,
         meal: mealText,
         career: career,
         org: orgParts.join(' · ') || '직접 등록한 현장',

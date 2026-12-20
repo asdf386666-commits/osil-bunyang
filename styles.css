@@ -3730,9 +3730,10 @@ html[data-layout="mobile"] .admin-m-label {
 .post-row:first-child { border-top: 0; }
 .post-k {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 1px 4px;
   padding: 11px 13px;
   background: var(--fill-2);
   color: var(--navy);
@@ -3743,7 +3744,7 @@ html[data-layout="mobile"] .admin-m-label {
 }
 @media (prefers-color-scheme: dark) { .post-k { color: #cddcf5; } }
 .post-k b { color: #b45309; font-weight: 900; }
-.post-k small { font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+.post-k small { flex: 1 1 100%; font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
 .post-v { padding: 9px 12px; min-width: 0; }
 .post-v input[type="text"],
 .post-v input[type="url"],
@@ -3967,8 +3968,8 @@ html[data-layout="mobile"] .admin-m-label {
   .sheet-post .post-head { padding: 13px 16px 10px; }
   .post-body { padding: 12px 14px 16px; }
   .post-row { grid-template-columns: 1fr; }
-  .post-k { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 6px; padding: 8px 12px 4px; }
-  .post-k small { display: inline; }
+  .post-k { padding: 8px 12px 4px; }
+  .post-k small { flex: 0 1 auto; }
   .post-v { padding: 4px 12px 11px; }
   .post-grid2 { grid-template-columns: 1fr; }
   .post-grid-cell { grid-template-columns: 1fr; }
