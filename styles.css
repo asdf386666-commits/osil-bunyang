@@ -513,6 +513,7 @@ html[data-layout="mobile"] .regionnav-cta-short { display: inline; }
 }
 /* 상단 줄이 네이비 바탕이라 아이콘·PC 버튼은 밝은 색으로 (v40) */
 .mobhead-row .icon-btn { color: #ffffff; }
+.mobhead-row .mob-map-btn span { font-size: 19px; line-height: 1; }
 /* PC 헤더처럼 네이비 바탕 위에 아이콘 + 투톤 워드마크, 로고 배지·그림자는 두지 않는다 (v40) */
 .brand-mob { gap: 8px; padding: 0; background: transparent; box-shadow: none; }
 .brand-mob .brand-emblem { width: 34px; height: 34px; }
