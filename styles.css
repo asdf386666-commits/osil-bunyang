@@ -3197,3 +3197,464 @@ html[data-layout="mobile"] .admin-m-label {
   .admin-cell { display: flex; align-items: baseline; gap: 8px; }
   .admin-m-label { display: inline-block; flex: none; width: 44px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
 }
+
+/* =========================================================
+   지도 오른쪽 도구 막대 (v60) — osil.kr/map 과 같은 거리·면적·지적편집도·숨김·입주물량 + 확대·축소
+   · 화이트 둥근 세로 막대, 아이콘·글자 #0e1a31, 켜진 도구는 왼쪽 색 막대 + 옅은 바탕
+   ========================================================= */
+.kmap-rail {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.kmap-rail[hidden] { display: none !important; }
+
+.kmap-tools {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 52px;
+  background: #fff;
+  border: 1px solid rgba(12, 19, 34, 0.09);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 22px -16px rgba(12, 19, 34, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.kmap-tools button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 0 5px;
+  border: 0;
+  background: none;
+  color: #0e1a31;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.kmap-tools button:first-of-type { border-radius: 11px 11px 0 0; }
+.kmap-tools button:last-of-type { border-radius: 0 0 11px 11px; }
+.kmap-tools button + button { border-top: 1px solid rgba(12, 19, 34, 0.07); }
+.kmap-tools button:hover { background: #f1f4f9; }
+.kmap-tools button.is-on { background: rgba(11, 87, 208, 0.09); color: #0b57d0; }
+/* 거리 재기는 빨강 — 면적(파랑)과 한눈에 갈리도록 */
+.kmap-tools button.is-on.is-dist { background: rgba(225, 29, 72, 0.09); color: #e11d48; }
+.kmap-tools button.is-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: currentColor;
+  opacity: 0.75;
+}
+.kmap-tools button:focus-visible,
+.kmap-zoom button:focus-visible {
+  outline: 2px solid #0b57d0;
+  outline-offset: 2px;
+  z-index: 2;
+}
+.kmap-tools-ico { display: grid; place-items: center; width: 20px; height: 20px; }
+.kmap-tools-ico svg { display: block; width: 20px; height: 20px; }
+.kmap-tools-lab {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* 확대·축소 (카카오 기본 컨트롤 대신 오실 스타일) */
+.kmap-zoom { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.kmap-zoom button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(12, 19, 34, 0.09);
+  border-radius: 12px;
+  background: #fff;
+  color: #0e1a31;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 10px 22px -16px rgba(12, 19, 34, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.kmap-zoom button:hover { background: #f1f4f9; transform: translateY(-1px); }
+.kmap-zoom button:active { transform: none; }
+
+/* ---- 거리·면적 재는 표시 ---- */
+.kmap-mdot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #0b57d0;
+  box-shadow: 0 1px 5px rgba(12, 19, 34, 0.35);
+}
+.kmap-mdot.is-dist { border-color: #e11d48; }
+
+.kmap-tip {
+  display: block;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(12, 19, 34, 0.86);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -12px rgba(12, 19, 34, 0.9);
+}
+
+.kmap-mbub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-top: 9px;
+  padding: 8px 27px 8px 11px;
+  background: #fff;
+  border: 1px solid rgba(12, 19, 34, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 16px 30px -18px rgba(12, 19, 34, 0.9);
+  white-space: nowrap;
+}
+.kmap-mbub em { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; color: #5b6475; }
+.kmap-mbub b { font-size: 14.5px; font-weight: 900; color: #0e1a31; letter-spacing: -0.02em; }
+.kmap-mbub span { font-size: 10.5px; font-weight: 700; color: #5b6475; }
+.kmap-mbub-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(12, 44, 95, 0.06);
+  color: #5b6475;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.kmap-mbub-x:hover { background: rgba(12, 44, 95, 0.13); color: #0e1a31; }
+
+/* 재는 동안의 안내 판 */
+.kmap-measure {
+  position: absolute;
+  left: 50%;
+  bottom: max(64px, calc(env(safe-area-inset-bottom) + 64px));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 8px 7px 13px;
+  background: #fff;
+  border: 1px solid rgba(12, 19, 34, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 18px 36px -24px rgba(12, 19, 34, 0.9);
+}
+.kmap-measure[hidden] { display: none !important; }
+.kmap-measure > b {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgba(11, 87, 208, 0.1);
+  color: #0b57d0;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.kmap-measure > b.is-dist { background: rgba(225, 29, 72, 0.1); color: #e11d48; }
+.kmap-measure-v {
+  overflow: hidden;
+  color: #0e1a31;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kmap-measure button {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(12, 19, 34, 0.12);
+  border-radius: 9px;
+  background: #f1f4f9;
+  color: #0e1a31;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kmap-measure button.is-main { border-color: transparent; background: #0e1a31; color: #fff; }
+
+/* 재는 동안 현장 핀이 클릭을 가로채지 않게 */
+.mapscreen.is-measuring .kmap-pin { pointer-events: none; opacity: 0.42; }
+
+/* ---- 입주물량 유리 카드 — 오른쪽 도구 '입주물량'을 켜면 오른쪽 위(좁은 화면은 왼쪽 아래) ---- */
+.kmap-supply {
+  position: absolute;
+  top: 70px;
+  right: 80px;
+  bottom: auto;
+  left: auto;
+  z-index: 24;
+  width: 296px;
+  max-width: calc(100vw - 28px);
+  padding: 13px 15px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow:
+    0 22px 44px -26px rgba(12, 19, 34, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  color: #0e1a31;
+  text-align: left;
+  animation: kmap-card-in 0.16s ease-out;
+}
+.kmap-supply[hidden] { display: none !important; }
+@keyframes kmap-card-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.kmap-supply-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.kmap-supply-chip {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #0c2c5f;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.35;
+}
+.kmap-supply-title {
+  overflow: hidden;
+  color: #0c2c5f;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kmap-supply-range {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #5b6475;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.kmap-supply-close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -2px -4px -2px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #eef2f8;
+  color: #5b6475;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.kmap-supply-range + .kmap-supply-close { margin-left: 0; }
+.kmap-supply-close:hover { background: #d6dce7; color: #0e1a31; }
+.kmap-supply-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 6px;
+  margin: 7px 0 2px;
+}
+.kmap-supply-total { margin: 0; color: #3a4a60; font-size: 11.5px; font-weight: 700; letter-spacing: -0.2px; }
+.kmap-supply-total strong {
+  margin-right: 2px;
+  color: #0c2c5f;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.kmap-supply-pill {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kmap-supply-pill.is-short { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+.kmap-supply-pill.is-over { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+.kmap-supply-pill.is-fit { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+.kmap-supply-key {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: #e11d48;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kmap-supply-key > i { flex: 0 0 auto; width: 16px; height: 0; border-top: 1.5px dashed #e11d48; }
+.kmap-supply-bars { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 80px; margin-top: 2px; }
+.kmap-supply-demand {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 0;
+  border-top: 1.5px dashed #e11d48;
+  pointer-events: none;
+}
+.kmap-supply-col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+.kmap-supply-v {
+  position: relative;
+  z-index: 3;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #5b6475;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+.kmap-supply-bar {
+  display: block;
+  width: 100%;
+  max-width: 26px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #153b79 0%, #0c2c5f 100%);
+}
+.kmap-supply-col.is-max .kmap-supply-bar { background: linear-gradient(180deg, #f0cf6a 0%, #e5be49 100%); }
+.kmap-supply-col.is-max .kmap-supply-v { color: #8a6400; }
+.kmap-supply-yrow { display: flex; gap: 4px; margin-top: 3px; }
+.kmap-supply-yrow span {
+  flex: 1 1 0;
+  min-width: 0;
+  color: #5b6475;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  text-align: center;
+}
+.kmap-supply-empty { margin: 10px 0 2px; color: #5b6475; font-size: 12px; font-weight: 700; }
+.kmap-supply-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.kmap-supply-more {
+  display: inline-block;
+  color: #0b57d0;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  text-decoration: none;
+}
+.kmap-supply-more:hover { text-decoration: underline; }
+.kmap-supply-note { flex: 0 0 auto; color: #5b6475; font-size: 9px; font-weight: 700; letter-spacing: -0.2px; white-space: nowrap; }
+
+/* 모바일(≤700px) — 상단은 조작판이 차지하므로 입주물량 카드는 왼쪽 아래, 도구 막대(52px)를 피해 폭을 줄입니다. */
+@media (max-width: 700px) {
+  .kmap-supply {
+    top: auto;
+    right: auto;
+    left: 10px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: min(288px, calc(100vw - 86px));
+    padding: 12px 13px 9px;
+  }
+  /* 현장 카드(하단 시트)가 올라와 있으면 지도 조작 도구는 잠시 접습니다 */
+  .mapscreen.has-card .kmap-rail,
+  .mapscreen.has-card .kmap-supply { display: none; }
+  .kmap-measure {
+    left: 10px;
+    right: calc(12px + 52px + 10px);
+    transform: none;
+    max-width: none;
+  }
+  .kmap-measure-v { flex: 1 1 auto; min-width: 0; }
+}
+
+/* 가로로 누운 폰·아주 낮은 화면(높이 ≤440px) — 오른쪽 아래에 가로 한 줄로 눕힙니다 */
+@media (max-height: 440px) {
+  .kmap-rail {
+    top: auto;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .kmap-tools { flex-direction: row; width: auto; }
+  .kmap-tools button { flex-direction: row; gap: 5px; height: 40px; padding: 0 11px; }
+  .kmap-tools button:first-of-type { border-radius: 11px 0 0 11px; }
+  .kmap-tools button:last-of-type { border-radius: 0 11px 11px 0; }
+  .kmap-tools button + button { border-top: 0; border-left: 1px solid rgba(12, 19, 34, 0.07); }
+  .kmap-tools button.is-on::before {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+    border-radius: 2px 2px 0 0;
+  }
+  .kmap-zoom { flex-direction: row; }
+  .kmap-supply {
+    top: 8px;
+    right: 72px;
+    bottom: auto;
+    left: auto;
+    width: 236px;
+    padding: 9px 11px 7px;
+  }
+  .kmap-supply-total strong { font-size: 16px; }
+}

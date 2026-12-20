@@ -2055,8 +2055,12 @@
   /* ---------------- map (전체화면 카카오지도 · osil.kr/map 스타일) ---------------- */
 
   var KAKAO_APPKEY = '35a23b7ddfc23ccc1138c6d9f0ddc055';
-  var mapState = { maps: null, map: null, overlays: [], ready: false, loading: false, failed: false };
+  var mapState = { maps: null, map: null, overlays: [], ready: false, loading: false, failed: false,
+    tool: null, district: false, hidden: false, supply: false, measured: false, finished: false,
+    points: [], lastClick: 0, cursor: null, moveAt: 0, measureListeners: [], idleBound: false };
   var kakaoLoadPromise = null;
+  /* v60: 입주물량 요약 — osil.kr/map·/supply 의 공개 입주물량 집계(2026~2032)를 지도 도구 '입주물량' 카드용으로 담아 둔다. */
+  var KMAP_SUPPLY = {"years":["2026","2027","2028","2029","2030","2031","2032"],"nation":{"h":594141,"n":1037,"y":[135565,143254,132757,129807,40672,7261,4825]},"sido":{"busan":{"h":44416,"n":82,"y":[10210,10953,5567,10592,4531,2563,0]},"ulsan":{"h":19484,"n":45,"y":[4509,3529,6879,4131,436,0,0]},"chungbuk":{"h":24176,"n":31,"y":[5072,7488,6021,5178,417,0,0]},"daegu":{"h":9922,"n":17,"y":[8000,1458,464,0,0,0,0]},"gwangju-jeonnam":{"h":30123,"n":58,"y":[11035,10730,2374,2768,3216,0,0]},"gangwon":{"h":17650,"n":35,"y":[7640,3610,3432,2704,264,0,0]},"incheon":{"h":59475,"n":91,"y":[13459,11290,17512,12901,3445,868,0]},"gyeonggi":{"h":227858,"n":367,"y":[39229,54205,62108,48738,14923,3830,4825]},"gyeongnam":{"h":23852,"n":44,"y":[5582,1487,6722,8935,1126,0,0]},"chungnam":{"h":50035,"n":65,"y":[10294,9915,8569,17821,3436,0,0]},"seoul":{"h":20552,"n":76,"y":[5004,5689,4384,2921,2554,0,0]},"daejeon":{"h":24606,"n":43,"y":[5389,12577,1197,5301,142,0,0]},"jeju":{"h":2984,"n":14,"y":[476,2412,96,0,0,0,0]},"jeonbuk":{"h":12591,"n":30,"y":[4945,2035,3322,757,1532,0,0]},"gyeongbuk":{"h":21513,"n":30,"y":[4449,5876,2345,5011,3832,0,0]},"sejong":{"h":4904,"n":9,"y":[272,0,1765,2049,818,0,0]}},"gu":{"11110":{"h":134,"n":1,"y":[0,0,0,0,134,0,0]},"11140":{"h":283,"n":2,"y":[0,0,97,0,186,0,0]},"11170":{"h":88,"n":1,"y":[0,88,0,0,0,0,0]},"11200":{"h":885,"n":2,"y":[0,885,0,0,0,0,0]},"11215":{"h":68,"n":1,"y":[68,0,0,0,0,0,0]},"11230":{"h":255,"n":2,"y":[173,0,82,0,0,0,0]},"11260":{"h":1155,"n":3,"y":[0,0,0,913,242,0,0]},"11290":{"h":2408,"n":5,"y":[87,1227,0,62,1032,0,0]},"11305":{"h":331,"n":4,"y":[232,0,99,0,0,0,0]},"11320":{"h":130,"n":1,"y":[130,0,0,0,0,0,0]},"11350":{"h":2443,"n":7,"y":[61,391,1856,135,0,0,0]},"11380":{"h":722,"n":2,"y":[483,0,239,0,0,0,0]},"11410":{"h":502,"n":3,"y":[108,0,0,332,62,0,0]},"11440":{"h":977,"n":5,"y":[52,585,163,177,0,0,0]},"11500":{"h":927,"n":3,"y":[655,0,272,0,0,0,0]},"11530":{"h":690,"n":2,"y":[114,0,576,0,0,0,0]},"11545":{"h":78,"n":1,"y":[0,78,0,0,0,0,0]},"11560":{"h":1602,"n":8,"y":[185,122,111,790,394,0,0]},"11590":{"h":1853,"n":8,"y":[91,0,802,456,504,0,0]},"11650":{"h":2178,"n":6,"y":[1836,286,0,56,0,0,0]},"11680":{"h":220,"n":2,"y":[133,0,87,0,0,0,0]},"11710":{"h":216,"n":1,"y":[216,0,0,0,0,0,0]},"11740":{"h":2407,"n":6,"y":[380,2027,0,0,0,0,0]},"12110":{"h":70,"n":1,"y":[70,0,0,0,0,0,0]},"12130":{"h":3310,"n":7,"y":[0,1353,0,1957,0,0,0]},"12150":{"h":1681,"n":3,"y":[0,1681,0,0,0,0,0]},"12170":{"h":140,"n":1,"y":[0,140,0,0,0,0,0]},"12190":{"h":1045,"n":3,"y":[0,925,120,0,0,0,0]},"12210":{"h":754,"n":2,"y":[461,0,293,0,0,0,0]},"12240":{"h":4062,"n":7,"y":[1698,2364,0,0,0,0,0]},"12270":{"h":1813,"n":4,"y":[71,1742,0,0,0,0,0]},"12300":{"h":9637,"n":14,"y":[4594,660,356,811,3216,0,0]},"12330":{"h":2167,"n":7,"y":[596,1571,0,0,0,0,0]},"12790":{"h":599,"n":2,"y":[0,294,305,0,0,0,0]},"12810":{"h":793,"n":2,"y":[0,0,793,0,0,0,0]},"12840":{"h":3994,"n":4,"y":[3545,0,449,0,0,0,0]},"12860":{"h":58,"n":1,"y":[0,0,58,0,0,0,0]},"26140":{"h":258,"n":1,"y":[0,0,0,258,0,0,0]},"26170":{"h":1886,"n":4,"y":[268,0,1382,236,0,0,0]},"26230":{"h":3333,"n":8,"y":[1212,770,0,432,0,919,0]},"26260":{"h":3434,"n":11,"y":[400,324,247,1698,765,0,0]},"26290":{"h":7200,"n":9,"y":[3822,2943,103,156,176,0,0]},"26320":{"h":288,"n":1,"y":[0,0,0,288,0,0,0]},"26350":{"h":5217,"n":9,"y":[184,166,265,888,2070,1644,0]},"26380":{"h":1055,"n":4,"y":[108,738,0,209,0,0,0]},"26410":{"h":712,"n":4,"y":[191,308,0,213,0,0,0]},"26440":{"h":10079,"n":11,"y":[3159,1940,3123,1857,0,0,0]},"26470":{"h":1350,"n":6,"y":[299,0,309,283,459,0,0]},"26500":{"h":2029,"n":5,"y":[567,208,0,1254,0,0,0]},"26530":{"h":2779,"n":3,"y":[0,866,0,852,1061,0,0]},"26710":{"h":4796,"n":6,"y":[0,2690,138,1968,0,0,0]},"27110":{"h":613,"n":2,"y":[299,0,314,0,0,0,0]},"27140":{"h":1021,"n":2,"y":[1021,0,0,0,0,0,0]},"27200":{"h":3590,"n":3,"y":[3590,0,0,0,0,0,0]},"27230":{"h":1920,"n":3,"y":[822,1098,0,0,0,0,0]},"27260":{"h":1153,"n":4,"y":[1003,0,150,0,0,0,0]},"27290":{"h":1625,"n":3,"y":[1265,360,0,0,0,0,0]},"28125":{"h":1789,"n":4,"y":[785,512,492,0,0,0,0]},"28155":{"h":6579,"n":11,"y":[2363,1415,1601,1200,0,0,0]},"28177":{"h":9475,"n":11,"y":[895,0,4288,2308,1984,0,0]},"28185":{"h":8977,"n":19,"y":[133,2041,4166,1672,965,0,0]},"28200":{"h":1231,"n":2,"y":[0,0,0,735,496,0,0]},"28237":{"h":3242,"n":5,"y":[50,0,1903,1289,0,0,0]},"28245":{"h":7178,"n":10,"y":[1106,3673,0,2399,0,0,0]},"28275":{"h":4223,"n":7,"y":[1904,101,909,441,0,868,0]},"28290":{"h":16410,"n":21,"y":[6223,3548,3782,2857,0,0,0]},"28710":{"h":371,"n":1,"y":[0,0,371,0,0,0,0]},"30110":{"h":2514,"n":5,"y":[463,1170,0,881,0,0,0]},"30140":{"h":5501,"n":11,"y":[495,3439,0,1425,142,0,0]},"30170":{"h":6506,"n":14,"y":[2184,2771,336,1215,0,0,0]},"30200":{"h":9751,"n":12,"y":[2247,4863,861,1780,0,0,0]},"30230":{"h":334,"n":1,"y":[0,334,0,0,0,0,0]},"31110":{"h":2947,"n":8,"y":[133,1160,1338,316,0,0,0]},"31140":{"h":9886,"n":23,"y":[1202,1573,4455,2656,0,0,0]},"31170":{"h":802,"n":1,"y":[0,0,0,802,0,0,0]},"31710":{"h":5849,"n":13,"y":[3174,796,1086,357,436,0,0]},"36110":{"h":4904,"n":9,"y":[272,0,1765,2049,818,0,0]},"41111":{"h":3072,"n":4,"y":[0,1053,2019,0,0,0,0]},"41113":{"h":5179,"n":12,"y":[2413,1066,1224,476,0,0,0]},"41115":{"h":755,"n":2,"y":[593,162,0,0,0,0,0]},"41117":{"h":1795,"n":4,"y":[0,580,0,600,615,0,0]},"41131":{"h":5724,"n":11,"y":[1406,2476,315,933,594,0,0]},"41133":{"h":1459,"n":2,"y":[0,1319,0,0,140,0,0]},"41135":{"h":329,"n":3,"y":[0,329,0,0,0,0,0]},"41150":{"h":7607,"n":13,"y":[1231,2728,538,1798,898,414,0]},"41171":{"h":1504,"n":6,"y":[267,0,191,1046,0,0,0]},"41173":{"h":1432,"n":4,"y":[458,570,404,0,0,0,0]},"41192":{"h":2849,"n":3,"y":[0,0,93,897,0,0,1859]},"41194":{"h":3950,"n":10,"y":[275,1227,314,976,0,0,1158]},"41196":{"h":3074,"n":11,"y":[84,1401,1041,548,0,0,0]},"41210":{"h":3852,"n":9,"y":[508,1616,0,1728,0,0,0]},"41220":{"h":35125,"n":41,"y":[7270,9901,10803,5719,1432,0,0]},"41271":{"h":984,"n":1,"y":[0,0,0,0,0,984,0]},"41273":{"h":1327,"n":4,"y":[178,511,0,638,0,0,0]},"41281":{"h":5330,"n":8,"y":[0,430,1998,596,2306,0,0]},"41285":{"h":5590,"n":9,"y":[1555,1436,2599,0,0,0,0]},"41290":{"h":2993,"n":6,"y":[0,1027,1034,932,0,0,0]},"41310":{"h":4869,"n":8,"y":[679,68,1955,2167,0,0,0]},"41360":{"h":8714,"n":22,"y":[172,0,5459,2217,866,0,0]},"41370":{"h":11563,"n":12,"y":[2648,2916,0,5999,0,0,0]},"41390":{"h":7812,"n":18,"y":[430,2984,1413,2684,301,0,0]},"41410":{"h":3472,"n":5,"y":[0,568,1524,1380,0,0,0]},"41430":{"h":5362,"n":10,"y":[1584,1148,744,928,958,0,0]},"41450":{"h":1115,"n":1,"y":[0,0,0,1115,0,0,0]},"41461":{"h":12771,"n":17,"y":[348,4318,5744,1814,547,0,0]},"41463":{"h":786,"n":3,"y":[472,0,314,0,0,0,0]},"41465":{"h":480,"n":1,"y":[0,0,0,480,0,0,0]},"41480":{"h":10699,"n":16,"y":[3560,3194,3250,0,695,0,0]},"41500":{"h":9547,"n":17,"y":[4566,2366,1732,883,0,0,0]},"41550":{"h":2913,"n":5,"y":[992,976,945,0,0,0,0]},"41570":{"h":15771,"n":17,"y":[0,831,8180,3367,961,2432,0]},"41591":{"h":3031,"n":3,"y":[0,0,556,2475,0,0,0]},"41593":{"h":1577,"n":3,"y":[806,530,0,241,0,0,0]},"41595":{"h":1414,"n":2,"y":[688,0,0,0,726,0,0]},"41597":{"h":8082,"n":12,"y":[1765,572,3464,473,0,0,1808]},"41610":{"h":6947,"n":9,"y":[2530,1951,0,1389,1077,0,0]},"41630":{"h":11835,"n":14,"y":[1751,2050,2017,3210,2807,0,0]},"41670":{"h":2209,"n":3,"y":[0,769,744,696,0,0,0]},"41820":{"h":1971,"n":3,"y":[0,932,1039,0,0,0,0]},"41830":{"h":988,"n":3,"y":[0,200,455,333,0,0,0]},"43111":{"h":3495,"n":5,"y":[0,1211,1867,0,417,0,0]},"43112":{"h":9002,"n":8,"y":[2791,1675,2193,2343,0,0,0]},"43113":{"h":10174,"n":13,"y":[2191,3430,1718,2835,0,0,0]},"43114":{"h":644,"n":1,"y":[0,644,0,0,0,0,0]},"43130":{"h":506,"n":3,"y":[90,173,243,0,0,0,0]},"43760":{"h":355,"n":1,"y":[0,355,0,0,0,0,0]},"44131":{"h":3675,"n":5,"y":[689,1284,0,1702,0,0,0]},"44133":{"h":18752,"n":24,"y":[0,2541,3640,10101,2470,0,0]},"44150":{"h":1177,"n":2,"y":[366,0,0,811,0,0,0]},"44180":{"h":971,"n":1,"y":[971,0,0,0,0,0,0]},"44200":{"h":19323,"n":20,"y":[6950,3905,3623,4378,467,0,0]},"44210":{"h":1389,"n":3,"y":[410,0,150,829,0,0,0]},"44230":{"h":1361,"n":3,"y":[433,0,429,0,499,0,0]},"44250":{"h":823,"n":1,"y":[0,823,0,0,0,0,0]},"44760":{"h":413,"n":1,"y":[0,413,0,0,0,0,0]},"44790":{"h":182,"n":1,"y":[182,0,0,0,0,0,0]},"44800":{"h":1969,"n":4,"y":[293,949,727,0,0,0,0]},"47111":{"h":2667,"n":2,"y":[0,2667,0,0,0,0,0]},"47113":{"h":3100,"n":3,"y":[3100,0,0,0,0,0,0]},"47150":{"h":349,"n":1,"y":[0,0,349,0,0,0,0]},"47170":{"h":2543,"n":5,"y":[0,1368,911,264,0,0,0]},"47190":{"h":3734,"n":5,"y":[0,1841,135,403,1355,0,0]},"47210":{"h":1973,"n":3,"y":[763,0,445,0,765,0,0]},"47250":{"h":1239,"n":2,"y":[0,0,0,1239,0,0,0]},"47290":{"h":4157,"n":6,"y":[0,0,505,1940,1712,0,0]},"47830":{"h":463,"n":1,"y":[463,0,0,0,0,0,0]},"47900":{"h":1165,"n":1,"y":[0,0,0,1165,0,0,0]},"47930":{"h":123,"n":1,"y":[123,0,0,0,0,0,0]},"48121":{"h":2314,"n":3,"y":[1965,0,349,0,0,0,0]},"48123":{"h":688,"n":3,"y":[36,143,0,0,509,0,0]},"48125":{"h":739,"n":1,"y":[0,0,0,739,0,0,0]},"48127":{"h":1139,"n":1,"y":[0,0,0,1139,0,0,0]},"48129":{"h":2475,"n":2,"y":[0,0,2475,0,0,0,0]},"48170":{"h":2355,"n":5,"y":[166,0,840,1088,261,0,0]},"48240":{"h":1239,"n":2,"y":[677,0,0,562,0,0,0]},"48250":{"h":7421,"n":12,"y":[1576,1344,1584,2917,0,0,0]},"48270":{"h":772,"n":3,"y":[232,0,540,0,0,0,0]},"48310":{"h":2982,"n":6,"y":[896,0,0,1730,356,0,0]},"48330":{"h":1636,"n":5,"y":[34,0,842,760,0,0,0]},"48730":{"h":92,"n":1,"y":[0,0,92,0,0,0,0]},"50110":{"h":2840,"n":12,"y":[332,2412,96,0,0,0,0]},"50130":{"h":144,"n":2,"y":[144,0,0,0,0,0,0]},"51110":{"h":3613,"n":9,"y":[1417,477,1015,440,264,0,0]},"51130":{"h":6106,"n":8,"y":[1922,1554,1703,927,0,0,0]},"51150":{"h":3508,"n":9,"y":[1583,555,296,1074,0,0,0]},"51210":{"h":1949,"n":2,"y":[925,1024,0,0,0,0,0]},"51230":{"h":418,"n":1,"y":[0,0,418,0,0,0,0]},"51720":{"h":703,"n":3,"y":[703,0,0,0,0,0,0]},"51820":{"h":1074,"n":2,"y":[811,0,0,263,0,0,0]},"51830":{"h":279,"n":1,"y":[279,0,0,0,0,0,0]},"52111":{"h":3274,"n":4,"y":[1225,0,1933,116,0,0,0]},"52113":{"h":2328,"n":8,"y":[268,823,596,641,0,0,0]},"52130":{"h":2656,"n":5,"y":[2656,0,0,0,0,0,0]},"52140":{"h":2027,"n":5,"y":[511,300,572,0,644,0,0]},"52180":{"h":221,"n":1,"y":[0,0,221,0,0,0,0]},"52210":{"h":648,"n":1,"y":[0,648,0,0,0,0,0]},"52710":{"h":285,"n":2,"y":[285,0,0,0,0,0,0]},"52770":{"h":264,"n":1,"y":[0,264,0,0,0,0,0]},"52790":{"h":888,"n":3,"y":[0,0,0,0,888,0,0]}},"demand":{"rate":0.005,"asOf":"2026-11","nation":255322,"sido":{"seoul":46335,"busan":16121,"daegu":11721,"incheon":15362,"gyeonggi":68922,"gwangju-jeonnam":15758,"daejeon":7215,"ulsan":5429,"sejong":1954,"gangwon":7532,"chungbuk":8010,"chungnam":10704,"jeonbuk":8570,"gyeongbuk":12441,"gyeongnam":15939,"jeju":3309},"gu":{"11110":677,"11140":584,"11170":994,"11200":1368,"11215":1652,"11230":1766,"11260":1886,"11290":2101,"11305":1384,"11320":1485,"11350":2388,"11380":2267,"11410":1491,"11440":1778,"11470":2096,"11500":2738,"11530":1907,"11545":1110,"11560":1850,"11590":1843,"11620":2380,"11650":2127,"11680":2754,"11710":3226,"11740":2484,"12110":991,"12130":1295,"12150":1365,"12170":583,"12190":781,"12210":524,"12240":1369,"12270":1022,"12300":2081,"12330":1902,"12710":218,"12720":139,"12730":124,"12740":295,"12750":191,"12760":298,"12770":169,"12780":158,"12790":308,"12800":249,"12810":477,"12820":150,"12830":267,"12840":232,"12850":219,"12860":139,"12870":211,"26110":179,"26140":503,"26170":414,"26200":498,"26230":1818,"26260":1350,"26290":1275,"26320":1298,"26350":1842,"26380":1401,"26410":1024,"26440":780,"26470":1058,"26500":848,"26530":956,"26710":878,"27110":512,"27140":1691,"27170":814,"27200":710,"27230":2029,"27260":2036,"27290":2560,"27710":1256,"27720":112,"28125":496,"28155":702,"28177":2098,"28185":2053,"28200":2391,"28237":2432,"28245":1377,"28275":1961,"28290":1410,"28710":347,"28720":96,"30110":1087,"30140":1117,"30170":2321,"30200":1875,"30230":814,"31110":1011,"31140":1523,"31170":735,"31200":1065,"31710":1095,"36110":1954,"41111":1348,"41113":1820,"41115":965,"41117":1800,"41131":1172,"41133":983,"41135":2332,"41150":2312,"41171":1170,"41173":1641,"41192":1904,"41194":1123,"41196":740,"41210":1517,"41220":3141,"41250":430,"41271":1598,"41273":1442,"41281":2408,"41285":1491,"41287":1378,"41290":406,"41310":940,"41360":3637,"41370":1286,"41390":2580,"41410":1243,"41430":842,"41450":1636,"41461":1430,"41463":2171,"41465":1841,"41480":2694,"41500":1138,"41550":998,"41570":2419,"41591":1170,"41593":807,"41595":878,"41597":2157,"41610":2011,"41630":1500,"41650":701,"41670":565,"41800":216,"41820":309,"41830":634,"43111":961,"43112":937,"43113":1484,"43114":927,"43130":1025,"43150":638,"43720":158,"43730":254,"43740":215,"43745":184,"43750":428,"43760":184,"43770":482,"43800":132,"44131":1320,"44133":2017,"44150":497,"44180":454,"44200":1841,"44210":852,"44230":527,"44250":230,"44270":862,"44710":243,"44760":286,"44770":232,"44790":150,"44800":511,"44810":389,"44825":294,"47111":1051,"47113":1382,"47130":1210,"47150":660,"47170":756,"47190":2014,"47210":479,"47230":465,"47250":442,"47280":323,"47290":1312,"47730":238,"47750":124,"47760":80,"47770":162,"47820":200,"47830":147,"47840":201,"47850":516,"47900":266,"47920":140,"47930":232,"47940":43,"48121":1047,"48123":1229,"48125":868,"48127":864,"48129":911,"48170":1666,"48220":578,"48240":539,"48250":2666,"48270":490,"48310":1142,"48330":1804,"48720":122,"48730":282,"48740":270,"48820":233,"48840":205,"48850":197,"48860":165,"48870":175,"48880":293,"48890":193,"50110":2419,"50130":890,"51110":1424,"51130":1831,"51150":1027,"51170":427,"51190":183,"51210":394,"51230":300,"51720":328,"51730":227,"51750":177,"51760":199,"51770":176,"51780":198,"51790":116,"51800":102,"51810":153,"51820":136,"51830":136,"52111":1557,"52113":1528,"52130":1278,"52140":1331,"52180":502,"52190":366,"52210":406,"52710":504,"52720":126,"52730":118,"52740":106,"52750":127,"52770":138,"52790":250,"52800":234}},"guMeta":{"11110":["종로구","seoul",37.58165,126.99388],"11140":["중구","seoul",37.55997,127.00184],"11170":["용산구","seoul",37.5326,126.97297],"11200":["성동구","seoul",37.55177,127.03731],"11215":["광진구","seoul",37.54291,127.08398],"11230":["동대문구","seoul",37.57681,127.05942],"11260":["중랑구","seoul",37.59865,127.08789],"11290":["성북구","seoul",37.6029,127.02745],"11305":["강북구","seoul",37.63143,127.02612],"11320":["도봉구","seoul",37.65741,127.03735],"11350":["노원구","seoul",37.64321,127.0688],"11380":["은평구","seoul",37.60286,126.91707],"11410":["서대문구","seoul",37.57895,126.93798],"11440":["마포구","seoul",37.5548,126.92372],"11500":["강서구","seoul",37.55183,126.84247],"11530":["구로구","seoul",37.49548,126.86418],"11545":["금천구","seoul",37.46146,126.90045],"11560":["영등포구","seoul",37.51651,126.90505],"11590":["동작구","seoul",37.49755,126.94768],"11650":["서초구","seoul",37.48956,127.01065],"11680":["강남구","seoul",37.50342,127.05115],"11710":["송파구","seoul",37.50222,127.12449],"11740":["강동구","seoul",37.54138,127.13947],"12110":["목포시","gwangju-jeonnam",34.80746,126.40656],"12130":["여수시","gwangju-jeonnam",34.75542,127.69481],"12150":["순천시","gwangju-jeonnam",34.95495,127.51069],"12170":["나주시","gwangju-jeonnam",35.0244,126.75395],"12190":["광양시","gwangju-jeonnam",34.95318,127.66193],"12210":["동구","gwangju-jeonnam",35.13864,126.93223],"12240":["서구","gwangju-jeonnam",35.14563,126.86799],"12270":["남구","gwangju-jeonnam",35.12548,126.90013],"12300":["북구","gwangju-jeonnam",35.18822,126.89623],"12330":["광산구","gwangju-jeonnam",35.17716,126.81603],"12790":["해남군","gwangju-jeonnam",34.56848,126.60106],"12810":["무안군","gwangju-jeonnam",34.85729,126.47083],"12840":["장성군","gwangju-jeonnam",35.2877,126.7805],"12860":["진도군","gwangju-jeonnam",34.47452,126.25776],"26140":["서구","busan",35.09963,129.01798],"26170":["동구","busan",35.12731,129.04601],"26230":["부산진구","busan",35.16117,129.0503],"26260":["동래구","busan",35.20458,129.0801],"26290":["남구","busan",35.131,129.08983],"26320":["북구","busan",35.21836,129.01407],"26350":["해운대구","busan",35.17923,129.15321],"26380":["사하구","busan",35.09326,128.98095],"26410":["금정구","busan",35.24471,129.09114],"26440":["강서구","busan",35.12121,128.90748],"26470":["연제구","busan",35.18488,129.08361],"26500":["수영구","busan",35.15879,129.11337],"26530":["사상구","busan",35.1585,128.99016],"26710":["기장군","busan",35.26511,129.20939],"27110":["중구","daegu",35.86677,128.59169],"27140":["동구","daegu",35.88172,128.65929],"27200":["남구","daegu",35.84355,128.58656],"27230":["북구","daegu",35.90976,128.57957],"27260":["수성구","daegu",35.84461,128.64692],"27290":["달서구","daegu",35.8328,128.53269],"28125":["제물포구","incheon",37.47367,126.63463],"28155":["영종구","incheon",37.48954,126.52519],"28177":["미추홀구","incheon",37.4565,126.66565],"28185":["연수구","incheon",37.4041,126.65649],"28200":["남동구","incheon",37.4479,126.71862],"28237":["부평구","incheon",37.49848,126.7229],"28245":["계양구","incheon",37.53806,126.72824],"28275":["서해구","incheon",37.52079,126.66826],"28290":["검단구","incheon",37.59971,126.68097],"28710":["강화군","incheon",37.73135,126.49123],"30110":["동구","daejeon",36.33284,127.44384],"30140":["중구","daejeon",36.32028,127.40795],"30170":["서구","daejeon",36.33467,127.37395],"30200":["유성구","daejeon",36.36992,127.34247],"30230":["대덕구","daejeon",36.39355,127.43056],"31110":["중구","ulsan",35.56418,129.32387],"31140":["남구","ulsan",35.53636,129.30571],"31170":["동구","ulsan",35.50497,129.42331],"31710":["울주군","ulsan",35.52135,129.21545],"36110":["세종","sejong",36.51821,127.2692],"41111":["수원시 장안구","gyeonggi",37.29968,126.99691],"41113":["수원시 권선구","gyeonggi",37.26175,126.99065],"41115":["수원시 팔달구","gyeonggi",37.27607,127.01933],"41117":["수원시 영통구","gyeonggi",37.26392,127.0569],"41131":["성남시 수정구","gyeonggi",37.44969,127.13949],"41133":["성남시 중원구","gyeonggi",37.43489,127.14814],"41135":["성남시 분당구","gyeonggi",37.37788,127.11196],"41150":["의정부시","gyeonggi",37.73648,127.06053],"41171":["안양시 만안구","gyeonggi",37.40145,126.91731],"41173":["안양시 동안구","gyeonggi",37.38797,126.95697],"41192":["부천시 원미구","gyeonggi",37.49746,126.77927],"41194":["부천시 소사구","gyeonggi",37.47938,126.79484],"41196":["부천시 오정구","gyeonggi",37.52438,126.8039],"41210":["광명시","gyeonggi",37.46398,126.86765],"41220":["평택시","gyeonggi",37.01979,127.04158],"41271":["안산시 상록구","gyeonggi",37.31294,126.86268],"41273":["안산시 단원구","gyeonggi",37.32534,126.81585],"41281":["고양시 덕양구","gyeonggi",37.64061,126.85198],"41285":["고양시 일산동구","gyeonggi",37.66643,126.7899],"41290":["과천시","gyeonggi",37.42674,126.99428],"41310":["구리시","gyeonggi",37.60075,127.13792],"41360":["남양주시","gyeonggi",37.64764,127.20731],"41370":["오산시","gyeonggi",37.15324,127.06357],"41390":["시흥시","gyeonggi",37.39192,126.7799],"41410":["군포시","gyeonggi",37.35226,126.94],"41430":["의왕시","gyeonggi",37.35729,126.97356],"41450":["하남시","gyeonggi",37.53619,127.18823],"41461":["용인시 처인구","gyeonggi",37.24142,127.21611],"41463":["용인시 기흥구","gyeonggi",37.27837,127.11967],"41465":["용인시 수지구","gyeonggi",37.3227,127.09372],"41480":["파주시","gyeonggi",37.76531,126.76594],"41500":["이천시","gyeonggi",37.26587,127.46725],"41550":["안성시","gyeonggi",37.00958,127.22854],"41570":["김포시","gyeonggi",37.63383,126.68657],"41591":["화성시 만세구","gyeonggi",37.17589,126.8438],"41593":["화성시 효행구","gyeonggi",37.22241,126.94936],"41595":["화성시 병점구","gyeonggi",37.21211,127.03802],"41597":["화성시 동탄구","gyeonggi",37.1952,127.09501],"41610":["광주시","gyeonggi",37.38617,127.25047],"41630":["양주시","gyeonggi",37.80862,127.05505],"41670":["여주시","gyeonggi",37.28171,127.62562],"41820":["가평군","gyeonggi",37.79566,127.47952],"41830":["양평군","gyeonggi",37.49869,127.49351],"43111":["청주시 상당구","chungbuk",36.62157,127.50787],"43112":["청주시 서원구","chungbuk",36.62192,127.47168],"43113":["청주시 흥덕구","chungbuk",36.6358,127.41963],"43114":["청주시 청원구","chungbuk",36.68534,127.482],"43130":["충주시","chungbuk",36.98244,127.90854],"43760":["괴산군","chungbuk",36.80575,127.78851],"44131":["천안시 동남구","chungnam",36.79497,127.1609],"44133":["천안시 서북구","chungnam",36.83965,127.13667],"44150":["공주시","chungnam",36.47704,127.1159],"44180":["보령시","chungnam",36.34633,126.59561],"44200":["아산시","chungnam",36.79494,127.02941],"44210":["서산시","chungnam",36.78975,126.46104],"44230":["논산시","chungnam",36.17998,127.08615],"44250":["계룡시","chungnam",36.2747,127.24846],"44760":["부여군","chungnam",36.2752,126.89061],"44790":["청양군","chungnam",36.44549,126.8155],"44800":["홍성군","chungnam",36.60533,126.66298],"47111":["포항시 남구","gyeongbuk",35.994,129.38289],"47113":["포항시 북구","gyeongbuk",36.06628,129.36182],"47150":["김천시","gyeongbuk",36.12617,128.12642],"47170":["안동시","gyeongbuk",36.56584,128.70978],"47190":["구미시","gyeongbuk",36.12862,128.36051],"47210":["영주시","gyeongbuk",36.83161,128.60461],"47250":["상주시","gyeongbuk",36.42438,128.1606],"47290":["경산시","gyeongbuk",35.84621,128.76252],"47830":["고령군","gyeongbuk",35.7734,128.34965],"47900":["예천군","gyeongbuk",36.63145,128.46378],"47930":["울진군","gyeongbuk",36.91535,129.41448],"48121":["창원시 의창구","gyeongnam",35.27322,128.63503],"48123":["창원시 성산구","gyeongnam",35.21218,128.68154],"48125":["창원시 마산합포구","gyeongnam",35.18995,128.56066],"48127":["창원시 마산회원구","gyeongnam",35.23626,128.56566],"48129":["창원시 진해구","gyeongnam",35.1404,128.71082],"48170":["진주시","gyeongnam",35.18385,128.102],"48240":["사천시","gyeongnam",34.99426,128.07899],"48250":["김해시","gyeongnam",35.23908,128.84199],"48270":["밀양시","gyeongnam",35.47383,128.74858],"48310":["거제시","gyeongnam",34.88428,128.65813],"48330":["양산시","gyeongnam",35.364,129.07013],"48730":["함안군","gyeongnam",35.28468,128.44141],"50110":["제주시","jeju",33.49579,126.50885],"50130":["서귀포시","jeju",33.26138,126.54605],"51110":["춘천시","gangwon",37.87269,127.73978],"51130":["원주시","gangwon",37.34177,127.93634],"51150":["강릉시","gangwon",37.77762,128.89314],"51210":["속초시","gangwon",38.20075,128.58342],"51230":["삼척시","gangwon",37.42134,129.17358],"51720":["홍천군","gangwon",37.68966,127.88529],"51820":["고성군","gangwon",38.33671,128.50673],"51830":["양양군","gangwon",38.07578,128.6295],"52111":["전주시 완산구","jeonbuk",35.80788,127.12643],"52113":["전주시 덕진구","jeonbuk",35.85403,127.12563],"52130":["군산시","jeonbuk",35.96878,126.7094],"52140":["익산시","jeonbuk",35.95834,126.96675],"52180":["정읍시","jeonbuk",35.57415,126.86496],"52210":["김제시","jeonbuk",35.79463,126.9108],"52710":["완주군","jeonbuk",35.9114,127.11341],"52770":["순창군","jeonbuk",35.37633,127.14139],"52790":["고창군","jeonbuk",35.43014,126.69401]},"sidoMeta":{"seoul":["서울",37.55,126.99],"gwangju-jeonnam":["광주전남",34.95,126.9],"busan":["부산",35.18,129.08],"daegu":["대구",35.87,128.6],"incheon":["인천",37.46,126.71],"daejeon":["대전",36.35,127.39],"ulsan":["울산",35.54,129.31],"sejong":["세종",36.48,127.29],"gyeonggi":["경기",37.4,127.1],"chungbuk":["충북",36.75,127.8],"chungnam":["충남",36.5,126.8],"gyeongbuk":["경북",36.4,128.7],"gyeongnam":["경남",35.25,128.4],"jeju":["제주",33.4,126.55],"gangwon":["강원",37.75,128.2],"jeonbuk":["전북",35.75,127.15]}};
 
   function siteCoords(s) {
     var o = s && s.osil;
@@ -2107,13 +2111,15 @@
     if (mapState.map) {
       try { mapState.map.relayout(); } catch (e) {}
       mapState.ready = true;
+      kmapOnMapReady();
       return;
     }
     el.innerHTML = '';
     mapState.map = new maps.Map(el, { center: new maps.LatLng(36.3, 127.8), level: 13, draggable: true, scrollwheel: true });
-    try { mapState.map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT); } catch (e) {}
+    /* v60: 카카오 기본 확대·축소 컨트롤 대신 오른쪽 도구 막대(#mapRail)의 확대·축소 버튼을 쓴다. */
     mapState.ready = true;
     mapState.failed = false;
+    kmapOnMapReady();
   }
 
   function clearMapOverlays() {
@@ -2131,6 +2137,8 @@
   function updateMapOverlays(pins) {
     clearMapOverlays();
     if (!mapState.ready || !mapState.map || !mapState.maps) return;
+    /* v60: '숨김' 도구가 켜져 있으면 현장 핀을 그리지 않는다. */
+    if (mapState.hidden) return;
     var maps = mapState.maps;
     pins.forEach(function (s) {
       var c = siteCoords(s);
@@ -2279,6 +2287,8 @@
   function renderMapCard(s) {
     var card = document.getElementById('mapCard');
     if (!card) return;
+    var mapScr = document.getElementById('mapScreen');
+    if (mapScr) mapScr.classList.toggle('has-card', !!s);
     if (!s) { card.hidden = true; card.innerHTML = ''; delete card.dataset.siteId; return; }
     /* 같은 현장을 다시 그릴 때(관심 담기 등)는 읽던 스크롤 위치를 유지한다. */
     var prevScroller = card.querySelector('.kmap-card-scroll');
@@ -2319,12 +2329,14 @@
     renderMapCard(s);
     updateMapOverlays(mapPins());
     focusMapSite(s);
+    renderMapSupply();
   }
   function mapBack() {
     state.mapSel = null;
     renderMapCard(null);
     updateMapOverlays(mapPins());
     fitMapToPins(mapPins());
+    renderMapSupply();
   }
 
   function toggleMapView() {
@@ -2346,6 +2358,8 @@
     var pins = mapPins();
     var countEl = document.getElementById('mapCount');
     if (countEl) countEl.textContent = pins.length + '곳';
+    var railEl = document.getElementById('mapRail');
+    if (railEl) railEl.hidden = !pins.length || mapState.failed;
 
     // 선택된 현장이 현재 지역·검색 결과에 없으면 선택을 해제한다(자동으로 첫 현장을 고르지 않음 → 지역 전체 보기).
     if (state.mapSel && !pins.some(function (s) { return s.id === state.mapSel; })) state.mapSel = null;
@@ -2364,10 +2378,13 @@
       var selSite = state.mapSel ? findSite(state.mapSel) : null;
       if (selSite) focusMapSite(selSite);
       else fitMapToPins(pins);
+      renderMapSupply();
       return;
     }
 
     if (mapState.failed) {
+      var railFail = document.getElementById('mapRail');
+      if (railFail) railFail.hidden = true;
       showMapNotice(kakaoFailHTML(pins));
       return;
     }
@@ -2387,6 +2404,573 @@
       });
     }
   }
+
+  /* ---------------- 지도 오른쪽 도구 막대 (v60) — osil.kr/map 과 같은 거리·면적·지적편집도·숨김·입주물량 ---------------- */
+
+  var KMAP_EARTH_R = 6371008.8;
+  var KMAP_M2_PER_PYEONG = 3.305785;
+  var kmapMeasureEls = { shape: null, guide: null, guideBack: null, dots: [], tip: null, tipNode: null, bubble: null };
+
+  function kmapEl(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  /* 두 점 사이 거리(미터) — 하버사인 */
+  function kmapMetersBetween(a, b) {
+    var f1 = a.getLat() * Math.PI / 180;
+    var f2 = b.getLat() * Math.PI / 180;
+    var df = f2 - f1;
+    var dl = (b.getLng() - a.getLng()) * Math.PI / 180;
+    var h = Math.sin(df / 2) * Math.sin(df / 2) + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * KMAP_EARTH_R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function kmapPathMeters(path) {
+    var sum = 0;
+    for (var i = 1; i < path.length; i += 1) sum += kmapMetersBetween(path[i - 1], path[i]);
+    return sum;
+  }
+
+  function kmapMidOfPath(path) {
+    var half = kmapPathMeters(path) / 2;
+    var acc = 0;
+    for (var i = 1; i < path.length; i += 1) {
+      acc += kmapMetersBetween(path[i - 1], path[i]);
+      if (acc >= half) return path[i];
+    }
+    return path[path.length - 1];
+  }
+
+  /* 다각형 넓이(㎡) — 가운데 위도에서 평면으로 펴서 계산 */
+  function kmapPolygonMeters2(path) {
+    if (path.length < 3) return 0;
+    var lat0 = 0, i;
+    for (i = 0; i < path.length; i += 1) lat0 += path[i].getLat();
+    lat0 /= path.length;
+    var kx = 111320 * Math.cos(lat0 * Math.PI / 180);
+    var ky = 110540;
+    var sum = 0;
+    for (i = 0; i < path.length; i += 1) {
+      var p = path[i];
+      var q = path[(i + 1) % path.length];
+      sum += p.getLng() * kx * (q.getLat() * ky) - q.getLng() * kx * (p.getLat() * ky);
+    }
+    return Math.abs(sum) / 2;
+  }
+
+  function kmapCenterOf(path) {
+    var lat = 0, lng = 0, i;
+    for (i = 0; i < path.length; i += 1) { lat += path[i].getLat(); lng += path[i].getLng(); }
+    return { lat: lat / path.length, lng: lng / path.length };
+  }
+
+  /* `245m` · `1.24km` */
+  function kmapDistText(m) {
+    if (m < 1000) return Math.round(m) + 'm';
+    return (m / 1000).toFixed(m < 10000 ? 2 : 1) + 'km';
+  }
+
+  /* `1,234㎡ (373평)` */
+  function kmapAreaText(m2) {
+    var py = m2 / KMAP_M2_PER_PYEONG;
+    var pyeong = py >= 100 ? Math.round(py).toLocaleString('ko-KR') : py.toFixed(py >= 10 ? 0 : 1);
+    return Math.round(m2).toLocaleString('ko-KR') + '㎡ (' + pyeong + '평)';
+  }
+
+  /* `도보 19분 · 자전거 5분` */
+  function kmapWalkBikeText(m) {
+    var walk = Math.max(1, Math.round(m / 66.7));
+    var bike = Math.max(1, Math.round(m / 250));
+    return '도보 ' + walk + '분 · 자전거 ' + bike + '분';
+  }
+
+  function kmapHintText(mode, n) {
+    if (mode === 'distance') return n === 0 ? '지도를 눌러 점을 찍으세요' : '다음 점을 눌러 주세요';
+    if (n === 0) return '지도를 눌러 세 점 이상 찍으세요';
+    if (n === 1) return '두 점 더 눌러 주세요';
+    return n === 2 ? '한 점 더 눌러 주세요' : '다음 점을 눌러 주세요';
+  }
+
+  /* 찍은 점·선·면·결과 말풍선을 모두 지웁니다. */
+  function kmapMeasureWipe() {
+    function off(o) { if (o && o.setMap) { try { o.setMap(null); } catch (e) {} } }
+    off(kmapMeasureEls.shape);
+    off(kmapMeasureEls.guide);
+    off(kmapMeasureEls.guideBack);
+    for (var i = 0; i < kmapMeasureEls.dots.length; i += 1) off(kmapMeasureEls.dots[i]);
+    off(kmapMeasureEls.tip);
+    off(kmapMeasureEls.bubble);
+    kmapMeasureEls = { shape: null, guide: null, guideBack: null, dots: [], tip: null, tipNode: null, bubble: null };
+    mapState.points = [];
+    mapState.measured = false;
+    mapState.finished = false;
+    mapState.lastClick = 0;
+    mapState.cursor = null;
+    mapState.moveAt = 0;
+    var val = document.getElementById('mapMeasureVal');
+    if (val) val.textContent = '';
+  }
+
+  function kmapSyncMeasurePanel() {
+    var panel = document.getElementById('mapMeasure');
+    if (!panel) return;
+    panel.hidden = !mapState.tool || !!mapState.measured;
+  }
+
+  /* 지금까지 찍은 점으로 선·면을 그리고, 손가락·마우스 자리까지 미리 이어 봅니다. */
+  function kmapMeasurePaint(cursor) {
+    var map = mapState.map, maps = mapState.maps;
+    if (!map || !maps) return;
+    var mode = mapState.tool;
+    var pts = mapState.points;
+    if (!mode) return;
+
+    if (pts.length >= 2) {
+      if (!kmapMeasureEls.shape) {
+        if (mode === 'distance') {
+          kmapMeasureEls.shape = new maps.Polyline({
+            path: pts, strokeWeight: 5, strokeColor: '#e11d48', strokeOpacity: 0.95, strokeStyle: 'solid', zIndex: 1200
+          });
+        } else {
+          kmapMeasureEls.shape = new maps.Polygon({
+            path: pts, strokeWeight: 3, strokeColor: '#0b57d0', strokeOpacity: 0.9, fillColor: '#3b82f6', fillOpacity: 0.16, zIndex: 1200
+          });
+        }
+        kmapMeasureEls.shape.setMap(map);
+      } else if (kmapMeasureEls.shape.setPath) {
+        kmapMeasureEls.shape.setPath(pts);
+      }
+    }
+
+    var last = pts[pts.length - 1];
+    if (last && cursor && !mapState.finished) {
+      if (!kmapMeasureEls.guide) {
+        kmapMeasureEls.guide = new maps.Polyline({
+          path: [last, cursor], strokeWeight: 3,
+          strokeColor: mode === 'distance' ? '#e11d48' : '#0b57d0',
+          strokeOpacity: 0.62, strokeStyle: 'dashed', zIndex: 1150
+        });
+        kmapMeasureEls.guide.setMap(map);
+      } else {
+        kmapMeasureEls.guide.setPath([last, cursor]);
+      }
+      if (mode === 'area' && pts.length >= 2) {
+        var first = pts[0];
+        if (!kmapMeasureEls.guideBack) {
+          kmapMeasureEls.guideBack = new maps.Polyline({
+            path: [cursor, first], strokeWeight: 3, strokeColor: '#0b57d0', strokeOpacity: 0.34, strokeStyle: 'dashed', zIndex: 1140
+          });
+          kmapMeasureEls.guideBack.setMap(map);
+        } else {
+          kmapMeasureEls.guideBack.setPath([cursor, first]);
+        }
+      }
+    }
+  }
+
+  /* 재는 중 값 — 커서 옆 말풍선과 아래 안내 판의 숫자를 함께 맞춥니다. */
+  function kmapMeasureRead(cursor) {
+    var map = mapState.map, maps = mapState.maps;
+    var mode = mapState.tool;
+    var pts = mapState.points;
+    if (!map || !maps || !mode || mapState.finished) return;
+
+    var live = cursor && pts.length ? pts.concat([cursor]) : pts;
+    var value = 0;
+    var text = '';
+    if (mode === 'distance' && live.length >= 2) value = kmapPathMeters(live);
+    if (mode === 'area' && live.length >= 3) value = kmapPolygonMeters2(live);
+    if (value >= 1) text = mode === 'distance' ? kmapDistText(value) : kmapAreaText(value);
+
+    var val = document.getElementById('mapMeasureVal');
+    if (val) val.textContent = text || kmapHintText(mode, pts.length);
+
+    if (!pts.length || !cursor || !text) {
+      if (kmapMeasureEls.tip) { try { kmapMeasureEls.tip.setMap(null); } catch (e) {} }
+      kmapMeasureEls.tip = null;
+      kmapMeasureEls.tipNode = null;
+      return;
+    }
+    if (!kmapMeasureEls.tip) {
+      var node = kmapEl('span', 'kmap-tip', text || '…');
+      kmapMeasureEls.tipNode = node;
+      kmapMeasureEls.tip = new maps.CustomOverlay({
+        position: cursor, content: node, xAnchor: 0.5, yAnchor: 1.5, zIndex: 1400, clickable: false
+      });
+      kmapMeasureEls.tip.setMap(map);
+    } else {
+      kmapMeasureEls.tip.setPosition(cursor);
+      if (kmapMeasureEls.tipNode) kmapMeasureEls.tipNode.textContent = text || '…';
+    }
+  }
+
+  /* 지도를 누를 때마다 꼭짓점을 하나씩 찍습니다. */
+  function kmapMeasureAdd(at) {
+    var map = mapState.map, maps = mapState.maps;
+    if (!map || !maps || !mapState.tool) return;
+    if (mapState.finished) kmapMeasureWipe();
+    var dot = new maps.CustomOverlay({
+      position: at,
+      content: kmapEl('i', mapState.tool === 'distance' ? 'kmap-mdot is-dist' : 'kmap-mdot'),
+      xAnchor: 0.5, yAnchor: 0.5, zIndex: 1300, clickable: false
+    });
+    dot.setMap(map);
+    kmapMeasureEls.dots.push(dot);
+    mapState.points = mapState.points.concat([at]);
+    kmapMeasurePaint(mapState.cursor);
+    kmapMeasureRead(mapState.cursor);
+    kmapSyncMeasurePanel();
+  }
+
+  /* 재기를 확정하고 총 거리·면적 말풍선을 답니다. */
+  function kmapMeasureEnd() {
+    var map = mapState.map, maps = mapState.maps;
+    var mode = mapState.tool;
+    if (!map || !maps || !mode || mapState.finished) return;
+    var pts = mapState.points;
+    var need = mode === 'distance' ? 2 : 3;
+    if (pts.length < need) {
+      if (pts.length) toast(mode === 'distance' ? '점을 두 곳 이상 찍어 주세요' : '점을 세 곳 이상 찍어 주세요');
+      return;
+    }
+
+    mapState.finished = true;
+    if (kmapMeasureEls.guide) { try { kmapMeasureEls.guide.setMap(null); } catch (e) {} }
+    if (kmapMeasureEls.guideBack) { try { kmapMeasureEls.guideBack.setMap(null); } catch (e) {} }
+    kmapMeasureEls.guide = null;
+    kmapMeasureEls.guideBack = null;
+    if (kmapMeasureEls.tip) { try { kmapMeasureEls.tip.setMap(null); } catch (e) {} }
+    kmapMeasureEls.tip = null;
+    kmapMeasureEls.tipNode = null;
+    try { map.setOptions({ disableDoubleClickZoom: true }); } catch (e) {}
+
+    var total = mode === 'distance' ? kmapPathMeters(pts) : kmapPolygonMeters2(pts);
+
+    var node = kmapEl('div', 'kmap-mbub');
+    node.appendChild(kmapEl('em', '', mode === 'distance' ? '총 거리' : '면적'));
+    node.appendChild(kmapEl('b', '', mode === 'distance' ? kmapDistText(total) : kmapAreaText(total)));
+    node.appendChild(kmapEl('span', '', mode === 'distance' ? kmapWalkBikeText(total) : '둘레 ' + kmapDistText(kmapPathMeters(pts.concat([pts[0]])))));
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'kmap-mbub-x';
+    close.title = '지우기';
+    close.setAttribute('aria-label', '측정 지우기');
+    close.textContent = '×';
+    close.addEventListener('click', function (event) {
+      event.stopPropagation();
+      kmapSetTool(null);
+    });
+    node.appendChild(close);
+
+    var pos;
+    if (mode === 'distance') pos = kmapMidOfPath(pts);
+    else { var c = kmapCenterOf(pts); pos = new maps.LatLng(c.lat, c.lng); }
+    var overlay = new maps.CustomOverlay({
+      position: pos, content: node, xAnchor: 0.5, yAnchor: 0, zIndex: 1500, clickable: true
+    });
+    overlay.setMap(map);
+    kmapMeasureEls.bubble = overlay;
+
+    mapState.measured = true;
+    kmapSyncMeasurePanel();
+    toast(mode === 'distance' ? '총 거리 ' + kmapDistText(total) : '면적 ' + kmapAreaText(total));
+  }
+
+  function kmapUnbindMeasure() {
+    var map = mapState.map, maps = mapState.maps;
+    if (map && maps && maps.event && mapState.measureListeners.length) {
+      mapState.measureListeners.forEach(function (t) {
+        try { maps.event.removeListener(map, t[0], t[1]); } catch (e) {}
+      });
+    }
+    mapState.measureListeners = [];
+  }
+
+  function kmapBindMeasure() {
+    var map = mapState.map, maps = mapState.maps;
+    if (!map || !maps || !maps.event || mapState.measureListeners.length) return;
+    var onClick = function (event) {
+      var at = event && event.latLng;
+      if (!at) return;
+      var now = Date.now();
+      if (now - mapState.lastClick < 340) { mapState.lastClick = 0; kmapMeasureEnd(); return; }
+      mapState.lastClick = now;
+      kmapMeasureAdd(at);
+    };
+    var onMove = function (event) {
+      var at = event && event.latLng;
+      if (!at) return;
+      mapState.cursor = at;
+      var now = Date.now();
+      if (now - mapState.moveAt < 40) return;
+      mapState.moveAt = now;
+      kmapMeasurePaint(at);
+      kmapMeasureRead(at);
+    };
+    var onRight = function () { kmapMeasureEnd(); };
+    var onDouble = function () { kmapMeasureEnd(); };
+    var types = [['click', onClick], ['mousemove', onMove], ['rightclick', onRight], ['dblclick', onDouble]];
+    types.forEach(function (t) {
+      maps.event.addListener(map, t[0], t[1]);
+      mapState.measureListeners.push(t);
+    });
+  }
+
+  function kmapSetTool(tool) {
+    if (tool && mapState.tool === tool) tool = null;
+    tool = tool || null;
+    mapState.tool = tool;
+    kmapMeasureWipe();
+    kmapUnbindMeasure();
+    var screen = document.getElementById('mapScreen');
+    if (screen) screen.classList.toggle('is-measuring', !!tool);
+    var map = mapState.map;
+    if (map && map.setOptions) {
+      try { map.setOptions({ disableDoubleClickZoom: !!tool }); } catch (e) {}
+    }
+    if (tool) {
+      if (state.mapSel) { state.mapSel = null; renderMapCard(null); updateMapOverlays(mapPins()); }
+      kmapBindMeasure();
+    }
+    var lab = document.getElementById('mapMeasureLab');
+    var val = document.getElementById('mapMeasureVal');
+    if (lab) { lab.textContent = tool === 'area' ? '면적' : '거리'; lab.className = tool === 'distance' ? 'is-dist' : ''; }
+    if (val) val.textContent = tool ? kmapHintText(tool, 0) : '';
+    kmapSyncMeasurePanel();
+    kmapSyncToolButtons();
+    renderMapSupply();
+  }
+
+  function kmapSyncToolButtons() {
+    var btns = document.querySelectorAll('[data-kmap-tool]');
+    for (var i = 0; i < btns.length; i += 1) {
+      var b = btns[i];
+      var name = b.getAttribute('data-kmap-tool');
+      var on = false;
+      if (name === 'distance') on = mapState.tool === 'distance';
+      else if (name === 'area') on = mapState.tool === 'area';
+      else if (name === 'district') on = !!mapState.district;
+      else if (name === 'hide') on = !!mapState.hidden;
+      else if (name === 'supply') on = !!mapState.supply;
+      b.classList.toggle('is-on', on);
+      b.classList.toggle('is-dist', name === 'distance' && on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  function kmapToolClick(name) {
+    if (name === 'distance' || name === 'area') { kmapSetTool(name); return; }
+    if (name === 'district') { kmapToggleDistrict(); return; }
+    if (name === 'hide') { kmapToggleHide(); return; }
+    if (name === 'supply') { kmapToggleSupply(); return; }
+  }
+
+  /* 지적편집도 — 카카오가 지도 위에 겹쳐 보여 주는 지도 종류를 켜고 끕니다. */
+  function kmapApplyDistrict() {
+    var map = mapState.map, maps = mapState.maps;
+    if (!map || !maps) return;
+    var id = maps.MapTypeId && maps.MapTypeId.USE_DISTRICT;
+    if (!id) return;
+    try {
+      if (mapState.district) map.addOverlayMapTypeId(id);
+      else map.removeOverlayMapTypeId(id);
+    } catch (e) {}
+  }
+
+  function kmapToggleDistrict() {
+    mapState.district = !mapState.district;
+    kmapApplyDistrict();
+    kmapSyncToolButtons();
+    toast(mapState.district ? '지적편집도를 켰습니다' : '지적편집도를 껐습니다');
+  }
+
+  /* 현장 핀 숨김 — 켜면 지금 그려 둔 핀을 걷고, 끄면 그 자리에서 다시 그립니다. */
+  function kmapToggleHide() {
+    mapState.hidden = !mapState.hidden;
+    if (mapState.hidden) { state.mapSel = null; renderMapCard(null); }
+    updateMapOverlays(mapPins());
+    kmapSyncToolButtons();
+    renderMapSupply();
+    toast(mapState.hidden ? '현장 핀을 숨겼습니다' : '현장 핀을 다시 표시합니다');
+  }
+
+  /* 확대·축소 (카카오 기본 컨트롤 대신 오실 스타일 버튼) */
+  function kmapZoom(delta) {
+    var map = mapState.map;
+    if (!map || !mapState.ready) return;
+    try {
+      var lv = map.getLevel();
+      var next = Math.max(1, Math.min(14, lv + delta));
+      if (next !== lv) map.setLevel(next);
+    } catch (e) {}
+  }
+
+  /* ----- 입주물량 요약 카드 (osil.kr 입주물량 스냅샷을 담아 두고 지도 범위에 맞춰 보여 줌) ----- */
+
+  function kmapSidoSlug(name) {
+    var map = {
+      '서울': 'seoul', '경기': 'gyeonggi', '인천': 'incheon', '부산': 'busan', '대구': 'daegu',
+      '광주전남': 'gwangju-jeonnam', '대전': 'daejeon', '울산': 'ulsan', '세종': 'sejong',
+      '강원': 'gangwon', '충북': 'chungbuk', '충남': 'chungnam', '전북': 'jeonbuk',
+      '경북': 'gyeongbuk', '경남': 'gyeongnam', '제주': 'jeju'
+    };
+    return map[name] || '';
+  }
+
+  function kmapNearestGu(lat, lng) {
+    var S = KMAP_SUPPLY;
+    if (!S || !S.guMeta) return null;
+    var cos = Math.cos(lat * Math.PI / 180);
+    var best = null, bestD = Infinity;
+    for (var code in S.guMeta) {
+      if (!Object.prototype.hasOwnProperty.call(S.guMeta, code)) continue;
+      var m = S.guMeta[code];
+      var dla = m[2] - lat;
+      var dln = (m[3] - lng) * cos;
+      var d = dla * dla + dln * dln;
+      if (d < bestD) { bestD = d; best = { g: code, name: m[0], sido: m[1], d: Math.sqrt(d) }; }
+    }
+    return best;
+  }
+
+  function kmapSupplyScope() {
+    var S = KMAP_SUPPLY;
+    if (!S) return null;
+    var years = S.years;
+    var zero = function () { return { h: 0, n: 0, y: years.map(function () { return 0; }) }; };
+    var site = state.mapSel ? findSite(state.mapSel) : null;
+    var map = mapState.map;
+    var center = (mapState.ready && map && map.getCenter) ? map.getCenter() : null;
+    var level = (mapState.ready && map && map.getLevel) ? map.getLevel() : 99;
+    var near = center ? kmapNearestGu(center.getLat(), center.getLng()) : null;
+    var pick = null;
+
+    if (site) {
+      var siteCode = site.osilCode || (site.osil && site.osil.code) || '';
+      if (siteCode && S.gu[siteCode] && S.guMeta[siteCode]) pick = { kind: 'gu', key: siteCode };
+      else {
+        var siteSlug = kmapSidoSlug(site.region);
+        if (siteSlug && S.sido[siteSlug]) pick = { kind: 'sido', key: siteSlug };
+      }
+    } else if (state.region && state.region !== '전국') {
+      if (near && level <= 7 && near.d <= 0.06) pick = { kind: 'gu', key: near.g };
+      else {
+        var regSlug = kmapSidoSlug(state.region);
+        if (regSlug && S.sido[regSlug]) pick = { kind: 'sido', key: regSlug };
+      }
+    } else if (near && level <= 7 && near.d <= 0.06) {
+      pick = { kind: 'gu', key: near.g };
+    }
+    if (!pick) pick = { kind: 'nation' };
+
+    var stat = zero();
+    var title = '전국 입주 예정';
+    var href = 'https://osil.kr/supply';
+    var demand = S.demand.nation || 0;
+    if (pick.kind === 'gu') {
+      var meta = S.guMeta[pick.key] || ['', 'seoul'];
+      var smeta = (S.sidoMeta && S.sidoMeta[meta[1]]) || [];
+      stat = S.gu[pick.key] || zero();
+      title = (smeta[0] ? smeta[0] + ' ' : '') + meta[0] + ' 입주 예정';
+      href = 'https://osil.kr/supply?r=' + encodeURIComponent(pick.key);
+      demand = (S.demand.gu && S.demand.gu[pick.key]) || 0;
+    } else if (pick.kind === 'sido') {
+      var sd = (S.sidoMeta && S.sidoMeta[pick.key]) || [];
+      stat = S.sido[pick.key] || zero();
+      title = (sd[0] || '') + ' 입주 예정';
+      href = 'https://osil.kr/supply?r=' + encodeURIComponent(pick.key);
+      demand = (S.demand.sido && S.demand.sido[pick.key]) || 0;
+    }
+
+    var a = 0, b = years.length - 1, i;
+    while (a <= b && !stat.y[a]) a += 1;
+    while (b >= a && !stat.y[b]) b -= 1;
+    var bars = [];
+    if (a <= b) {
+      for (i = a; i <= b; i += 1) bars.push({ y: years[i], v: stat.y[i] });
+    }
+    var max = 0, sum = 0;
+    for (i = 0; i < bars.length; i += 1) { if (bars[i].v > max) max = bars[i].v; sum += bars[i].v; }
+    var scaleMax = Math.max(max, demand, 1);
+    var avgSupply = bars.length ? Math.round(sum / bars.length) : 0;
+    var status = null;
+    if (demand > 0 && bars.length) status = avgSupply < demand * 0.85 ? 'short' : (avgSupply > demand * 1.15 ? 'over' : 'fit');
+    var ratePct = String(Number(((S.demand.rate || 0) * 100).toFixed(2)));
+    var range = bars.length > 1 ? bars[0].y + '–' + bars[bars.length - 1].y : (bars[0] ? bars[0].y : '');
+    return { title: title, href: href, h: stat.h, n: stat.n, bars: bars, max: max, scaleMax: scaleMax, demand: demand, avgSupply: avgSupply, status: status, ratePct: ratePct, range: range };
+  }
+
+  function kmapSupplyHTML(sc) {
+    var fmt = function (v) { return Number(v || 0).toLocaleString('ko-KR'); };
+    var html = '<div class="kmap-supply-head">' +
+      '<span class="kmap-supply-chip">입주물량</span>' +
+      '<b class="kmap-supply-title">' + esc(sc.title) + '</b>' +
+      (sc.range ? '<span class="kmap-supply-range">' + esc(sc.range) + '</span>' : '') +
+      '<button type="button" class="kmap-supply-close" data-kmap-supply-close="1" aria-label="입주물량 닫기" title="입주물량 닫기">✕</button>' +
+      '</div>';
+    if (sc.n > 0) {
+      html += '<div class="kmap-supply-summary"><p class="kmap-supply-total"><strong>' + fmt(sc.h) + '</strong>세대 · ' + fmt(sc.n) + '단지</p>';
+      if (sc.status) {
+        html += '<span class="kmap-supply-pill is-' + sc.status + '">적정수요 연 ' + fmt(sc.demand) + ' · ' + (sc.status === 'short' ? '부족' : sc.status === 'over' ? '과잉' : '적정') + '</span>';
+      }
+      html += '</div>';
+      if (sc.demand > 0) html += '<div class="kmap-supply-key"><i aria-hidden="true"></i>적정수요 ' + fmt(sc.demand) + '</div>';
+      if (sc.bars.length) {
+        var aria = sc.title + ' 연도별 입주물량: ' + sc.bars.map(function (b) { return b.y + '년 ' + fmt(b.v) + '세대'; }).join(', ') +
+          (sc.demand > 0 ? ', 적정수요 연 ' + fmt(sc.demand) + '세대' : '');
+        html += '<div class="kmap-supply-bars" role="img" aria-label="' + esc(aria) + '">';
+        if (sc.demand > 0) html += '<span class="kmap-supply-demand" style="bottom:' + Math.round((sc.demand / sc.scaleMax) * 58) + 'px"></span>';
+        sc.bars.forEach(function (b) {
+          var hp = Math.max(4, Math.round((b.v / sc.scaleMax) * 58));
+          html += '<div class="kmap-supply-col' + (b.v === sc.max ? ' is-max' : '') + '"><span class="kmap-supply-v">' + fmt(b.v) + '</span><span class="kmap-supply-bar" style="height:' + hp + 'px"></span></div>';
+        });
+        html += '</div><div class="kmap-supply-yrow" aria-hidden="true">' + sc.bars.map(function (b) { return '<span>' + esc(b.y) + '</span>'; }).join('') + '</div>';
+      } else {
+        html += '<p class="kmap-supply-empty">입주 예정 단지가 없어요.</p>';
+      }
+    } else {
+      html += '<p class="kmap-supply-empty">입주 예정 단지가 없어요.</p>';
+    }
+    html += '<div class="kmap-supply-foot"><a class="kmap-supply-more" href="' + esc(sc.href) + '" target="_blank" rel="noopener">입주물량 자세히 보기 →</a>' +
+      (sc.n > 0 && sc.demand > 0 ? '<span class="kmap-supply-note">오실 · 행안부 인구×' + esc(sc.ratePct) + '%</span>' : '') +
+      '</div>';
+    return html;
+  }
+
+  function renderMapSupply() {
+    var card = document.getElementById('mapSupply');
+    if (!card) return;
+    var show = !!mapState.supply && !mapState.tool && !mapState.failed;
+    var sc = show ? kmapSupplyScope() : null;
+    if (!show || !sc) { card.hidden = true; card.innerHTML = ''; return; }
+    card.innerHTML = kmapSupplyHTML(sc);
+    card.hidden = false;
+  }
+
+  function kmapToggleSupply() {
+    mapState.supply = !mapState.supply;
+    kmapSyncToolButtons();
+    renderMapSupply();
+    toast(mapState.supply ? '입주물량을 켰습니다' : '입주물량을 껐습니다');
+  }
+
+  /* 지도가 준비되면 지적편집도·도구 상태·입주물량 카드를 지도에 다시 맞춥니다. */
+  function kmapOnMapReady() {
+    var map = mapState.map, maps = mapState.maps;
+    if (!map || !maps) return;
+    if (!mapState.idleBound && maps.event) {
+      mapState.idleBound = true;
+      maps.event.addListener(map, 'idle', function () { if (mapState.supply) renderMapSupply(); });
+    }
+    kmapApplyDistrict();
+    kmapSyncToolButtons();
+    if (mapState.tool && !mapState.measureListeners.length) kmapBindMeasure();
+    renderMapSupply();
+  }
+
 
   /* ---------------- tools ---------------- */
 
@@ -2525,6 +3109,7 @@
       if (mapScreen) mapScreen.hidden = false;
       renderMap();
     } else {
+      if (mapState.tool) kmapSetTool(null);
       if (mapScreen) mapScreen.hidden = true;
       document.body.classList.remove('map-open');
       if (view === 'recruit') renderRecruit();
@@ -2926,6 +3511,14 @@
     if ((el = t.closest('[data-map-home]'))) { setView('recruit'); return; }
     if ((el = t.closest('[data-map-back]'))) { mapBack(); return; }
     if ((el = t.closest('[data-map-pin]'))) { mapSelect(el.dataset.mapPin); return; }
+    if ((el = t.closest('[data-kmap-tool]'))) { kmapToolClick(el.dataset.kmapTool); return; }
+    if ((el = t.closest('[data-map-zoom]'))) { kmapZoom(el.dataset.mapZoom === 'in' ? -1 : 1); return; }
+    if ((el = t.closest('[data-map-measure]'))) {
+      var mm = el.dataset.mapMeasure;
+      if (mm === 'done') kmapMeasureEnd(); else kmapSetTool(null);
+      return;
+    }
+    if (t.closest('[data-kmap-supply-close]')) { kmapToggleSupply(); return; }
     if ((el = t.closest('[data-map-detail]'))) {
       var mdid = el.dataset.mapDetail;
       if (isPC()) openDetailModal(mdid); else openMobDetail(mdid);
@@ -2988,6 +3581,7 @@
   // 문서 위임 키보드 (카드 · 베스트 카드 · 하트)
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (state.view === 'map' && mapState.tool) { kmapSetTool(null); return; }
       var openNavPanel = $$('.regionnav-panel').filter(function (p) { return !p.hidden; });
       if (openNavPanel.length) { closeRegionNav(); return; }
       var openOvs = $$('.overlay.is-open');
