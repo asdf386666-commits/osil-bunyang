@@ -1299,6 +1299,25 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
   word-break: keep-all;
 }
 @media (prefers-color-scheme: dark) { .w-banner { background: #172a48; color: #a9c8ff; } }
+/* v50: 84㎡ 외 순수 오피스텔 기본 안내 배너 (1안 · 파란 정보 배너) */
+.w-banner.is-info {
+  background: #eff4ff;
+  color: #0c2c5f;
+  border: 1px solid #dbe4f5;
+}
+.w-banner.is-info .wb-line1 { display: block; font-weight: 800; }
+.w-banner.is-info .wb-line2 {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  .w-banner.is-info { background: #172a48; color: #dbe8ff; border-color: #2b456f; }
+  .w-banner.is-info .wb-line2 { color: #a9bdd9; }
+}
 .w-label {
   display: flex;
   align-items: center;
