@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v51 · 헤더 로그인 | 회원가입 · 회원가입 모드)
+   분양라운지 — app (v52 · 회원가입 1안 이름·휴대폰·아이디·비번·확인 · 오실 지도 딥링크)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -161,9 +161,23 @@
 
   /** 아이디 규칙 — 영문 · 숫자 4~20자 */
   var AUTH_ID_RE = /^[A-Za-z0-9]{4,20}$/;
+  /** 휴대폰 번호 규칙 — 010은 11자리, 그 밖의 01x는 10~11자리 (하이픈은 입력 시 자동) */
+  var AUTH_PHONE_RE = /^01(?:0\d{8}|[1-9]\d{7,8})$/;
 
   /** 숫자만 남김 — v44 이전 휴대폰 번호(PIN) 계정 호환용 */
   function authNorm(v) { return String(v || '').replace(/[^\d]/g, ''); }
+  /** 휴대폰 번호 자동 하이픈 — 010-1234-5678 (11자리 3-4-4, 그 밖의 01x 10자리는 3-3-4) */
+  function formatAuthPhone(v) {
+    var d = String(v || '').replace(/[^\d]/g, '').slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.indexOf('010') === 0) {
+      if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+      return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    }
+    if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
   /** 아이디 비교·저장 키 — 대소문자 구분 없이 소문자로 */
   function authIdKey(v) { return String(v || '').trim().toLowerCase(); }
   function saveAuth() { writeJSON(KEY.auth, { users: authStore.users, session: session }); }
@@ -308,25 +322,72 @@
   }
   var OSIL_MAP_REGION = { '서울': 'seoul', '대구': 'daegu', '부산': 'busan', '대전': 'daejeon' };
   /*
-   * osil.kr/map 은 ?r= 시군구 5자리 코드를 주면 그 구·군 단지가 모두 보이게 확대해 연다. 없으면 시·도 slug로.
-   * v28: 현장에 대응하는 오실 단지가 있으면 &apt=단지코드(예: 27140|e편한세상동대구역센텀스퀘어)를 함께 넘겨
-   *      지도가 그 단지를 자동 선택·확대(단지 카드 열림)한 채로 뜨게 한다.
-   *      오실 지도에 아직 없는 현장(오피스텔·신규 분양 등)은 &lat=&lng=&z= 좌표로 같은 자리까지 확대만 한다.
+   * v52: osil.kr/map 딥링크 — https://osil.kr/map?r={시도 slug}&apt={단지명}&lat={위도}&lng={경도}&lv=5&area={59|84}
+   *   · r=시·도 slug(seoul·busan·daegu·daejeon) — 오실 지도가 그 시·도 자료를 연다.
+   *   · apt=단지명 — 오실 DB에 있으면 그 단지로 자동 선택·확대(단지 카드 열림), 없으면(오피스텔·신규 분양 등)
+   *     lat·lng 좌표로 확대만 이동한다. 현장의 o.apt('코드|이름')는 이름 부분만 넘긴다.
+   *   · area=비교 평형 밴드(59·84) — 현장은 비교 rowsLabel 기준, 비교 단지 행은 그 행의 전용면적 기준.
    */
+  function osilSidoSlug(site) {
+    if (!site) return '';
+    var slug = OSIL_MAP_REGION[site.region] || '';
+    if (!slug) {
+      var gu = String((site.osil && site.osil.code) || '');
+      var byCode = { '11': 'seoul', '26': 'busan', '27': 'daegu', '30': 'daejeon' };
+      if (/^\d{5}$/.test(gu)) slug = byCode[gu.slice(0, 2)] || '';
+    }
+    return slug;
+  }
+  /** 오실 지도 apt 값 — o.apt가 '코드|이름'이면 이름만, 없으면 현장명 */
+  function osilAptName(site) {
+    var o = (site && site.osil) || {};
+    var apt = String(o.apt || '').trim();
+    if (apt) return apt.indexOf('|') > -1 ? apt.slice(apt.indexOf('|') + 1).trim() : apt;
+    return String((site && site.name) || '').trim();
+  }
+  /** 전용면적 문자열을 오실 지도 평형 밴드(59 | 84)로 — 없으면 빈 문자열 */
+  function osilAreaBand(v) {
+    var sqm = marketAreaSqm(v);
+    if (sqm === null) return '';
+    if (sqm < 70) return '59';
+    if (sqm < 105) return '84';
+    return '';
+  }
+  /** 현장의 비교 평형 밴드 — 비교 rowsLabel(예: 84㎡·59㎡) 우선, 없으면 평균·전용면적 */
+  function osilSiteAreaBand(site) {
+    var m = (site && site.osil && site.osil.market) || null;
+    if (!m) return '';
+    var band = osilAreaBand(m.rowsLabel);
+    if (!band) band = osilAreaBand(m.nearbySub);
+    if (!band) band = osilAreaBand(m.area);
+    return band;
+  }
+  /** 현장 '○○구 실거래 지도로 보기 →' — r·apt·lat·lng·lv=5·area를 함께 넘겨 바로 그 현장 위치로 확대 */
   function osilMapUrl(site) {
     var o = (site && site.osil) || {};
-    var gu = o.code ? String(o.code) : '';
     var parts = [];
-    if (/^\d{5}$/.test(gu)) parts.push('r=' + gu);
-    else {
-      var region = site && OSIL_MAP_REGION[site.region];
-      if (region) parts.push('r=' + region);
+    var sido = osilSidoSlug(site);
+    if (sido) parts.push('r=' + sido);
+    var apt = osilAptName(site);
+    if (apt) parts.push('apt=' + encodeURIComponent(apt));
+    if (typeof o.lat === 'number' && typeof o.lng === 'number') {
+      parts.push('lat=' + o.lat, 'lng=' + o.lng);
     }
-    if (o.apt) parts.push('apt=' + encodeURIComponent(o.apt));
-    else if (typeof o.lat === 'number' && typeof o.lng === 'number') {
-      parts.push('lat=' + o.lat, 'lng=' + o.lng, 'z=' + (o.z || 5));
-    }
+    parts.push('lv=5');
+    var area = osilSiteAreaBand(site);
+    if (area) parts.push('area=' + area);
     return 'https://osil.kr/map' + (parts.length ? '?' + parts.join('&') : '');
+  }
+  /** 비교 단지 행 클릭 — https://osil.kr/map?r={시도}&apt={단지명}&lv=5&area={59|84} */
+  function osilRowUrl(site, row) {
+    var parts = [];
+    var sido = osilSidoSlug(site);
+    if (sido) parts.push('r=' + sido);
+    parts.push('apt=' + encodeURIComponent(String((row && row.name) || '').trim()));
+    parts.push('lv=5');
+    var area = osilAreaBand(row && row.area) || osilSiteAreaBand(site);
+    if (area) parts.push('area=' + area);
+    return 'https://osil.kr/map?' + parts.join('&');
   }
 
   /* ---------------- layout (PC / 모바일) ---------------- */
@@ -431,14 +492,19 @@
     $$('.overlay.is-open').forEach(closeOverlay);
   }
 
-  /* ---------------- auth UI (역할 탭 없는 아이디 + 비밀번호 · v46) ---------------- */
+  /* ---------------- auth UI (로그인: 아이디 + 비밀번호 · 회원가입 1안: 이름·휴대폰·아이디·비밀번호·확인 · v52) ---------------- */
 
   var authOverlay = document.getElementById('authOverlay');
+  var authSheet = authOverlay ? authOverlay.querySelector('.sheet-auth') : null;
   var authBusy = false;
+  var authNameInput = document.getElementById('signupName');
+  var authPhoneInput = document.getElementById('signupPhone');
   var authIdInput = document.getElementById('loginId');
   var authPwInput = document.getElementById('loginPw');
   var authPwWrap = document.getElementById('authPwWrap');
   var authPwToggle = document.getElementById('authPwToggle');
+  var authPwConfirmInput = document.getElementById('signupPwConfirm');
+  var authIdHint = document.getElementById('idHint');
   var authPwHint = document.getElementById('pwHint');
   var authSubmit = document.getElementById('authSubmit');
   var authSub = document.getElementById('authSub');
@@ -451,6 +517,20 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
+  function markAuthInvalid(input, on) {
+    if (!input) return;
+    input.classList.toggle('is-invalid', !!on);
+    if (on) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  function clearAuthInvalid() {
+    [authNameInput, authPhoneInput, authIdInput, authPwInput, authPwConfirmInput].forEach(function (el) { markAuthInvalid(el, false); });
+  }
+  function clearSignupFields() {
+    if (authNameInput) authNameInput.value = '';
+    if (authPhoneInput) authPhoneInput.value = '';
+    if (authPwConfirmInput) authPwConfirmInput.value = '';
+  }
   /** 비밀번호 보기/숨기기 눈 아이콘 토글 */
   function setPwVisible(on) {
     if (authPwInput) authPwInput.type = on ? 'text' : 'password';
@@ -460,7 +540,7 @@
       authPwToggle.setAttribute('title', on ? '비밀번호 숨기기' : '비밀번호 보기');
     }
   }
-  /** 로그인 / 회원가입 모드에 맞춰 탭·버튼·안내 문구를 바꾼다 (v51) */
+  /** 로그인 / 회원가입 모드에 맞춰 탭·버튼·필드·안내 문구를 바꾼다 (v52 — 회원가입 1안 5개 필드) */
   function setAuthMode(mode) {
     authMode = mode === 'signup' ? 'signup' : 'login';
     var signup = authMode === 'signup';
@@ -469,12 +549,15 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    $$('[data-auth-signup-only]').forEach(function (el) { el.hidden = !signup; });
+    if (authSheet) authSheet.classList.toggle('is-signup', signup);
     if (authSubmit) authSubmit.textContent = signup ? '회원가입' : '시작하기';
     if (authPwInput) {
       authPwInput.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
       authPwInput.setAttribute('placeholder', signup ? '사용할 비밀번호 (6자 이상)' : '비밀번호 입력 (6자 이상)');
     }
-    if (authSub) authSub.textContent = signup ? '새 아이디로 간편하게 가입해요' : '오실 실거래 연동 상담사 라운지';
+    if (authNameInput) authNameInput.setAttribute('autocomplete', 'name');
+    if (authSub) authSub.textContent = signup ? '간편하게 가입하고 현장을 관리해요' : '오실 실거래 연동 상담사 라운지';
     if (authResetRow) authResetRow.hidden = signup;
     refreshAuthIdState();
   }
@@ -485,24 +568,39 @@
     var user = AUTH_ID_RE.test(rawId) ? findAuthUserById(authIdKey(rawId)) : null;
     var hasPassword = !!(user && (user.pwHash || user.pinHash));
     if (authMode === 'signup') {
-      authPwHint.textContent = hasPassword ? '이미 가입된 아이디' : '비밀번호 6자 이상';
+      if (authIdHint) {
+        authIdHint.textContent = hasPassword ? '이미 가입된 아이디' : '필수';
+        authIdHint.hidden = false;
+        authIdHint.classList.toggle('is-bad', hasPassword);
+      }
+      authPwHint.textContent = '6자 이상';
       return;
     }
+    if (authIdHint) authIdHint.hidden = true;
     authPwHint.textContent = hasPassword ? '기존 아이디 · 비밀번호 입력' : '처음이시면 자동 가입';
+  }
+  function focusAuthFirst() {
+    var first = authMode === 'signup' && authNameInput ? authNameInput : authIdInput;
+    if (first) { try { first.focus(); } catch (e) {} }
   }
   function openAuthModal(mode) {
     if (!authOverlay) return;
     closeRegionNav();
     showAuthErr('loginErr', '');
+    clearAuthInvalid();
     if (authIdInput) authIdInput.value = '';
     if (authPwInput) authPwInput.value = '';
+    clearSignupFields();
     setPwVisible(false);
     setAuthMode(mode === 'signup' ? 'signup' : 'login');
     openOverlay(authOverlay);
-    /* v46: 모달을 열면 초기 포커스는 아이디 칸 */
-    if (authIdInput) { try { authIdInput.focus(); } catch (e) {} }
+    var card = authOverlay.querySelector('.auth-card');
+    if (card) card.scrollTop = 0;
+    /* v52: 회원가입은 이름 칸, 로그인은 아이디 칸에 초기 포커스 */
+    focusAuthFirst();
     setTimeout(function () {
-      if (authIdInput && document.activeElement !== authIdInput) { try { authIdInput.focus(); } catch (e) {} }
+      var f = authMode === 'signup' ? authNameInput : authIdInput;
+      if (f && document.activeElement !== f) { try { f.focus(); } catch (e) {} }
     }, 40);
   }
   function updateAuthUI() {
@@ -536,23 +634,45 @@
   function doIdLogin() {
     if (!authIdInput || !authPwInput || authBusy) return;
     showAuthErr('loginErr', '');
+    clearAuthInvalid();
+    var signupMode = authMode === 'signup';
+    var rawName = '', rawPhone = '', pwConfirm = '';
+    if (signupMode) {
+      rawName = String(authNameInput ? authNameInput.value : '').trim();
+      if (!rawName) { showAuthErr('loginErr', '이름을 입력해 주세요.'); markAuthInvalid(authNameInput, true); if (authNameInput) authNameInput.focus(); return; }
+      if (rawName.length > 20) { showAuthErr('loginErr', '이름은 20자 이내로 입력해 주세요.'); markAuthInvalid(authNameInput, true); if (authNameInput) authNameInput.focus(); return; }
+      rawPhone = String(authPhoneInput ? authPhoneInput.value : '').trim();
+      if (!authNorm(rawPhone)) { showAuthErr('loginErr', '휴대폰 번호를 입력해 주세요.'); markAuthInvalid(authPhoneInput, true); if (authPhoneInput) authPhoneInput.focus(); return; }
+      if (!AUTH_PHONE_RE.test(authNorm(rawPhone))) {
+        showAuthErr('loginErr', '휴대폰 번호를 010-1234-5678 형식으로 입력해 주세요.'); markAuthInvalid(authPhoneInput, true); if (authPhoneInput) authPhoneInput.focus(); return;
+      }
+    }
     var rawId = String(authIdInput.value || '').trim();
-    if (!rawId) { showAuthErr('loginErr', '아이디를 입력해 주세요.'); authIdInput.focus(); return; }
+    if (!rawId) { showAuthErr('loginErr', '아이디를 입력해 주세요.'); markAuthInvalid(authIdInput, true); authIdInput.focus(); return; }
     if (!AUTH_ID_RE.test(rawId)) {
-      showAuthErr('loginErr', '아이디는 영문·숫자 4~20자로 입력해 주세요.'); authIdInput.focus(); return;
+      showAuthErr('loginErr', '아이디는 영문·숫자 4~20자로 입력해 주세요.'); markAuthInvalid(authIdInput, true); authIdInput.focus(); return;
     }
     var pw = String(authPwInput.value || '');
     if (pw.length < 6) {
-      showAuthErr('loginErr', '비밀번호는 6자 이상 입력해 주세요.'); authPwInput.focus(); return;
+      showAuthErr('loginErr', '비밀번호는 6자 이상 입력해 주세요.'); markAuthInvalid(authPwInput, true); authPwInput.focus(); return;
+    }
+    if (signupMode) {
+      pwConfirm = String(authPwConfirmInput ? authPwConfirmInput.value : '');
+      if (!pwConfirm) {
+        showAuthErr('loginErr', '비밀번호 확인을 입력해 주세요.'); markAuthInvalid(authPwConfirmInput, true); if (authPwConfirmInput) authPwConfirmInput.focus(); return;
+      }
+      if (pwConfirm !== pw) {
+        showAuthErr('loginErr', '비밀번호가 일치하지 않아요. 다시 확인해 주세요.'); markAuthInvalid(authPwConfirmInput, true); if (authPwConfirmInput) authPwConfirmInput.focus(); return;
+      }
     }
     var idKey = authIdKey(rawId);
     var user = findAuthUserById(idKey);
     var hasPw = !!(user && user.pwHash);
     var legacyPin = !!(user && !user.pwHash && user.pinHash);
-    var signupMode = authMode === 'signup';
     /* v51: 회원가입 모드에서는 이미 가입된 아이디를 새로 덮어쓰지 않는다 */
     if (signupMode && (hasPw || legacyPin)) {
       showAuthErr('loginErr', '이미 가입된 아이디예요. 로그인 탭에서 로그인해 주세요.');
+      markAuthInvalid(authIdInput, true); authIdInput.focus();
       return;
     }
     authBusy = true;
@@ -575,6 +695,19 @@
         }
         user.userId = user.userId || authNorm(user.phone) || rawId;
         user.name = user.name || user.userId;
+      } else if (signupMode) {
+        /* v52 회원가입 1안 — 이름 · 휴대폰 번호 · 아이디 · 비밀번호(SHA-256 해시)를 이 브라우저에 저장 */
+        user = {
+          userId: rawId,
+          name: rawName,
+          phone: formatAuthPhone(rawPhone),
+          pwHash: hash,
+          role: 'agent',
+          method: 'idpw',
+          createdAt: now,
+          joinedAt: now
+        };
+        authStore.users.push(user);
       } else {
         /* 처음 보는 아이디 — 자동 가입 (이 브라우저에만 저장) */
         user = { userId: rawId, name: rawId, pwHash: hash, role: 'agent', method: 'idpw', createdAt: now, joinedAt: now };
@@ -590,6 +723,8 @@
       };
       authIdInput.value = '';
       authPwInput.value = '';
+      clearSignupFields();
+      clearAuthInvalid();
       setPwVisible(false);
       var welcome = signupMode
         ? ((session.name || rawId) + '님, 회원가입 완료!')
@@ -621,7 +756,7 @@
     delete user.pinHash;
     saveAuth();
     if (authPwInput) authPwInput.value = '';
-    if (authPwHint) authPwHint.textContent = '처음이시면 자동 가입';
+    refreshAuthIdState();
     toast('비밀번호를 초기화했어요. 새 비밀번호를 설정해 주세요.');
     if (authPwInput) authPwInput.focus();
   }
@@ -1215,17 +1350,18 @@
 
   /* ---------------- detail ---------------- */
 
-  function osilRowHtml(r) {
+  function osilRowHtml(site, r) {
     var price = r.kind === '월세' ? esc(r.price) : esc(r.price) + '원';
     var rate = (r.rate && r.rate !== '—') ? '고점대비 ' + esc(r.rate) : '';
     return '' +
-      '<div class="w-row">' +
+      '<a class="w-row" href="' + esc(osilRowUrl(site, r)) + '" target="_blank" rel="noopener" title="오실 실거래 지도에서 ' + esc(r.name) + ' 보기">' +
       '  <div class="w-row-main">' +
       '    <div class="w-name">' + esc(r.name) + (r.isNew ? ' <em class="bd-new">신고가</em>' : '') + '</div>' +
       '    <div class="w-meta">' + esc(r.kind) + ' · 전용 ' + esc(r.area) + ' · ' + esc(r.floor) + ' · ' + esc(r.date) + ' 계약 · ' + esc(r.dong) + '</div>' +
       '  </div>' +
       '  <div class="w-row-right"><div class="w-price">' + price + '</div>' + (rate ? '<div class="w-rate">' + rate + '</div>' : '') + '</div>' +
-      '</div>';
+      '  <span class="w-go" aria-hidden="true">→</span>' +
+      '</a>';
   }
 
   /** 순수 오피스텔(아파트가 아닌 오피스텔) 현장인지. 아파트·오피스텔 혼합 단지는 false. */
@@ -1273,7 +1409,7 @@
         '  </div>' +
         '</section>';
     }
-    var rows = (m.rows || []).map(osilRowHtml).join('');
+    var rows = (m.rows || []).map(function (r) { return osilRowHtml(s, r); }).join('');
     var priceCls = (m.price && m.price.length > 9) ? ' class="is-long"' : '';
     var banner = marketBannerHTML(s, m);
     return '' +
@@ -2335,15 +2471,41 @@
   // 로그인 (역할 탭 없는 아이디 + 비밀번호)
   var idLoginForm = document.getElementById('idLoginForm');
   if (idLoginForm) idLoginForm.addEventListener('submit', function (e) { e.preventDefault(); doIdLogin(); });
+  if (authNameInput) {
+    authNameInput.addEventListener('input', function () { showAuthErr('loginErr', ''); markAuthInvalid(authNameInput, false); });
+    authNameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (authPhoneInput) authPhoneInput.focus(); }
+    });
+  }
+  if (authPhoneInput) {
+    authPhoneInput.addEventListener('input', function () {
+      var formatted = formatAuthPhone(authPhoneInput.value);
+      if (authPhoneInput.value !== formatted) authPhoneInput.value = formatted;
+      showAuthErr('loginErr', ''); markAuthInvalid(authPhoneInput, false);
+    });
+    authPhoneInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (authIdInput) authIdInput.focus(); }
+    });
+  }
   if (authIdInput) {
-    authIdInput.addEventListener('input', function () { showAuthErr('loginErr', ''); refreshAuthIdState(); });
+    authIdInput.addEventListener('input', function () { showAuthErr('loginErr', ''); markAuthInvalid(authIdInput, false); refreshAuthIdState(); });
     authIdInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); if (authPwInput) authPwInput.focus(); }
     });
   }
   if (authPwInput) {
-    authPwInput.addEventListener('input', function () { showAuthErr('loginErr', ''); });
+    authPwInput.addEventListener('input', function () { showAuthErr('loginErr', ''); markAuthInvalid(authPwInput, false); });
     authPwInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (authMode === 'signup' && authPwConfirmInput) authPwConfirmInput.focus();
+        else doIdLogin();
+      }
+    });
+  }
+  if (authPwConfirmInput) {
+    authPwConfirmInput.addEventListener('input', function () { showAuthErr('loginErr', ''); markAuthInvalid(authPwConfirmInput, false); });
+    authPwConfirmInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); doIdLogin(); }
     });
   }
@@ -2401,7 +2563,8 @@
     if ((el = t.closest('[data-auth-mode]'))) {
       setAuthMode(el.dataset.authMode);
       showAuthErr('loginErr', '');
-      if (authIdInput) { try { authIdInput.focus(); } catch (err) {} }
+      clearAuthInvalid();
+      focusAuthFirst();
       return;
     }
     if ((el = t.closest('[data-auth-open]'))) { openAuthModal(el.dataset.authOpen); return; }

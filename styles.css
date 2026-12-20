@@ -1334,6 +1334,34 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
 .w-label-r { font-weight: 500; color: var(--quiet); font-size: 11px; }
 .w-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
 .w-row:first-of-type { border-top: 0; }
+/* v52: 비교 단지 행 → 오실 실거래 지도 새 탭 링크 */
+a.w-row {
+  align-items: center;
+  margin: 0 -6px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+a.w-row:hover, a.w-row:focus-visible { background: #f3f7ff; outline: 0; }
+a.w-row:hover .w-name, a.w-row:focus-visible .w-name { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+a.w-row:hover .w-go, a.w-row:focus-visible .w-go { color: var(--blue); transform: translateX(2px); }
+.w-go {
+  flex: none;
+  align-self: center;
+  color: #9aa7b8;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+@media (prefers-color-scheme: dark) {
+  a.w-row:hover, a.w-row:focus-visible { background: rgba(169, 200, 255, 0.08); }
+  a.w-row:hover .w-name, a.w-row:focus-visible .w-name,
+  a.w-row:hover .w-go, a.w-row:focus-visible .w-go { color: #a9c8ff; }
+}
 .w-row-main { flex: 1; min-width: 0; }
 .w-name {
   font-size: 13px;
@@ -2291,12 +2319,19 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
 }
 .auth-card {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 22px 20px 18px;
   background: #fff;
   text-align: left;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
-.auth-card .auth-close {
+.sheet-auth > .auth-close {
   position: absolute;
+  z-index: 2;
   right: 16px;
   top: 16px;
   width: 34px;
@@ -2311,7 +2346,23 @@ html[data-layout="mobile"] .auth-body { padding: 14px 16px calc(16px + env(safe-
   font-size: 15px;
   line-height: 1;
 }
-.auth-card .auth-close:hover { background: #e6ebf3; color: #0c2c5f; }
+.sheet-auth > .auth-close:hover { background: #e6ebf3; color: #0c2c5f; }
+
+/* 회원가입 1안(v52) — 5개 필드가 390×844에서도 한 화면에 들어오도록 살짝 조밀하게 */
+.sheet-auth.is-signup .auth-card { padding-top: 18px; padding-bottom: 14px; }
+.sheet-auth.is-signup .auth-head-row { margin-bottom: 12px; }
+.sheet-auth.is-signup .auth-tabs { margin-bottom: 12px; }
+.sheet-auth.is-signup .auth-field { margin-bottom: 10px; }
+.sheet-auth.is-signup .auth-card .auth-input { height: 46px; }
+.sheet-auth.is-signup .auth-secure { min-height: 34px; padding: 6px 10px; margin-top: 0; }
+.sheet-auth.is-signup .auth-start { height: 48px; margin-top: 10px; }
+
+.auth-card .auth-input.is-invalid {
+  border-color: #d64545;
+  background: #fff7f7;
+  box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.14);
+}
+.auth-pin-hint.is-bad { color: #d64545; }
 
 .auth-head-row {
   display: flex;
@@ -2502,6 +2553,10 @@ html[data-layout="mobile"] .sheet.sheet-auth {
 html[data-layout="mobile"] .auth-card {
   padding: 20px 18px calc(16px + env(safe-area-inset-bottom));
 }
+html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
+  padding-top: 16px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
 @media (max-width: 380px) {
   .auth-card { padding-left: 14px; padding-right: 14px; }
   .auth-label-row { flex-wrap: wrap; }
@@ -2514,8 +2569,8 @@ html[data-layout="mobile"] .auth-card {
   .auth-card { background: #12161c; }
   .auth-card .auth-title { color: #ffffff; }
   .auth-sub { color: #9fb0c7; }
-  .auth-card .auth-close { background: rgba(255, 255, 255, 0.08); color: #9fb0c7; }
-  .auth-card .auth-close:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+  .sheet-auth > .auth-close { background: rgba(255, 255, 255, 0.08); color: #9fb0c7; }
+  .sheet-auth > .auth-close:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
   .auth-card .auth-label { color: #e2e8f0; }
   .auth-pin-hint { color: #9fb0c7; }
   .auth-card .auth-input {
@@ -2525,6 +2580,8 @@ html[data-layout="mobile"] .auth-card {
   }
   .auth-card .auth-input::placeholder { color: #7f8ea3; }
   .auth-card .auth-input:focus { border-color: #e5be49; background: rgba(255, 255, 255, 0.1); }
+  .auth-card .auth-input.is-invalid { border-color: #ff8b8b; background: rgba(214, 69, 69, 0.16); }
+  .auth-pin-hint.is-bad { color: #ff9d9d; }
   .auth-pw-eye { color: #9fb0c7; }
   .auth-pw-eye:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
   .auth-secure { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: #9fb0c7; }
