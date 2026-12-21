@@ -851,7 +851,7 @@ html[data-layout="pc"] .best-meta {
   text-overflow: clip;
   min-height: 44px;
 }
-html[data-layout="pc"] .best-foot { margin-top: auto; padding-top: 16px; font-size: 15px; gap: 10px; }
+html[data-layout="pc"] .best-foot { margin-top: auto; padding-top: 16px; font-size: 15px; gap: 10px; row-gap: 8px; }
 html[data-layout="pc"] .best-foot .fee { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
 html[data-layout="pc"] .best-foot .tag { font-size: 14px; }
 html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
@@ -920,7 +920,9 @@ html[data-layout="mobile"] .best-strip.is-static[data-best-count="2"] .best-card
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* v66: 커진 시세대비 배지가 한 줄에 안 들어가면 다음 줄로 내려간다 */
   gap: 6px;
+  row-gap: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
   font-size: 12.5px;
@@ -928,26 +930,32 @@ html[data-layout="mobile"] .best-strip.is-static[data-best-count="2"] .best-card
 }
 .best-foot .fee { color: var(--blue); }
 @media (prefers-color-scheme: dark) { .best-foot .fee { color: #a9c8ff; } }
-.best-foot .fee, .best-foot .tag.mkt { flex: none; }
+.best-foot .fee { flex: none; }
 .best-foot .tag { color: var(--good); font-size: 11px; font-weight: 800; }
 .best-foot .tag.warm { color: #a67c0a; }
 /* v46: HOT 자리 — 분양가 vs 비교 실거래가 시세대비 배지 (1안 · 에메랄드) */
+/* v66: 배지 약 2배 확대 — 모바일 10px → 20px(좁은 카드에서는 두 줄로 자연스럽게 줄바꿈) */
 .best-foot .tag.mkt {
+  flex: 0 1 auto;
+  margin-left: auto;
+  max-width: 100%;
   display: inline-block;
-  padding: 2px 5px;
-  border-radius: 6px;
-  border: 1px solid #a7f3d0;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #a7f3d0;
   background: #ecfdf5;
   color: #047857;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.35;
-  white-space: nowrap;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
 }
 .best-foot .tag.mkt b { font-weight: 800; }
 .best-foot .tag.mkt.up { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
-html[data-layout="pc"] .best-foot .tag.mkt { font-size: 13px; padding: 3px 10px; border-radius: 8px; }
+/* v66: PC 13px → 25px (약 2배) · 한 줄 유지, 자리가 모자라면 best-foot flex-wrap 이 다음 줄로 내려준다 */
+html[data-layout="pc"] .best-foot .tag.mkt { flex: none; white-space: nowrap; font-size: 25px; padding: 5px 14px; border-radius: 11px; }
 @media (prefers-color-scheme: dark) {
   .best-foot .tag.mkt { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
   .best-foot .tag.mkt.up { border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.14); color: #fda4af; }
@@ -1099,38 +1107,43 @@ html[data-layout="mobile"] .cards { grid-template-columns: 1fr; }
 .c-point .go { color: var(--blue); font-weight: 800; }
 @media (prefers-color-scheme: dark) { .c-point .go { color: #a9c8ff; } }
 /* v47: 1안 1줄 슬림형 — 시세 차이가 계산되는 현장만 초록 에메랄드 배지 + 왼쪽 에메랄드 보더 + '보기 →' */
+/* v66: 배지 11px → 22px(2배) · 문구 12.5px → 16px · '보기 →' 14px 로 확대,
+   좁은 카드(390px)에서도 한 줄에 들어가고 넘치면 flex-wrap 으로 '보기 →'가 다음 줄로 내려간다 */
 .c-point.is-deal {
   display: flex;
   align-items: center;
-  gap: 8px;
-  border-left: 3px solid #10b981;
-  border-radius: 10px;
-  padding: 8px 10px 8px 11px;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  border-left: 4px solid #10b981;
+  border-radius: 12px;
+  padding: 9px 10px 9px 11px;
+  white-space: normal;
 }
 .c-point.is-deal .cp-badge {
   flex: none;
   display: inline-block;
-  padding: 2px 7px;
-  border: 1px solid #a7f3d0;
-  border-radius: 6px;
+  padding: 3px 8px;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 9px;
   background: #ecfdf5;
   color: #047857;
-  font-size: 11px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.35;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .c-point.is-deal .cp-txt {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12.5px;
-  font-weight: 600;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--text);
 }
-.c-point.is-deal .cp-go { flex: none; font-size: 12.5px; font-weight: 800; color: var(--blue); }
+.c-point.is-deal .cp-go { flex: none; margin-left: auto; white-space: nowrap; font-size: 14px; font-weight: 800; color: var(--blue); }
 .c-point.is-deal.is-up { border-left-color: #fb7185; }
 .c-point.is-deal.is-up .cp-badge { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
 @media (prefers-color-scheme: dark) {
