@@ -3025,7 +3025,7 @@ html[data-layout="pc"] body.map-open { overflow: hidden; }
   .kmap-card-cta .btn-apply { min-height: 42px; font-size: 13.5px; }
   /* v67: 모바일 지도 상단 — 1줄 홈·검색·곳수, 2줄 가운데 흰색 지역 선택 알약 */
   .kmap-top { row-gap: 8px; }
-  .kmap-search { flex: 1 1 120px; min-width: 0; }
+  .kmap-search { flex: 1 1 80px; min-width: 0; }
   .kmap-search input { width: 100%; min-width: 0; flex: 1; }
   .kmap-regionnav {
     position: relative;
