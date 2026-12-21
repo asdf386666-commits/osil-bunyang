@@ -1603,7 +1603,7 @@ var POST_DISTRICTS = {
       '  <span class="hero-body">' +
       '    <span class="hero-t">오실 오늘의 실거래</span>' +
       '    <span class="hero-s hero-date">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
-      '    <span class="hero-s dim">현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도 <span class="hero-go">오실로 바로가기 →</span></span>' +
+      '    <span class="hero-s dim">매일 새벽 국토부 실거래 자동 반영 — 전국 단지 시세·신고가·입주물량을 한눈에 <span class="hero-go">오실로 바로가기 →</span></span>' +
       '  </span>' +
       '</a>';
   }
@@ -1615,7 +1615,7 @@ var POST_DISTRICTS = {
       '  <span class="osil-banner-txt">' +
       '    <strong>오늘 실거래, 오실에서 확인</strong>' +
       '    <span class="osil-banner-date">' + esc(NATIONAL.date) + ' 새벽 공개 · 최근 3일 새 공개 ' + esc(NATIONAL.newCount) + '건 · 신고가 ' + esc(NATIONAL.newHigh) + '건</span>' +
-      '    <span>현장 상담할 때 바로 꺼내 보는 전국 아파트 실거래가·분양권·입주물량 실시간 지도</span>' +
+      '    <span>매일 새벽 국토부 실거래 자동 반영 — 전국 단지 시세·신고가·입주물량을 한눈에</span>' +
       '  </span>' +
       '  <span class="arrow">오실로 바로가기 →</span>' +
       '</a>';
