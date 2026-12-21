@@ -2415,6 +2415,17 @@ var POST_DISTRICTS = {
     renderMapSupply();
   }
 
+  /* v71: 빈 지도 클릭 — 열려 있던 현장 상세 패널만 닫는다(선택 해제).
+     지도 화면·확대 위치는 그대로 두고, 지도를 홈(목록)으로 보내지 않는다.
+     (분양라운지 홈으로 가는 것은 지도의 '분양라운지 홈' 버튼을 눌렀을 때만) */
+  function mapDeselect() {
+    if (!state.mapSel) return;
+    state.mapSel = null;
+    renderMapCard(null);
+    updateMapOverlays(mapPins());
+    renderMapSupply();
+  }
+
   function toggleMapView() {
     if (state.view === 'map') setView('recruit');
     else setView('map');
@@ -3265,7 +3276,7 @@ var POST_DISTRICTS = {
         if (mapState.downOnOverlay) return;
         if (mapState.dragEndAt && Date.now() - mapState.dragEndAt < 200) return;
         if (mapState.lastSelectAt && Date.now() - mapState.lastSelectAt < 200) return;
-        mapBack();
+        mapDeselect();
       });
       maps.event.addListener(map, 'dragstart', function () { mapState.mapDragging = true; });
       maps.event.addListener(map, 'dragend', function () { mapState.mapDragging = false; mapState.dragEndAt = Date.now(); });
