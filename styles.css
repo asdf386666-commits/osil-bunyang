@@ -807,7 +807,8 @@ html[data-layout="mobile"] .rtab { padding: 0 2px; font-size: 12.5px; min-height
   gap: 9px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  touch-action: pan-x;
+  /* v64: 세로 스크롤(pan-y)도 허용 — 모바일에서 베스트 현장 위를 아래로 밀면 페이지가 내려가야 한다 */
+  touch-action: pan-x pan-y;
   cursor: grab;
   padding: 1px 1px 4px;
   scrollbar-width: none;
@@ -818,7 +819,7 @@ html[data-layout="pc"] .best-strip {
   padding: 1px 1px 4px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
   cursor: grab;
   scrollbar-width: none;
 }
@@ -857,7 +858,7 @@ html[data-layout="mobile"] .best-strip { margin: 0 -16px; padding-left: 16px; pa
 .best-strip.is-dragging { cursor: grabbing; user-select: none; }
 .best-strip.is-dragging .best-card:active { transform: none; }
 /* 필터 결과가 1~2곳뿐이라 한 화면에 다 들어갈 때: 복제·자동 흐름 없이 고정 */
-.best-strip.is-static { cursor: default; touch-action: pan-y; }
+.best-strip.is-static { cursor: default; touch-action: pan-x pan-y; }
 html[data-layout="pc"] .best-strip.is-static[data-best-count="1"] .best-card { width: calc((100% - 14px) / 2); }
 html[data-layout="pc"] .best-strip.is-static[data-best-count="2"] .best-card { width: calc((100% - 14px) / 2); }
 html[data-layout="mobile"] .best-strip.is-static[data-best-count="1"] .best-card { width: 100%; }
