@@ -2709,8 +2709,35 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 .kmap-home:active { transform: scale(0.98); }
 .kmap-home-icon { width: 22px; height: 22px; flex: none; display: block; border-radius: 6px; }
 
-.kmap-regionnav .regionnav-btn { height: 40px; }
-.kmap-regionnav .regionnav-panel { z-index: 40; }
+/* v67: 지도 지역 선택 — 화면 상단 정중앙 + 흰색 알약 (왼쪽 '분양라운지 홈' 알약과 톤 통일) */
+.kmap-regionnav {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+}
+.kmap-regionnav .regionnav-btn {
+  height: 40px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(12, 44, 95, 0.12);
+  color: #0e1a31;
+  box-shadow: 0 6px 18px -8px rgba(12, 44, 95, 0.45);
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.kmap-regionnav .regionnav-btn:hover { filter: none; border-color: #e5be49; }
+.kmap-regionnav .regionnav-btn[aria-expanded="true"] { border-color: #e5be49; }
+.kmap-regionnav .regionnav-cur {
+  border-left: 1px solid #e2e8f0;
+  background: rgba(12, 44, 95, 0.045);
+}
+.kmap-regionnav .regionnav-label { color: #0e1a31; }
+.kmap-regionnav .regionnav-caret { color: #5a6a84; opacity: 1; }
+.kmap-regionnav .regionnav-panel {
+  z-index: 40;
+  left: 50%;
+  transform: translateX(-50%);
+}
 
 .kmap-search {
   display: inline-flex;
@@ -2725,7 +2752,7 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 }
 .kmap-search .ic { width: 16px; height: 16px; flex: none; color: #5a6a84; }
 .kmap-search input {
-  width: 190px;
+  width: clamp(120px, 12vw, 190px);
   border: 0;
   outline: 0;
   background: transparent;
@@ -2996,7 +3023,24 @@ html[data-layout="pc"] body.map-open { overflow: hidden; }
   .kmap-card-cta { padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
   .kmap-card-cta .btn-call,
   .kmap-card-cta .btn-apply { min-height: 42px; font-size: 13.5px; }
-  .kmap-search input { width: 140px; }
+  /* v67: 모바일 지도 상단 — 1줄 홈·검색·곳수, 2줄 가운데 흰색 지역 선택 알약 */
+  .kmap-top { row-gap: 8px; }
+  .kmap-search { flex: 1 1 120px; min-width: 0; }
+  .kmap-search input { width: 100%; min-width: 0; flex: 1; }
+  .kmap-regionnav {
+    position: relative;
+    left: auto;
+    transform: none;
+    order: 4;
+    flex: 0 0 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .kmap-regionnav .regionnav-btn,
+  .kmap-regionnav .regionnav-panel { pointer-events: auto; }
+  .kmap-regionnav .regionnav-panel { left: 50%; transform: translateX(-50%); }
 }
 
 /* =========================================================
