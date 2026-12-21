@@ -2700,15 +2700,17 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 .kmap-canvas img { max-width: none; }
 
 /* 좌측 상단 컨트롤 (홈 · 지역 알약 · 검색) */
+/* v68: 지도 상단 바 — 홈·지역·검색·곳수 네 요소를 같은 50px 높이로 맞추고
+   글씨·아이콘·패딩을 약 20% 키워 가독성·터치감을 높였다 */
 .kmap-top {
   position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 16px;
+  top: 18px;
+  left: 18px;
+  right: 18px;
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
   pointer-events: none;
 }
@@ -2716,15 +2718,15 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 .kmap-home {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 15px;
+  gap: 8px;
+  height: 50px;
+  padding: 0 19px;
   border-radius: 999px;
   border: 1px solid rgba(12, 44, 95, 0.12);
   background: rgba(255, 255, 255, 0.97);
   color: #0c2c5f;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -2734,7 +2736,7 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 }
 .kmap-home:hover { border-color: #e5be49; }
 .kmap-home:active { transform: scale(0.98); }
-.kmap-home-icon { width: 22px; height: 22px; flex: none; display: block; border-radius: 6px; }
+.kmap-home-icon { width: 27px; height: 27px; flex: none; display: block; border-radius: 7px; }
 
 /* v67: 지도 지역 선택 — 화면 상단 정중앙 + 흰색 알약 (왼쪽 '분양라운지 홈' 알약과 톤 통일) */
 .kmap-regionnav {
@@ -2745,7 +2747,7 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
   z-index: 32;
 }
 .kmap-regionnav .regionnav-btn {
-  height: 40px;
+  height: 50px;
   background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(12, 44, 95, 0.12);
   color: #0e1a31;
@@ -2754,12 +2756,16 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 }
 .kmap-regionnav .regionnav-btn:hover { filter: none; border-color: #e5be49; }
 .kmap-regionnav .regionnav-btn[aria-expanded="true"] { border-color: #e5be49; }
+.kmap-regionnav .regionnav-cta { padding: 0 15px 0 17px; gap: 6px; }
+.kmap-regionnav .regionnav-pin { font-size: 15px; }
 .kmap-regionnav .regionnav-cur {
+  padding: 0 16px 0 15px;
+  gap: 5px;
   border-left: 1px solid #e2e8f0;
   background: rgba(12, 44, 95, 0.045);
 }
-.kmap-regionnav .regionnav-label { color: #0e1a31; }
-.kmap-regionnav .regionnav-caret { color: #5a6a84; opacity: 1; }
+.kmap-regionnav .regionnav-label { font-size: 16px; color: #0e1a31; }
+.kmap-regionnav .regionnav-caret { font-size: 12px; color: #5a6a84; opacity: 1; }
 .kmap-regionnav .regionnav-panel {
   z-index: 40;
   left: 50%;
@@ -2769,36 +2775,36 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 .kmap-search {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 8px 0 13px;
+  gap: 8px;
+  height: 50px;
+  padding: 0 9px 0 16px;
   border-radius: 999px;
   border: 1px solid rgba(12, 44, 95, 0.12);
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 6px 18px -8px rgba(12, 44, 95, 0.45);
 }
-.kmap-search .ic { width: 16px; height: 16px; flex: none; color: #5a6a84; }
+.kmap-search .ic { width: 19px; height: 19px; flex: none; color: #5a6a84; }
 .kmap-search input {
-  width: clamp(120px, 12vw, 190px);
+  width: clamp(136px, 12vw, 220px);
   border: 0;
   outline: 0;
   background: transparent;
   color: #0c2c5f;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 700;
 }
-.kmap-search .icon-btn { width: 28px; height: 28px; border-radius: 50%; color: #5a6a84; }
+.kmap-search .icon-btn { width: 32px; height: 32px; border-radius: 50%; color: #5a6a84; }
 .kmap-search .icon-btn[hidden] { display: none; }
 .kmap-count {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 12px;
+  height: 50px;
+  padding: 0 18px;
   border-radius: 999px;
   background: rgba(12, 44, 95, 0.82);
   color: #fff;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
   backdrop-filter: blur(6px);
 }
@@ -2807,11 +2813,11 @@ html[data-layout="mobile"] .sheet-auth.is-signup .auth-card {
 .kmap-card {
   position: absolute;
   left: 16px;
-  top: 70px;
+  top: 80px; /* v68: 위 상단 바 50px(18+50) + 여백 12px */
   z-index: 25;
   width: 530px; /* v66: PC 지도 좌측 상세 카드 450 → 530px (실거래 3칸·본문 여유롭게) */
   max-width: calc(100vw - 96px); /* v66: 좁은 화면 방어 (모바일 ≤700px 하단 시트는 아래 미디어쿼리에서 width:auto) */
-  max-height: calc(100vh - 92px);
+  max-height: calc(100vh - 102px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3050,10 +3056,27 @@ html[data-layout="pc"] body.map-open { overflow: hidden; }
   .kmap-card-cta { padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
   .kmap-card-cta .btn-call,
   .kmap-card-cta .btn-apply { min-height: 42px; font-size: 13.5px; }
-  /* v67: 모바일 지도 상단 — 1줄 홈·검색·곳수, 2줄 가운데 흰색 지역 선택 알약 */
-  .kmap-top { row-gap: 8px; }
-  .kmap-search { flex: 1 1 80px; min-width: 0; }
-  .kmap-search input { width: 100%; min-width: 0; flex: 1; }
+  .kmap-mob-topbar-removed { display: none; }
+}
+
+/* v68: 지도 상단 바 — 좁은 화면(≤1023px, data-layout="mobile" 과 같은 경계)은
+   1줄 홈·검색·곳수 + 2줄 가운데 지역 선택 알약으로 두고, 높이 46px·글씨 14.5px 로
+   터치하기 편하게 조금 키웠다. 화면 가장자리 여백도 16 → 12px 로 줄여 검색창 폭을 확보. */
+@media (max-width: 1023px) {
+  .kmap-top { top: 12px; left: 12px; right: 12px; gap: 7px; row-gap: 8px; }
+  .kmap-home { height: 46px; padding: 0 11px 0 12px; gap: 6px; font-size: 14.5px; }
+  .kmap-home-icon { width: 24px; height: 24px; }
+  .kmap-regionnav .regionnav-btn { height: 46px; }
+  .kmap-regionnav .regionnav-cta { padding: 0 13px 0 15px; }
+  .kmap-regionnav .regionnav-pin { font-size: 13.5px; }
+  .kmap-regionnav .regionnav-cur { padding: 0 14px 0 13px; }
+  .kmap-regionnav .regionnav-label { font-size: 15px; }
+  .kmap-regionnav .regionnav-caret { font-size: 11px; }
+  .kmap-search { height: 46px; padding: 0 6px 0 12px; gap: 6px; flex: 1 1 80px; min-width: 0; }
+  .kmap-search .ic { width: 17px; height: 17px; }
+  .kmap-search input { width: 100%; min-width: 0; flex: 1; font-size: 14.5px; padding: 0 1px; }
+  .kmap-search .icon-btn { width: 30px; height: 30px; }
+  .kmap-count { height: 46px; padding: 0 10px; font-size: 13.5px; }
   .kmap-regionnav {
     position: relative;
     left: auto;
@@ -3511,7 +3534,7 @@ html[data-layout="mobile"] .admin-m-label {
 /* ---- 입주물량 유리 카드 — 오른쪽 도구 '입주물량'을 켜면 오른쪽 위(좁은 화면은 왼쪽 아래) ---- */
 .kmap-supply {
   position: absolute;
-  top: 70px;
+  top: 80px; /* v68: 키운 지도 상단 바(18+50) 아래에 맞춤 */
   right: 80px;
   bottom: auto;
   left: auto;
@@ -3532,6 +3555,22 @@ html[data-layout="mobile"] .admin-m-label {
   animation: kmap-card-in 0.16s ease-out;
 }
 .kmap-supply[hidden] { display: none !important; }
+
+/* v68: 좁은 화면(701~1023px)은 지도 상단 바가 2줄(12+46+8+46=112px)이라
+   좌측 현장 카드·입주물량 카드를 그 아래(124px)에서 시작한다. (≤700px 은 각각 하단 시트·왼쪽 아래 유지) */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .kmap-card { top: 124px; max-height: calc(100vh - 144px); }
+  .kmap-supply { top: 124px; }
+}
+/* v68: 아주 좁은 PC(1024~1099px) — 가운데 지역 선택 알약과 왼쪽 묶음(홈·검색·곳수)이 겹치지 않게
+   폰트·패딩을 살짝만 줄인다(높이 50px 통일과 40px 시절보다 커진 크기는 유지). */
+@media (min-width: 1024px) and (max-width: 1119px) {
+  .kmap-top { gap: 7px; }
+  .kmap-home { padding: 0 15px; gap: 7px; font-size: 15px; }
+  .kmap-home-icon { width: 25px; height: 25px; }
+  .kmap-search input { width: 130px; font-size: 15px; }
+  .kmap-count { padding: 0 14px; font-size: 14px; }
+}
 @keyframes kmap-card-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
