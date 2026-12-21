@@ -3118,7 +3118,11 @@ var POST_DISTRICTS = {
 
   function kmapSchoolShortName(place, isStation, kindLabel) {
     var name = String((place && place.place_name) || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-    if (isStation) return name.replace(/역$/, '') || name;
+    if (isStation) {
+      /* 카카오 역 이름은 '중앙로역 대구1호선' 처럼 노선명이 붙어 온다 — 역 이름만 짧게 */
+      var first = name.split(/\s+/)[0] || name;
+      return first.replace(/역$/, '') || first;
+    }
     if (kindLabel) name = name.replace(/(초등학교|중학교|고등학교)$/, kindLabel);
     return name || '학교';
   }
