@@ -3146,12 +3146,16 @@ var POST_DISTRICTS = {
       var key = (isStation ? 'S' : kind.key) + '|' + name + '|' + lat.toFixed(4) + ',' + lng.toFixed(4);
       if (seen[key]) return;
       seen[key] = true;
+      /* v70: 오버레이 루트는 원형 배지(22px)만 — 이름 라벨은 position:absolute 로 오른쪽에 띄워
+         xAnchor:0.5, yAnchor:0.5 가 원형 배지 정중앙(실제 좌표)에 정확히 꽂히게 한다. */
       var node = document.createElement('div');
       node.className = 'kmap-poi is-' + (isStation ? 'station' : kind.key);
       node.title = (isStation ? '지하철역' : (kind.label === '초' ? '초등학교' : kind.label === '중' ? '중학교' : '고등학교')) + ' · ' + ((place && place.place_name) || name);
       node.setAttribute('aria-hidden', 'true');
-      node.appendChild(kmapEl('span', 'kmap-poi-badge', isStation ? '역' : kind.label));
-      node.appendChild(kmapEl('span', 'kmap-poi-name', name));
+      node.textContent = isStation ? '역' : kind.label;
+      var nameEl = kmapEl('span', 'kmap-poi-name', name);
+      nameEl.setAttribute('aria-hidden', 'true');
+      node.appendChild(nameEl);
       var ov = new maps.CustomOverlay({
         position: new maps.LatLng(lat, lng),
         content: node, xAnchor: 0.5, yAnchor: 0.5, zIndex: 4

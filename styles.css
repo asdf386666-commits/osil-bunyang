@@ -3441,11 +3441,39 @@ html[data-layout="mobile"] .admin-m-label {
   0% { transform: scale(0.4); opacity: 0.85; }
   100% { transform: scale(1.25); opacity: 0; }
 }
+/* v70: 오버레이 루트(.kmap-poi) = 원형 배지(22x22) 그 자체. 이름 라벨은 absolute 로 오른쪽에 띄워
+   오버레이 크기·중심이 원형 배지와 일치 → xAnchor:0.5, yAnchor:0.5 가 실제 좌표에 정확히 꽂힌다. */
 .kmap-poi {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px 2px 2px;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #0b57d0;
+  color: #fff;
+  box-shadow: 0 0 0 1.5px rgba(12, 44, 95, 0.16), 0 4px 10px -3px rgba(12, 44, 95, 0.5);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+.kmap-poi.is-station { background: #0b57d0; }
+.kmap-poi.is-elem { background: #f59e0b; }
+.kmap-poi.is-mid { background: #10b981; }
+.kmap-poi.is-high { background: #e11d48; }
+.kmap-poi-name {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 92px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(12, 44, 95, 0.14);
@@ -3457,33 +3485,12 @@ html[data-layout="mobile"] .admin-m-label {
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.kmap-poi-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #0b57d0;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.kmap-poi.is-station .kmap-poi-badge { background: #0b57d0; }
-.kmap-poi.is-elem .kmap-poi-badge { background: #f59e0b; }
-.kmap-poi.is-mid .kmap-poi-badge { background: #10b981; }
-.kmap-poi.is-high .kmap-poi-badge { background: #e11d48; }
-.kmap-poi-name { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 700px) {
-  .kmap-poi { font-size: 10.5px; padding: 2px 6px 2px 2px; gap: 3px; }
-  .kmap-poi-badge { width: 17px; height: 17px; font-size: 9.5px; }
-  .kmap-poi-name { max-width: 78px; }
+  .kmap-poi { width: 20px; height: 20px; font-size: 9.5px; }
+  .kmap-poi-name { left: calc(100% + 3px); padding: 2px 6px; font-size: 10px; max-width: 78px; }
 }
 
 /* ---- 거리·면적 재는 표시 ---- */
