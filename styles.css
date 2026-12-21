@@ -3414,6 +3414,78 @@ html[data-layout="mobile"] .admin-m-label {
 .kmap-zoom button:hover { background: #f1f4f9; transform: translateY(-1px); }
 .kmap-zoom button:active { transform: none; }
 
+/* ---- v68: 내 위치 파란 점 · 학군·역 마커 ---- */
+.kmap-mypos {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0b57d0;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.25), 0 6px 12px -4px rgba(12, 44, 95, 0.6);
+  pointer-events: none;
+}
+.kmap-mypos::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(11, 87, 208, 0.16);
+  animation: kmap-mypos-pulse 1.8s ease-out infinite;
+}
+@keyframes kmap-mypos-pulse {
+  0% { transform: scale(0.4); opacity: 0.85; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+.kmap-poi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(12, 44, 95, 0.14);
+  box-shadow: 0 4px 10px -4px rgba(12, 44, 95, 0.45);
+  color: #0e1a31;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.kmap-poi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0b57d0;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.kmap-poi.is-station .kmap-poi-badge { background: #0b57d0; }
+.kmap-poi.is-elem .kmap-poi-badge { background: #f59e0b; }
+.kmap-poi.is-mid .kmap-poi-badge { background: #10b981; }
+.kmap-poi.is-high .kmap-poi-badge { background: #e11d48; }
+.kmap-poi-name { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) {
+  .kmap-poi { font-size: 10.5px; padding: 2px 6px 2px 2px; gap: 3px; }
+  .kmap-poi-badge { width: 17px; height: 17px; font-size: 9.5px; }
+  .kmap-poi-name { max-width: 78px; }
+}
+
 /* ---- 거리·면적 재는 표시 ---- */
 .kmap-mdot {
   display: block;
@@ -3765,7 +3837,8 @@ html[data-layout="mobile"] .admin-m-label {
     gap: 8px;
   }
   .kmap-tools { flex-direction: row; width: auto; }
-  .kmap-tools button { flex-direction: row; gap: 5px; height: 40px; padding: 0 11px; }
+  .kmap-tools button { flex-direction: row; gap: 5px; height: 40px; padding: 0 9px; }
+  .kmap-tools-lab { display: none; }
   .kmap-tools button:first-of-type { border-radius: 11px 0 0 11px; }
   .kmap-tools button:last-of-type { border-radius: 0 11px 11px 0; }
   .kmap-tools button + button { border-top: 0; border-left: 1px solid rgba(12, 19, 34, 0.07); }
