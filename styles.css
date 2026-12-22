@@ -1395,6 +1395,34 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
   .w-banner.is-info { background: #172a48; color: #dbe8ff; border-color: #2b456f; }
   .w-banner.is-info .wb-line2 { color: #a9bdd9; }
 }
+/* v75: 전세분양·월세분양 상세 안내 바 — 3안 남색·골드 강조 바
+   '💡 오실에서 전세 인근시세를 비교해보세요' (월세분양은 '월세 인근시세') */
+.w-banner.is-deal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  background: linear-gradient(90deg, #0e1a31, #182c52);
+  border: 1px solid #f5b93b;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.w-banner.is-deal .wb-deal-txt { display: inline-block; max-width: 100%; }
+.w-banner.is-deal .wb-hl { color: #f5b93b; }
+@media (prefers-color-scheme: dark) {
+  .w-banner.is-deal { background: linear-gradient(90deg, #0e1a31, #182c52); color: #ffffff; border-color: #f5b93b; }
+  .w-banner.is-deal .wb-hl { color: #f5b93b; }
+}
+@media (max-width: 420px) {
+  .w-banner.is-deal { font-size: 12.5px; padding: 10px 12px; }
+}
 .w-label {
   display: flex;
   align-items: center;
