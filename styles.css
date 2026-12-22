@@ -1232,6 +1232,7 @@ html[data-layout="pc"] .recruit-layout { display: block; margin-top: 0; }
 .panel-tools .btn-line:active { transform: scale(0.98); }
 .panel-tools .btn-line .ic { width: 16px; height: 16px; }
 .panel-tools .btn-line.on { border-color: #f2b8b5; color: #e5484d; background: #fff5f5; }
+.panel-tools .btn-line.is-del { border-color: #f2b8b5; color: #d92d20; }
 @media (prefers-color-scheme: dark) { .panel-tools .btn-line.on { background: #2a1616; border-color: #5b2a2a; } }
 .panel-tools .btn-line .heart-on { display: none; }
 .panel-tools .btn-line.on .heart-on { display: block; }
@@ -3898,6 +3899,8 @@ html[data-layout="mobile"] .admin-m-label {
   scrollbar-width: thin;
 }
 .post-note { margin: 0 0 12px; }
+.post-note.is-warn { color: #b45309; }
+.post-err { margin: 0 0 10px; }
 .post-sec { margin: 0 0 20px; }
 .post-sec:last-child { margin-bottom: 4px; }
 .post-sec-title {

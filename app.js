@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v53 · Supabase 회원가입·로그인 실연동 · 아이디 전용)
+   분양라운지 — app (v73 · 구인글 등록 Supabase 실연동 — public.job_posts · storage job-images)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -206,6 +206,9 @@ var POST_DISTRICTS = {
   if (!applied || typeof applied !== 'object') applied = {};
   var customSites = readJSON(KEY.custom, []);
   if (!Array.isArray(customSites)) customSites = [];
+  /* v73: Supabase public.job_posts 에서 불러온 공개 구인글(현장 객체) — allSites() 맨 앞(최신순)에 합친다 */
+  var remotePosts = [];
+  var POST_TABLE_READY = true;
   var prefs = readJSON(KEY.prefs, {});
   if (!prefs || typeof prefs !== 'object') prefs = {};
 
@@ -480,7 +483,7 @@ var POST_DISTRICTS = {
     mobListScroll: 0,
     mobDetailPushed: false
   };
-  function allSites() { return customSites.concat(SITES); }
+  function allSites() { return remotePosts.concat(customSites, SITES); }
   function findSite(id) {
     if (!id) return null;
     var list = allSites();
@@ -799,6 +802,7 @@ var POST_DISTRICTS = {
     $$('[data-auth-name]').forEach(function (el) { el.textContent = logged ? session.name : ''; });
     $$('[data-logout]').forEach(function (b) { b.hidden = !logged; });
     updateAdminUI();
+    if (typeof updatePostNote === 'function') updatePostNote();
   }
   function finishLogin(msg) {
     saveAuth();
@@ -1345,6 +1349,9 @@ var POST_DISTRICTS = {
   }
   /** 일반 현장 카드 하단 1줄 안내 (v47) — 시세 차이가 계산되는 현장만 '시세대비 -X.X억 저렴합니다 · 보기 →' 슬림형, 아니면 기존 안내 문구 그대로 */
   function cPointHTML(s) {
+    if (s && s.post) {
+      return '<div class="c-point">' + (s.remote ? '작성자 등록 구인글 · ' + esc(s.districtFull || s.region) + ' · 등록 즉시 공개' : '내 브라우저에만 임시 저장된 구인글') + ' <span class="go">→</span></div>';
+    }
     var d = siteMarketDiff(s);
     if (d) {
       return '<div class="c-point is-deal' + (d.up ? ' is-up' : '') + '">' +
@@ -1697,7 +1704,13 @@ var POST_DISTRICTS = {
     if (state.sort === 'fee') {
       list.sort(function (a, b) { return (b.feeMax || 0) - (a.feeMax || 0); });
     } else {
-      list.sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || (b.feeMax || 0) - (a.feeMax || 0); });
+      /* v73: Supabase에 등록된 구인글(post)이 맨 위, 그 안에서 최신순 — 그 아래는 기존 인기순 */
+      list.sort(function (a, b) {
+        var ap = a.post ? 1 : 0, bp = b.post ? 1 : 0;
+        if (ap !== bp) return bp - ap;
+        if (ap && bp) return (b.postedTs || 0) - (a.postedTs || 0);
+        return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || (b.feeMax || 0) - (a.feeMax || 0);
+      });
     }
     return list;
   }
@@ -1776,7 +1789,7 @@ var POST_DISTRICTS = {
         '<section class="widget" aria-label="오실 현장 주변 실거래">' +
         '  <div class="w-head"><div class="w-title">오실 현장 주변 실거래</div><div class="w-date">' + esc(NATIONAL.date) + ' 새벽 공개</div></div>' +
         '  <div class="w-body">' +
-        '    <p class="w-empty">직접 등록한 현장은 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
+        '    <p class="w-empty">' + (s.post ? '직접 등록한 구인글은' : '직접 등록한 현장은') + ' 오실 실거래 위젯이 자동 연결되지 않아요. 오실에서 실제 주변 시세를 확인해 보세요.</p>' +
         '    <a class="btn-gold" href="' + esc(osilMapUrl(s)) + '" target="_blank" rel="noopener">오실 실거래 지도로 보기 →</a>' +
         '    <p class="w-note">※ 국토교통부 실거래가 공개시스템 신고분(' + esc(NATIONAL.period) + ' 계약) · 오실(osil.kr).</p>' +
         '  </div>' +
@@ -1858,13 +1871,15 @@ var POST_DISTRICTS = {
       '</div>' +
       '<section class="points">' +
         '<h2>현장 특징</h2><ul>' + points + '</ul>' +
-        '<p class="org-line">' + esc(s.org) + (s.posted ? ' · 공고 ' + esc(s.posted) : '') + '</p>' +
+        '<p class="org-line">' + esc(s.org) + (s.posted ? ' · 공고 ' + esc(s.posted) : '') + (s.remote && s.authorName ? ' · 작성자 ' + esc(s.authorName) : '') + '</p>' +
       '</section>' +
       widgetHTML(s) +
       (appliedNow ? '<div class="applied-note">✓ 지원 완료' + (who ? ' · ' + who : '') + (rec && rec.msg ? ' — ' + esc(rec.msg) : '') + '</div>' : '') +
       '<div class="panel-tools">' +
         '<button class="btn-line' + (saved ? ' on' : '') + '" type="button" data-fav-id="' + esc(s.id) + '" aria-pressed="' + saved + '">' + heartSvg() + '<span>' + (saved ? '관심 해제' : '관심 담기') + '</span></button>' +
         '<button class="btn-line" type="button" data-share-id="' + esc(s.id) + '">공유</button>' +
+        (isPostAuthor(s) ? '<button class="btn-line" type="button" data-post-edit="' + esc(s.id) + '">수정</button>' +
+        '<button class="btn-line is-del" type="button" data-post-delete="' + esc(s.id) + '">삭제</button>' : '') +
       '</div>';
   }
 
@@ -3692,10 +3707,14 @@ var POST_DISTRICTS = {
   }
 
   function openPostOverlay() {
+    if (postEditingId) resetPostFormState();
     if (!$$('.post-chip').length) renderPostChips();
     if (postAreaSel && !postAreaSel.options.length) initPostRegionSelect();
+    setPostModalMode(null);
+    showPostErr('');
     paintPostImages();
     syncPostChips();
+    updatePostNote();
     openOverlay(postOverlay);
   }
 
@@ -3753,6 +3772,337 @@ var POST_DISTRICTS = {
     sv('contactName', d.contactName); sv('contactPhone', d.contactPhone);
     syncPostChips();
     paintPostImages();
+  }
+
+  /* ---------------- 구인글 Supabase 실연동 (v73 — public.job_posts · storage job-images · 순수 fetch REST) ---------------- */
+
+  var JOB_BUCKET = 'job-images';
+  var postNoteEl = document.getElementById('postNote');
+  var postErrEl = document.getElementById('postErr');
+  var postSubmitBtn = document.getElementById('btnPostSubmit');
+  var postHeadKicker = document.getElementById('postHeadKicker');
+  var postTitleHeading = document.getElementById('postTitle');
+  var postEditingId = null;      /* 수정 중인 job_posts.id (uuid) */
+  var postEditingSiteId = '';    /* 수정 중인 현장 id ('job-' + uuid) */
+  var postSubmitBusy = false;
+  var remotePostsState = { loaded: false, loading: false, error: '', status: 0, code: '' };
+
+  function showPostErr(msg) {
+    if (!postErrEl) { if (msg) toast(msg); return; }
+    postErrEl.textContent = msg || '';
+    postErrEl.hidden = !msg;
+  }
+  function isPostAuthor(s) {
+    return !!(s && s.remote && s.userId && session && session.uid && String(s.userId) === String(session.uid));
+  }
+  /** 등록 모달 상단 안내 — 지금 상태(로그인/서버 준비)에 맞는 문구 */
+  function updatePostNote() {
+    if (!postNoteEl) return;
+    var text;
+    if (!POST_TABLE_READY) {
+      text = '⚠️ 서버 저장소(job_posts)가 아직 준비되지 않아 지금은 이 브라우저에만 임시 저장돼요. 준비가 끝나면 등록 즉시 모든 방문자에게 공개돼요.';
+    } else if (postEditingId) {
+      text = '수정한 내용은 저장 즉시 모든 방문자에게 반영돼요.';
+    } else if (session && session.uid && session.accessToken) {
+      text = '등록 즉시 모든 방문자에게 공개돼요. — ' + (session.name || session.userId || '회원') + '님으로 등록해요. (내 구인글은 상세에서 수정·삭제)';
+    } else {
+      text = '등록 즉시 모든 방문자에게 공개돼요. · 로그인한 회원만 등록할 수 있어요.';
+    }
+    postNoteEl.textContent = text;
+    postNoteEl.classList.toggle('is-warn', !POST_TABLE_READY);
+  }
+  function setPostModalMode(site) {
+    postEditingId = site && site.rowId ? site.rowId : null;
+    postEditingSiteId = site ? site.id : '';
+    if (postTitleHeading) postTitleHeading.textContent = postEditingId ? '구인글 수정' : '구인글 등록';
+    if (postHeadKicker) postHeadKicker.textContent = postEditingId ? '현장 수정' : '현장 등록';
+    if (postSubmitBtn) postSubmitBtn.textContent = postEditingId ? '수정하기' : '등록하기';
+    updatePostNote();
+  }
+  function resetPostFormState() {
+    try { localStorage.removeItem(POST_DRAFT_KEY); } catch (err) {}
+    if (postForm) postForm.reset();
+    postPick = postEmptyPick();
+    postImages = [];
+    postPrimary = 0;
+    if (postSameAddr) postSameAddr.checked = false;
+    if (postDatePick) { postDatePick.hidden = true; postDatePick.value = ''; }
+    setPostStartDate('');
+    initPostRegionSelect();
+    syncPostChips();
+    paintPostImages();
+  }
+
+  /** Supabase access_token 갱신 — 만료 임박/401일 때 refresh_token 으로 재발급 */
+  function sbRefreshSession() {
+    if (!session || !session.refreshToken) return Promise.resolve('');
+    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: sbHeaders(),
+      body: JSON.stringify({ refresh_token: session.refreshToken })
+    }).then(function (res) {
+      return sbReadJson(res).then(function (data) {
+        if (!res.ok || !data || !data.access_token) return '';
+        session.accessToken = data.access_token;
+        session.refreshToken = data.refresh_token || session.refreshToken;
+        session.expiresAt = data.expires_at || 0;
+        if (data.user && data.user.id) session.uid = data.user.id;
+        saveAuth();
+        return session.accessToken;
+      });
+    }).catch(function () { return ''; });
+  }
+  function sbEnsureToken() {
+    if (!session || !session.accessToken) return Promise.resolve('');
+    var now = Math.floor(Date.now() / 1000);
+    if (!session.expiresAt || session.expiresAt - now > 60) return Promise.resolve(session.accessToken);
+    return sbRefreshSession().then(function (t) { return t || session.accessToken; });
+  }
+  /** 인증이 필요한 REST 호출 — 401 이면 토큰 재발급 후 한 번만 다시 시도 */
+  function sbAuthedFetch(url, opts, retried) {
+    opts = opts || {};
+    return sbEnsureToken().then(function (token) {
+      if (!token) return Promise.reject({ kind: 'auth' });
+      var headers = {};
+      Object.keys(opts.headers || {}).forEach(function (k) { headers[k] = opts.headers[k]; });
+      headers['apikey'] = SB_KEY;
+      headers['Authorization'] = 'Bearer ' + token;
+      var req = {};
+      Object.keys(opts).forEach(function (k) { req[k] = opts[k]; });
+      req.headers = headers;
+      return fetch(url, req).then(function (res) {
+        if (res.status === 401 && !retried) {
+          return sbRefreshSession().then(function (t) {
+            if (!t) return res;
+            return sbAuthedFetch(url, opts, true);
+          });
+        }
+        return res;
+      });
+    });
+  }
+  function dataUrlToBlob(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var parts = String(dataUrl || '').split(',');
+        if (parts.length < 2) { reject(new Error('bad data url')); return; }
+        var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+        var bin = atob(parts[1]);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: mime }));
+      } catch (e) { reject(e); }
+    });
+  }
+  /** 첨부 이미지 → Supabase Storage job-images 공개 버킷 업로드(실패한 이미지는 data URL 그대로 폴백) */
+  function uploadJobImages(images, token, uid) {
+    var srcs = new Array(images.length);
+    var info = { failed: 0, uploaded: 0 };
+    var chain = Promise.resolve();
+    images.forEach(function (im, i) {
+      chain = chain.then(function () {
+        var src = im && im.src ? im.src : '';
+        if (!src) { srcs[i] = ''; return; }
+        if (im.url || /^https?:/i.test(src)) { srcs[i] = src; return; }
+        if (!/^data:image\//i.test(src)) { srcs[i] = src; return; }
+        return dataUrlToBlob(src).then(function (blob) {
+          var ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/gif' ? 'gif' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+          var path = uid + '/' + Date.now() + '-' + Math.floor(Math.random() * 1e6).toString(36) + '.' + ext;
+          return fetch(SB_URL + '/storage/v1/object/' + JOB_BUCKET + '/' + path, {
+            method: 'POST',
+            headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': blob.type || 'image/jpeg', 'cache-control': '31536000' },
+            body: blob
+          }).then(function (res) {
+            if (res.ok) {
+              info.uploaded++;
+              srcs[i] = SB_URL + '/storage/v1/object/public/' + JOB_BUCKET + '/' + path;
+            } else {
+              info.failed++;
+              srcs[i] = src;
+            }
+          }).catch(function () { info.failed++; srcs[i] = src; });
+        }).catch(function () { srcs[i] = src; info.failed++; });
+      });
+    });
+    return chain.then(function () { return { srcs: srcs, failed: info.failed, uploaded: info.uploaded }; });
+  }
+
+  /** job_posts 행 → 사이트 카드/상세에서 쓰는 현장 객체 */
+  function jobSiteFromRow(row) {
+    if (!row) return null;
+    var d = (row.data && typeof row.data === 'object') ? row.data : {};
+    var site = {};
+    Object.keys(d).forEach(function (k) { site[k] = d[k]; });
+    site.id = 'job-' + row.id;
+    site.rowId = row.id;
+    site.custom = true;
+    site.remote = true;
+    site.post = true;
+    site.userId = row.user_id || '';
+    site.authorName = row.author_name || '';
+    site.createdAt = row.created_at || '';
+    site.postedTs = row.created_at ? (Date.parse(row.created_at) || 0) : 0;
+    site.region = site.region || row.region || '서울';
+    site.district = site.district || row.district || '';
+    site.districtFull = site.districtFull || (site.region + ' ' + site.district).trim();
+    site.name = site.name || row.site_name || '현장';
+    site.title = site.title || row.title || '';
+    site.roles = (Array.isArray(site.roles) && site.roles.length) ? site.roles : ['팀원'];
+    site.roleText = site.roleText || site.roles.join(' · ');
+    site.condChips = Array.isArray(site.condChips) ? site.condChips : [];
+    site.points = Array.isArray(site.points) ? site.points : [];
+    site.type = site.type || '아파트';
+    site.sub = site.sub || site.tagline || '';
+    site.org = site.org || '직접 등록한 현장';
+    site.location = site.location || site.districtFull || '';
+    site.office = site.office || '';
+    site.fee = site.fee || '수수료 협의';
+    site.dayPay = site.dayPay || '미제공';
+    site.stayPay = site.stayPay || '미제공';
+    site.career = site.career || '경력무관';
+    site.images = Array.isArray(site.images) ? site.images.filter(function (x) { return typeof x === 'string' && x; }) : [];
+    site.image = site.image || (site.images.length ? site.images[0] : '');
+    site.short = site.short || String(site.name).slice(0, 5);
+    site.draft = (row.draft && typeof row.draft === 'object') ? row.draft : null;
+    return site;
+  }
+
+  /** 테이블 준비 여부 재확인 — 페이지를 연 뒤 SQL을 실행했을 수도 있으니 제출 시 한 번 더 본다 */
+  function sbCheckJobTable() {
+    return fetch(SB_URL + '/rest/v1/job_posts?select=id&limit=1', { headers: sbHeaders() }).then(function (res) {
+      if (res.ok) { POST_TABLE_READY = true; updatePostNote(); return true; }
+      return sbReadJson(res).then(function (d) {
+        var code = (d && (d.code || '')) || '';
+        if (res.status === 404 || code === 'PGRST205' || code === '42P01') { POST_TABLE_READY = false; updatePostNote(); }
+        return POST_TABLE_READY;
+      });
+    }).catch(function () { return POST_TABLE_READY; });
+  }
+
+  /** 공개 구인글 목록 불러오기 — anon 공개 조회(로그인 토큰 없이 apikey 만) */
+  function sbFetchJobPosts() {
+    if (remotePostsState.loading) return Promise.resolve();
+    remotePostsState.loading = true;
+    var url = SB_URL + '/rest/v1/job_posts?select=id,user_id,author_name,title,site_name,region,district,status,data,draft,created_at,updated_at&status=eq.published&order=created_at.desc&limit=100';
+    return fetch(url, { headers: sbHeaders() }).then(function (res) {
+      return sbReadJson(res).then(function (data) {
+        remotePostsState.loading = false;
+        remotePostsState.loaded = true;
+        remotePostsState.status = res.status;
+        if (!res.ok) {
+          var code = (data && (data.code || '')) || '';
+          remotePostsState.error = (data && (data.message || data.code)) || ('HTTP ' + res.status);
+          remotePostsState.code = code;
+          if (res.status === 404 || code === 'PGRST205' || code === '42P01') POST_TABLE_READY = false;
+          updatePostNote();
+          return;
+        }
+        POST_TABLE_READY = true;
+        remotePostsState.error = '';
+        remotePostsState.code = '';
+        var rows = Array.isArray(data) ? data : [];
+        remotePosts = rows.map(jobSiteFromRow).filter(Boolean);
+        refreshRemotePostsUI();
+      });
+    }).catch(function () {
+      remotePostsState.loading = false;
+      remotePostsState.loaded = true;
+      remotePostsState.error = 'network';
+      updatePostNote();
+    });
+  }
+  /** 원격 구인글을 불러온 뒤 목록·지도·열린 상세를 다시 그린다 */
+  function refreshRemotePostsUI() {
+    if (state.view === 'recruit') renderList();
+    else if (state.view === 'map') renderMap();
+    if (detailOverlay && detailOverlay.classList.contains('is-open') && state.selectedId) fillDetailModal(state.selectedId);
+    if (state.mobDetailId) renderMobDetail(state.mobDetailId);
+    updatePostNote();
+    var deepId = '';
+    try { deepId = new URLSearchParams(location.search).get('site') || ''; } catch (e) {}
+    if (deepId && !state.selectedId) {
+      var s = findSite(deepId);
+      if (s && s.remote) {
+        state.selectedId = deepId;
+        if (state.view === 'recruit') renderList();
+        if (isPC()) openDetailModal(deepId); else openMobDetail(deepId, { replace: true });
+      }
+    }
+  }
+
+  function draftFromSite(s) {
+    return {
+      title: s.title || '',
+      tagline: s.tagline || s.sub || '',
+      startDate: s.startDate || '', datePick: '',
+      images: (s.images || []).map(function (src) { return { src: src, url: /^https?:/i.test(src) }; }),
+      primary: 0, imageUrl: '',
+      area: s.region || '서울', district: s.district || '',
+      workAddr: '', workAddrDetail: '',
+      name: s.name || '', siteAddr: s.location || '', siteAddrDetail: '',
+      sameAddr: false,
+      developer: '', builder: '', trustee: '', agency: '',
+      pick: postEmptyPick(),
+      ageCustom: '', dailyCustom: '',
+      payInfo: s.payInfo || '', detail: s.detail || '', siteUrl: s.link || '', youtubeUrl: s.youtube || '',
+      contactName: s.contactName || '', contactPhone: s.contactPhone || ''
+    };
+  }
+
+  /** 작성자 본인 수정 — 상세를 닫고 등록 모달에 기존 내용을 채워 연다 */
+  function openPostEdit(id) {
+    var s = findSite(id);
+    if (!s || !s.remote) { toast('수정할 수 있는 구인글이 아니에요'); return; }
+    if (!isPostAuthor(s)) { toast('작성자만 수정할 수 있어요'); return; }
+    if (isPC()) closeDetailModal(); else hideMobDetail();
+    if (!$$('.post-chip').length) renderPostChips();
+    if (postAreaSel && !postAreaSel.options.length) initPostRegionSelect();
+    if (postForm) postForm.reset();
+    postPick = postEmptyPick();
+    postImages = [];
+    postPrimary = 0;
+    setPostModalMode(s);
+    showPostErr('');
+    applyPostDraft((s.draft && typeof s.draft === 'object') ? s.draft : draftFromSite(s));
+    updatePostNote();
+    openOverlay(postOverlay);
+  }
+
+  /** 작성자 본인 삭제 — DELETE /rest/v1/job_posts?id=eq.{uuid} (RLS: auth.uid() = user_id) */
+  function deletePost(id) {
+    var s = findSite(id);
+    if (!s || !s.remote) return;
+    if (!isPostAuthor(s)) { toast('작성자만 삭제할 수 있어요'); return; }
+    if (!window.confirm('이 구인글을 삭제할까요? 삭제하면 모든 방문자에게서 사라져요.')) return;
+    sbAuthedFetch(SB_URL + '/rest/v1/job_posts?id=eq.' + encodeURIComponent(s.rowId), { method: 'DELETE' })
+      .then(function (res) {
+        if (!res.ok) {
+          return sbReadJson(res).then(function (d) {
+            if (res.status === 401) { openAuthModal('login'); toast('로그인이 만료됐어요. 다시 로그인해 주세요'); return; }
+            toast('삭제하지 못했어요' + (d && (d.message || d.code) ? ' — ' + (d.message || d.code) : ''));
+          });
+        }
+        remotePosts = remotePosts.filter(function (x) { return x.rowId !== s.rowId; });
+        if (isPC()) closeDetailModal(); else hideMobDetail();
+        if (state.view === 'recruit') renderRecruit();
+        else if (state.view === 'map') renderMap();
+        toast('구인글을 삭제했어요');
+      })
+      .catch(function () { toast('서버에 연결할 수 없어 삭제하지 못했어요'); });
+  }
+
+  function finishPostSaved(site, isEdit, localFallback) {
+    resetPostFormState();
+    closeOverlay(postOverlay);
+    setPostModalMode(null);
+    if (localFallback) toast('지금은 서버 저장소 준비 전이라 이 브라우저에만 임시 저장했어요');
+    else if (isEdit) toast('구인글을 수정했어요 — 모든 방문자에게 바로 반영돼요');
+    else toast('구인글을 등록했어요 — 모든 방문자에게 바로 공개돼요');
+    state.selectedId = site.id;
+    if (state.view !== 'recruit') setView('recruit');
+    else renderRecruit();
+    if (isPC()) selectSite(site.id, true);
+    else if (isEdit) openMobDetail(site.id);
   }
 
   /* ---------------- 등록하기 (검증 → 현장 데이터로 저장) ---------------- */
@@ -3825,8 +4175,10 @@ var POST_DISTRICTS = {
     });
     postForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (postSubmitBusy) return;
       var v = validatePostForm();
       if (!v) return;
+      showPostErr('');
       var val = v.val;
       var area = v.area, districtName = v.districtName, dist = v.dist;
       var districtFull = area + ' ' + districtName;
@@ -3865,10 +4217,10 @@ var POST_DISTRICTS = {
       var contactPhone = val('contactPhone');
       var today = new Date();
       var posted = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-      var imgSrcs = postImages.map(function (im) { return im.src; });
-      var sitePic = imgSrcs.length ? imgSrcs[Math.min(postPrimary, imgSrcs.length - 1)] : makeDefaultImage(name, area);
       var workLoc = workAddr ? (workAddr + (workAddrDetail ? ' ' + workAddrDetail : '')) : districtFull;
       var siteLoc = siteAddr + (siteAddrDetail ? ' ' + siteAddrDetail : '');
+      var stayPayText = stayVal === '숙소비 지원' ? '지원' : stayVal;
+      var stayPhrase = stayVal === '숙소비 지원' ? '숙소비 지원' : ('숙소 ' + stayVal);
       var orgParts = [];
       if (developer) orgParts.push('시행 ' + developer);
       if (builder) orgParts.push('시공 ' + builder);
@@ -3888,8 +4240,6 @@ var POST_DISTRICTS = {
       var feeMax = parsePostFeeMax(payInfo);
       var feeShortSrc = payInfo.replace(/\(.*$/, '').trim() || payInfo;
       var feeShort = feeShortSrc.length > 18 ? feeShortSrc.slice(0, 17) + '…' : feeShortSrc;
-      var stayPayText = stayVal === '숙소비 지원' ? '지원' : stayVal;
-      var stayPhrase = stayVal === '숙소비 지원' ? '숙소비 지원' : ('숙소 ' + stayVal);
       var chipsArr = [];
       if (feeShort) chipsArr.push(feeShort);
       if (stayVal !== '미제공') chipsArr.push(stayPhrase);
@@ -3897,74 +4247,199 @@ var POST_DISTRICTS = {
       if (daypayVal !== '미제공') chipsArr.push('일비 ' + daypayVal);
       if (!chipsArr.length) chipsArr.push(career || '조건 협의');
       chipsArr = chipsArr.slice(0, 3);
-      var site = {
-        id: 'custom-' + Date.now(),
-        custom: true,
-        region: area,
-        district: districtName,
-        districtFull: districtFull,
-        osilCode: dist[1] || '',
-        title: title,
-        tagline: tagline,
-        name: name,
-        type: industryStr,
-        hot: true,
-        roles: roles,
-        roleText: job,
-        condChips: chipsArr,
-        sub: tagline,
-        location: workLoc,
-        office: '사업지 · ' + siteLoc,
-        fee: payType + ' · ' + payInfo,
-        dayPay: daypayVal,
-        stayPay: stayPayText,
-        meal: mealText,
-        career: career,
-        org: orgParts.join(' · ') || '직접 등록한 현장',
-        contactName: contactName,
-        contactPhone: contactPhone,
-        points: points,
-        posted: posted,
-        link: siteUrl,
-        youtube: youtubeUrl,
-        detail: detailText,
-        startDate: startDate,
-        gender: gender,
-        age: ageVal,
-        headcount: count,
-        payType: payType,
-        payInfo: payInfo,
-        images: imgSrcs,
-        feeMax: feeMax,
-        feeShort: feeShort,
-        stay: stayVal !== '미제공',
-        mealOk: meals.indexOf('중식') > -1,
-        highFee: feeMax >= 1000,
-        lat: center.lat,
-        lng: center.lng,
-        short: name.slice(0, 5),
-        image: sitePic,
-        osil: null
-      };
-      customSites.unshift(site);
-      writeJSON(KEY.custom, customSites);
-      try { localStorage.removeItem(POST_DRAFT_KEY); } catch (err) {}
-      postForm.reset();
-      postPick = postEmptyPick();
-      postImages = [];
-      postPrimary = 0;
-      if (postSameAddr) postSameAddr.checked = false;
-      if (postDatePick) { postDatePick.hidden = true; postDatePick.value = ''; }
-      setPostStartDate('');
-      initPostRegionSelect();
-      syncPostChips();
-      paintPostImages();
-      closeOverlay(postOverlay);
-      toast('구인글을 등록했어요 (내 브라우저에 저장)');
-      state.selectedId = site.id;
-      if (state.view !== 'recruit') setView('recruit');
-      else { renderRecruit(); }
-      if (isPC()) selectSite(site.id, true);
+
+      /** 현장 객체 만들기 — idValue/imgSrcs/postedVal 만 바꿔 등록·수정·로컬 폴백에서 공용 */
+      function buildSite(idValue, imgSrcs, postedVal) {
+        var sitePic = imgSrcs.length ? imgSrcs[Math.min(postPrimary, imgSrcs.length - 1)] : makeDefaultImage(name, area);
+        return {
+          id: idValue,
+          custom: true,
+          post: true,
+          region: area,
+          district: districtName,
+          districtFull: districtFull,
+          osilCode: dist[1] || '',
+          title: title,
+          tagline: tagline,
+          name: name,
+          type: industryStr,
+          hot: true,
+          roles: roles,
+          roleText: job,
+          condChips: chipsArr,
+          sub: tagline,
+          location: workLoc,
+          office: '사업지 · ' + siteLoc,
+          fee: payType + ' · ' + payInfo,
+          dayPay: daypayVal,
+          stayPay: stayPayText,
+          meal: mealText,
+          career: career,
+          org: orgParts.join(' · ') || '직접 등록한 현장',
+          contactName: contactName,
+          contactPhone: contactPhone,
+          points: points,
+          posted: postedVal || posted,
+          link: siteUrl,
+          youtube: youtubeUrl,
+          detail: detailText,
+          startDate: startDate,
+          gender: gender,
+          age: ageVal,
+          headcount: count,
+          payType: payType,
+          payInfo: payInfo,
+          images: imgSrcs,
+          feeMax: feeMax,
+          feeShort: feeShort,
+          stay: stayVal !== '미제공',
+          mealOk: meals.indexOf('중식') > -1,
+          highFee: feeMax >= 1000,
+          lat: center.lat,
+          lng: center.lng,
+          short: name.slice(0, 5),
+          image: sitePic,
+          osil: null
+        };
+      }
+
+      var isEdit = !!postEditingId;
+      var editingSite = isEdit ? findSite(postEditingSiteId) : null;
+      if (isEdit && (!editingSite || !editingSite.remote)) { isEdit = false; editingSite = null; }
+      var editRowId = isEdit ? postEditingId : '';
+      var draftSnap = collectPostDraft();
+
+      function runRemoteSave() {
+        if (!(session && session.uid && session.accessToken)) {
+          showPostErr('구인글 등록은 로그인 후 할 수 있어요. 로그인하면 지금 작성한 내용 그대로 이어서 등록할 수 있어요.');
+          openAuthModal('login');
+          return;
+        }
+        postSubmitBusy = true;
+        if (postSubmitBtn) { postSubmitBtn.disabled = true; postSubmitBtn.textContent = '저장 중…'; }
+        function endBusy() {
+          postSubmitBusy = false;
+          if (postSubmitBtn) { postSubmitBtn.disabled = false; postSubmitBtn.textContent = isEdit ? '수정하기' : '등록하기'; }
+        }
+        sbEnsureToken().then(function (token) {
+          if (!token) {
+            endBusy();
+            showPostErr('로그인이 필요해요. 로그인 후 다시 시도해 주세요.');
+            openAuthModal('login');
+            return null;
+          }
+          return uploadJobImages(postImages, token, session.uid).then(function (upl) {
+            var imgSrcs = upl.srcs;
+            var site = isEdit ? buildSite(editingSite.id, imgSrcs, editingSite.posted) : buildSite('', imgSrcs);
+            if (isEdit) site.rowId = editingSite.rowId;
+            draftSnap.images = imgSrcs.map(function (src) { return { src: src, url: /^https?:/i.test(src) }; });
+            draftSnap.primary = postPrimary;
+            draftSnap.imageUrl = upl.uploaded ? '' : (postUrlInput ? postUrlInput.value : '');
+            site.draft = draftSnap;
+            var payload = {
+              author_name: (session && session.name) || '',
+              author_login: (session && session.userId) || '',
+              title: title,
+              site_name: name,
+              region: area,
+              district: districtName,
+              status: 'published',
+              data: site,
+              draft: draftSnap
+            };
+            var sel = 'select=id,user_id,author_name,title,site_name,region,district,status,data,draft,created_at,updated_at';
+            var reqUrl, method;
+            if (isEdit) {
+              payload.updated_at = new Date().toISOString();
+              reqUrl = SB_URL + '/rest/v1/job_posts?id=eq.' + encodeURIComponent(editRowId) + '&' + sel;
+              method = 'PATCH';
+            } else {
+              payload.user_id = session.uid;
+              reqUrl = SB_URL + '/rest/v1/job_posts?' + sel;
+              method = 'POST';
+            }
+            return sbAuthedFetch(reqUrl, {
+              method: method,
+              headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+              body: JSON.stringify(payload)
+            }).then(function (res) {
+              return sbReadJson(res).then(function (data) { return { res: res, data: data, upl: upl }; });
+            });
+          });
+        }).then(function (out) {
+          if (!out) return;
+          var res = out.res, data = out.data;
+          endBusy();
+          if (!res.ok) {
+            var code = (data && (data.code || '')) || '';
+            var msg = (data && (data.message || data.hint || data.error_description || data.error || '')) || '';
+            if (res.status === 404 || code === 'PGRST205' || code === '42P01') {
+              POST_TABLE_READY = false;
+              updatePostNote();
+              if (isEdit) {
+                showPostErr('서버 저장소가 아직 준비되지 않아 수정 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+                return;
+              }
+              saveJobPostLocally(out.upl.srcs);
+              return;
+            }
+            if (res.status === 401) {
+              showPostErr('로그인이 만료돼 저장하지 못했어요. 다시 로그인한 뒤 시도해 주세요. (' + (code || res.status) + ')');
+              openAuthModal('login');
+              return;
+            }
+            showPostErr('구인글 저장에 실패했어요. 잠시 후 다시 시도해 주세요.' + (msg ? ' — ' + msg : ''));
+            return;
+          }
+          var row = Array.isArray(data) ? data[0] : data;
+          if (!row || !row.id) {
+            showPostErr('저장은 됐지만 응답을 확인하지 못했어요. 새로고침 후 목록에서 확인해 주세요.');
+            return;
+          }
+          var savedSite = jobSiteFromRow(row);
+          if (isEdit) {
+            var replaced = false;
+            for (var i = 0; i < remotePosts.length; i++) {
+              if (remotePosts[i].rowId === row.id) { remotePosts[i] = savedSite; replaced = true; break; }
+            }
+            if (!replaced) remotePosts.unshift(savedSite);
+          } else {
+            remotePosts.unshift(savedSite);
+          }
+          finishPostSaved(savedSite, isEdit, false);
+        }).catch(function (err) {
+          endBusy();
+          if (err && err.kind === 'auth') {
+            showPostErr('로그인이 필요해요. 로그인 후 다시 시도해 주세요.');
+            openAuthModal('login');
+            return;
+          }
+          showPostErr('서버에 연결할 수 없어 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        });
+      }
+
+      /** 테이블이 아직 없을 때(PGRST205) — 예전처럼 이 브라우저에만 안전하게 임시 저장 */
+      function saveJobPostLocally(srcs) {
+        var localSite = buildSite('custom-' + Date.now(), srcs);
+        localSite.postedTs = Date.now();
+        localSite.userId = '';
+        draftSnap.images = srcs.map(function (src) { return { src: src, url: /^https?:/i.test(src) }; });
+        draftSnap.primary = postPrimary;
+        localSite.draft = draftSnap;
+        customSites.unshift(localSite);
+        writeJSON(KEY.custom, customSites);
+        finishPostSaved(localSite, false, true);
+      }
+
+      if (!POST_TABLE_READY) {
+        /* 페이지를 연 뒤 SQL을 실행했을 수 있으니 한 번 더 확인하고, 그래도 없으면 로컬 임시 저장 */
+        sbCheckJobTable().then(function (ready) {
+          if (ready) runRemoteSave();
+          else saveJobPostLocally(postImages.map(function (im) { return im.src; }));
+        });
+      } else {
+        runRemoteSave();
+      }
     });
   }
 
@@ -4210,6 +4685,8 @@ var POST_DISTRICTS = {
     if ((el = t.closest('[data-fav]'))) { e.preventDefault(); e.stopPropagation(); toggleSave(el.dataset.fav); return; }
     if ((el = t.closest('[data-fav-id]'))) { e.preventDefault(); toggleSave(el.dataset.favId); return; }
     if ((el = t.closest('[data-share-id]'))) { var sh = findSite(el.dataset.shareId); shareSite(sh); return; }
+    if ((el = t.closest('[data-post-edit]'))) { e.preventDefault(); openPostEdit(el.dataset.postEdit); return; }
+    if ((el = t.closest('[data-post-delete]'))) { e.preventDefault(); deletePost(el.dataset.postDelete); return; }
     if ((el = t.closest('[data-apply]'))) { openApplyModal(el.dataset.apply); return; }
     if ((el = t.closest('[data-nophone]'))) { e.preventDefault(); toast('등록된 전화번호가 없어요 · 지원하기를 이용해 주세요'); return; }
     if ((el = t.closest('[data-open]'))) {
@@ -4368,6 +4845,9 @@ var POST_DISTRICTS = {
   applyPostDraft(readJSON(POST_DRAFT_KEY, null));
   syncPostChips();
   paintPostImages();
+  updatePostNote();
+  /* v73: Supabase public.job_posts 공개 구인글을 불러와 목록 맨 위에 합친다 (테이블 전 404 여도 기존 현장은 그대로) */
+  sbFetchJobPosts();
 
   // 레이아웃 확정이 늦게 적용되는 환경(iframe·임베드)을 위한 재확인
   setTimeout(applyAutoLayout, 60);
