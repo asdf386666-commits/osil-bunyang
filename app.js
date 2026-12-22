@@ -1,5 +1,5 @@
 /* =========================================================
-   분양라운지 — app (v73 · 구인글 등록 Supabase 실연동 — public.job_posts · storage job-images)
+   분양라운지 — app (v74 · 모바일 헤더 지도로 보기 글씨 표시)
    오실(osil.kr) 실거래가와 함께 보는 분양 현장 구인 보드
    · 데이터: 분양라인 공개 공고 12곳(서울 3·대구 3·부산 3·대전 3) + 분양가 vs 구 84㎡ 최근 12개월 최고 실거래 비교 단지
    · PC(>=1024px): 2단 마스터-디테일 / 모바일: 앱형 피드 + 상세 화면
@@ -1198,10 +1198,11 @@ var POST_DISTRICTS = {
     if (listFav) { listFav.classList.toggle('on', on); listFav.setAttribute('aria-pressed', String(on)); }
     $$('.fav-toggle .fav-count').forEach(function (c) { c.textContent = favCount; });
     var mapBtn = document.getElementById('btnMapPc');
-    if (mapBtn) {
+    var mapBtnMob = document.getElementById('btnMapMob');
+    if (mapBtn || mapBtnMob) {
       var mapOn = state.view === 'map';
-      mapBtn.classList.toggle('is-active', mapOn);
-      mapBtn.setAttribute('aria-pressed', String(mapOn));
+      if (mapBtn) { mapBtn.classList.toggle('is-active', mapOn); mapBtn.setAttribute('aria-pressed', String(mapOn)); }
+      if (mapBtnMob) { mapBtnMob.classList.toggle('is-active', mapOn); mapBtnMob.setAttribute('aria-pressed', String(mapOn)); }
     }
     syncRegionNav();
   }
