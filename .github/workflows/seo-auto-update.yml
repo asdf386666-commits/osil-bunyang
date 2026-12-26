@@ -1,0 +1,69 @@
+name: SEO auto update (seo-fallback · sitemap · region/job pages)
+
+# 매일 새벽 오실 실거래 집계(app.js 의 NATIONAL)가 바뀌면
+# index.html 정적 seo-fallback · sitemap.xml · region/*.html · jobs/*.html 을 함께 갱신한다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - app.js
+  schedule:
+    # 매일 04:52 KST (전날 19:52 UTC) — 오실 새벽 집계 배너 반영(04:47 KST) 뒤
+    - cron: '52 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: seo-auto-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Regenerate static SEO files
+        run: node scripts/update-seo.mjs
+
+      - name: Commit & push if changed
+        id: commit
+        run: |
+          if git diff --quiet -- index.html sitemap.xml region jobs && [ -z "$(git ls-files --others --exclude-standard -- region jobs)" ]; then
+            echo "변경 없음 — 커밋하지 않습니다."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "asdf386666-commits"
+          git config user.email "asdf386666@gmail.com"
+          git add index.html sitemap.xml
+          for d in region jobs; do [ -d "$d" ] && git add "$d"; done
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋하지 않습니다."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "SEO 자동 갱신: 정적 폴백·사이트맵·지역/현장 페이지 ($(TZ=Asia/Seoul date +'%m.%d'))"
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger GitHub Pages build
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || echo "Pages build may already be queued by the push."
